@@ -2,7 +2,7 @@ import "../layout.js";
 import { h, $, button } from "../lib/ui.js";
 import { createSqlBox, engineBadge } from "../lib/sqlbox.js";
 import { describe, onState, state, getDB } from "../lib/db.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl } from "../lib/i18n.js";
 
 const EXAMPLES = [
   [tl("Tüm çalışanlar", "All employees"), "SELECT * FROM EMPLOYEE;"],

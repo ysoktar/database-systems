@@ -1,7 +1,7 @@
 import "../layout.js";
 import "./sql-decide.js";
 import { h, $, $$ } from "../lib/ui.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl } from "../lib/i18n.js";
 
 // Three-valued logic: AND / OR / NOT truth tables; click two values to see the result highlighted.
 const V = ["TRUE", "FALSE", "UNKNOWN"];

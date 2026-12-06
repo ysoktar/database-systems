@@ -1365,3 +1365,23 @@ svg.vz-sets { width: 100%; height: auto; }
 table.vz-sched { width: auto; min-width: 200px; font-family: var(--mono); font-size: 0.85rem; }
 table.vz-sched td.bad { background: var(--err-wash); color: var(--critical); font-weight: 700; }
 .vz-actors figcaption { font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- UI craft & tactile interaction polish ---------- */
+.bank-presets { margin-bottom: 8px; }
+.bank-presets button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.bank-score, .pl-count, .quiz-label { font-variant-numeric: tabular-nums; }
+.btn, .quiz-options button, .stepper-steps button {
+  transition: transform 90ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.btn:active:not(:disabled), .quiz-options button:active:not(:disabled), .stepper-steps button:active {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .quiz-options button, .stepper-steps button { transition: none; }
+  .btn:active:not(:disabled), .quiz-options button:active:not(:disabled), .stepper-steps button:active { transform: none; }
+}

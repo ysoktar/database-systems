@@ -4,7 +4,7 @@
 //   links: {a, b, total, card, role, via: [[x, y], …], subset}
 //          card is written near the relationship end of the line (Elmasri puts 1 / N / M beside the diamond)
 //          total = double line (total participation); subset = the ⊂ mark of a subclass line
-import { t as tl, tx, EN } from "./i18n.js";
+import { t as tl, tx } from "./i18n.js";
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, text) => {
   const e = document.createElementNS(NS, tag);

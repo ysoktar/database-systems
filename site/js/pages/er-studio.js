@@ -13,7 +13,7 @@ import { runSQL } from "../lib/db.js";
 import { startError } from "../lib/sqlbox.js";
 import { erFigure } from "../lib/erd.js";
 import { autoLayout, toDiagram } from "../lib/erlayout.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl, tx } from "../lib/i18n.js";
 
 // ---- what to open: #example=…, #exercise=…, #dsl=… (share link); otherwise the saved work or COMPANY
 const params = new URLSearchParams(location.hash.slice(1));

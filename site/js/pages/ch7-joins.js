@@ -2,7 +2,7 @@ import "../layout.js";
 import "./sql-decide.js";
 import { $ } from "../lib/ui.js";
 import { queryStepper } from "../lib/stepper.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl } from "../lib/i18n.js";
 
 // ---- join types on EMPLOYEE (managers only, to keep it small) and DEPARTMENT
 const E = "(SELECT Lname, Ssn FROM EMPLOYEE WHERE Lname IN ('Wong', 'Wallace', 'Smith', 'Borg'))";

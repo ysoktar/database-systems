@@ -7,7 +7,7 @@ import { ER_EXAMPLES, exampleById } from "./er-examples.js";
 import { emptyModel, toDSL } from "./ermodel.js";
 import { erFigure } from "./erd.js";
 import { autoLayout, completePositions, toDiagram } from "./erlayout.js";
-import { t as tl, tx, EN } from "./i18n.js";
+import { t as tl, tx } from "./i18n.js";
 
 /** Load a model into an editor, with a hand layout when there is one. */
 export function loadInto(editor, model, layout) {

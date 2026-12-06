@@ -85,3 +85,66 @@ test("result captions come from the statement's own comment", () => {
   assert.equal(caption("SELECT COUNT(*) FROM EMPLOYEE -- Q21"), "Q21");
   assert.equal(caption("SELECT '--' AS x"), "SELECT '--' AS x");
 });
+
+test("every quiz data-answer is within the bounds of its options (TR and EN)", () => {
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      for (const m of html.matchAll(/<div class="quiz"[^>]*data-answer="(\d+)"[^>]*>([\s\S]*?)<\/ol>/g)) {
+        const ans = Number(m[1]);
+        const count = (m[2].match(/<li\b/g) || []).length;
+        assert.ok(ans >= 1 && ans <= count, `${dir ? dir + "/" : ""}${p}: data-answer=${ans} out of range (1..${count})`);
+      }
+    }
+  }
+});
+
+test("every term-glance data-sec matches an h2/h3 heading on the same page", () => {
+  const decode = (s) => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      const heads = [...html.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/g)]
+        .map((m) => decode(m[1].replace(/<[^>]+>/g, "")).trim());
+      for (const m of html.matchAll(/<dt\s+data-sec="([^"]+)"/g)) {
+        const sec = decode(m[1]);
+        assert.ok(heads.some((h) => h.startsWith(sec)), `${dir ? dir + "/" : ""}${p}: data-sec "${sec}" matches no heading`);
+      }
+    }
+  }
+});
+
+test("every interactive exercise loader button targets an existing widget on its page", () => {
+  const targets = [
+    ["data-calc", 'id="index-calc"'],
+    ["data-bptree", 'id="bptree"'],
+    ["data-sched", 'id="schedule-tool"'],
+    ["data-block-calc", 'id="block-calc"'],
+    ["data-hash", 'id="hash-sim"'],
+    ["data-nf-attrs", 'id="nf-tool"'],
+  ];
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      for (const [attr, hostId] of targets) {
+        if (html.includes(`${attr}=`)) {
+          assert.ok(html.includes(hostId), `${dir ? dir + "/" : ""}${p}: uses ${attr} without ${hostId}`);
+        }
+      }
+    }
+  }
+});
+
+test("every relative ES module import under site/js resolves to an existing file", () => {
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+    const full = join(d, e.name);
+    return e.isDirectory() ? walk(full) : e.name.endsWith(".js") ? [full] : [];
+  });
+  for (const file of walk(join(site, "js"))) {
+    const src = readFileSync(file, "utf8");
+    const dir = join(file, "..");
+    for (const m of src.matchAll(/^import\s+(?:[^'"]+\s+from\s+)?["'](\.[^"']+)["']/gm)) {
+      assert.ok(existsSync(join(dir, m[1])), `${file}: broken import ${m[1]}`);
+    }
+  }
+});

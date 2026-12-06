@@ -3,7 +3,7 @@
 //   Step 6 multivalued attributes · Step 7 n-ary relationships · Step 8 specialization (options 8A–8D) · Step 9 categories
 // Pure module: returns tables and an explained step log, and can print the result as DDL.
 import { keysOf, isMany } from "./ermodel.js";
-import { t as tl, tx, EN } from "./i18n.js";
+import { t as tl } from "./i18n.js";
 
 const U = (s) => String(s).toUpperCase();
 

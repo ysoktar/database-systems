@@ -14,7 +14,7 @@
 //
 // Attribute flags: key, partial (partial key of a weak entity), multi (multivalued), derived.
 // Comments start with # or --. Indented lines are attributes of the entity or relationship above them.
-import { t as tl, tx, EN } from "./i18n.js";
+import { t as tl } from "./i18n.js";
 
 export const emptyModel = () => ({ entities: [], relationships: [], specializations: [], categories: [] });
 

@@ -2,7 +2,7 @@
 //   <pre class="sql run" data-title="Q1">SELECT …</pre>     editable and runnable on the page's MySQL (COMPANY)
 //   <pre class="sql run" data-expect-error>…</pre>         the error is the point (constraint violations, …)
 //   <pre class="sql">…</pre>                              display only, highlighted
-import { h, $$, highlightSQL, dedent, button } from "./ui.js";
+import { h, $$, dedent, button } from "./ui.js";
 import { runSQL, reset, onState, state, stateInfo, getDB } from "./db.js";
 import { checkResult, resultHash, splitSQL } from "./sqlcore.js";
 import { codeView, statementLines } from "./codeview.js";
