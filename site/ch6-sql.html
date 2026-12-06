@@ -42,6 +42,10 @@
   <dt data-sec="Güncelleme: INSERT, DELETE, UPDATE">INSERT / DELETE / UPDATE</dt><dd>Satır ekler, siler, değiştirir; WHERE'siz DELETE ve UPDATE bütün tabloya uygulanır.</dd>
 </dl>
 
+<div class="callout key" data-label="Sınavdan önce 20 saniyelik zihin haritası">
+  <p>SQL'i yazdığınız sırayla değil, DBMS'in <strong>çalıştırdığı sırayla</strong> okuyun: <code>FROM</code> (tabloları al) → <code>WHERE</code> (satırları ele) → <code>SELECT</code> (sütunları seç) → <code>ORDER BY</code> (sırala). En sık iki tuzak: <code>= NULL</code> her zaman <em>UNKNOWN</em> döner (hep <code>IS NULL</code> yazın) ve SQL varsayılan olarak <strong>tekrarlı satırları korur</strong> (küme isterseniz <code>DISTINCT</code> gerekir).</p>
+</div>
+
 <h2>Veri tanımlama (DDL)</h2>
 <ul>
   <li><strong>Schema</strong>: bir uygulamaya ait tabloları, tipleri, kısıtları, view'ları gruplar: <code>CREATE SCHEMA COMPANY AUTHORIZATION 'Jsmith';</code></li>

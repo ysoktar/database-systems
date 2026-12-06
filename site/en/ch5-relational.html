@@ -39,6 +39,10 @@
   <dt data-sec="Update operations and constraint violati">Restrict / cascade / set null</dt><dd>When a referenced row is deleted: reject, delete the referring rows too, or set them to NULL.</dd>
 </dl>
 
+<div class="callout key" data-label="20-second mental model before the exam">
+  <p>Keep the key hierarchy straight: a <strong>superkey</strong> guarantees uniqueness (may carry extra attributes); strip away redundant attributes to get a <strong>candidate key</strong> (minimal superkey); pick one candidate key as the <strong>primary key</strong>. On update questions, check all four constraints systematically: <em>domain, key, entity integrity</em> (no PK attribute may be <code>NULL</code>), and <em>referential integrity</em> (every FK value matches a PK or is <code>NULL</code>).</p>
+</div>
+
 <h2>Concepts</h2>
 <table class="simple">
   <thead><tr><th>Formal term</th><th>Informal (table) equivalent</th><th>Definition</th></tr></thead>

@@ -40,6 +40,10 @@
   <dt data-sec="Relationships of higher degree">Degree</dt><dd>The number of entity types in a relationship: binary, ternary … <span class="ex">Example: SUPPLY(SUPPLIER, PART, PROJECT) is ternary.</span></dd>
 </dl>
 
+<div class="callout key" data-label="20-second mental model before the exam">
+  <p>Keep the two structural constraints distinct when drawing ER diagrams: <strong>cardinality ratio</strong> (<code>1:1</code>, <code>1:N</code>, <code>M:N</code>) caps the <em>maximum</em> number of relationships an entity can participate in, while <strong>participation</strong> (single line = partial, double line = total) states whether at least one is <em>required</em>. A <strong>weak entity</strong> always travels with four visual marks: a double-bordered box, a dashed <em>partial key</em>, a double-bordered identifying diamond, and <strong>total participation</strong> (double line) in it.</p>
+</div>
+
 <h2>The database design process</h2>
 <div id="design-flow"></div>
 <p>This page covers step 2: reading a requirements text and drawing an ER diagram. This is the typical exam question: you are given a paragraph and asked to show its entities, attributes, relationships and constraints in a diagram. At the end of the page you will do it yourself with a hospital example.</p>
