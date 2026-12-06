@@ -148,3 +148,27 @@ test("every relative ES module import under site/js resolves to an existing file
     }
   }
 });
+
+test("every static #hash anchor resolves to an existing id or heading slug", () => {
+  const slug = (s) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+  const decode = (s) => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const idsOf = (html) => {
+    const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+    for (const m of html.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/g)) {
+      ids.add(slug(decode(m[1].replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim()));
+    }
+    return ids;
+  };
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      for (const m of html.matchAll(/href="([^"#]*?)#([^"]+)"/g)) {
+        const target = m[1] || p, hash = m[2];
+        if (target.startsWith("http") || target === "er-studio.html" || (target === "notebook.html" && /^ex\d+$/.test(hash))) continue;
+        const ids = idsOf(readFileSync(join(site, dir, target), "utf8"));
+        assert.ok(ids.has(hash), `${dir ? dir + "/" : ""}${p}: broken anchor ${m[1]}#${hash}`);
+      }
+    }
+  }
+});

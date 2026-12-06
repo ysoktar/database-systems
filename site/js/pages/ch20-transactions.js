@@ -233,6 +233,8 @@ function analysisList(ops) {
     const p = parseSchedule(ta.value);
     ops = p.ops; a = analysis(ops); i = 0;
     if (p.errors.length) { body.replaceChildren(h("div", { class: "res-msg warn" }, tl(`Anlaşılamayan işlemler: ${p.errors.join(", ")}. Biçim: r1(X); w2(Y); c1; a2`, `Not understood: ${p.errors.join(", ")}. Format: r1(X); w2(Y); c1; a2`))); prevB.disabled = nextB.disabled = true; return false; }
+    if (!ops.length) { body.replaceChildren(h("p", { class: "small muted" }, tl("Bir çizelge yazın (ör. r1(X); w2(X); c1; c2) ya da yukarıdan bir kitap çizelgesi seçin.", "Enter a schedule (e.g. r1(X); w2(X); c1; c2) or choose a book schedule above."))); prevB.disabled = nextB.disabled = endB.disabled = true; counter.textContent = ""; return false; }
+    endB.disabled = false;
     return true;
   };
   const total = () => a.steps.length + 1;

@@ -380,9 +380,10 @@ a.card:hover { border-color: var(--border-strong); transform: translateY(-1px); 
 /* ---------- print & motion ---------- */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print {
-  .site-header, .sidebar, .pager, .fig-controls, .nv-toolbar { display: none !important; }
-  .layout { display: block; }
-  .fig { box-shadow: none; break-inside: avoid; }
+  .site-header, .sidebar, .toc-rail, .toc-bar, .pager, .site-footer, .fig-controls, .nv-toolbar, .bank-bar, .bank-presets, .bank-topics, .btn-row, .hint-toggle { display: none !important; }
+  .layout, .main.has-rail { display: block !important; grid-template-columns: 1fr !important; padding: 0 !important; }
+  .content { max-width: none !important; }
+  .fig, table.simple, .callout { box-shadow: none; break-inside: avoid; }
 }
 
 /* wide prose tables scroll sideways on phones instead of widening the page */

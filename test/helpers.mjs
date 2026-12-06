@@ -1,6 +1,6 @@
 // The site's MySQL engine (engine/dist/mysql.wasm, built by `npm run engine`) in Node, with COMPANY set up exactly as
 // the browser does it (site/js/lib/db.js).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { startEngine } from "../site/js/lib/mysql.js";
@@ -8,6 +8,8 @@ import { resetCompany } from "../site/js/lib/db.js";
 import { splitSQL } from "../site/js/lib/sqlcore.js";
 
 const dist = join(import.meta.dirname, "..", "engine", "dist");
+export const HAS_ENGINE = existsSync(join(dist, "mysql.wasm")) && existsSync(join(dist, "wasm_exec.js"));
+export const SKIP_ENGINE = !HAS_ENGINE && !process.env.CI;
 let enginePromise = null;
 
 /** The engine (one per test file), reset to COMPANY. Call reset() on it again to start over. */

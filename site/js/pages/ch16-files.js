@@ -150,7 +150,7 @@ const frameRow = (cells, { hit = null, inserted = null, evicted = null, hand = n
   const show = () => {
     counter.textContent = tl(`${i} / ${keys.length} anahtar eklendi`, `${i} of ${keys.length} keys inserted`);
     prevB.disabled = i === 0; nextB.disabled = i >= keys.length;
-    if (i === 0) { body.replaceChildren(h("p", { class: "small" }, tl(`Kovalar boş. Sonraki düğmesi ilk anahtarı (${keys[0]}) ekler.`, `The buckets are empty. Next inserts the first key (${keys[0]}).`)), draw(states[0])); }
+    if (!keys.length) { body.replaceChildren(h("p", { class: "small muted" }, tl("Başlamak için yukarıya boşlukla ayrılmış tamsayı anahtarlar girin.", "Enter space-separated integer keys above to begin.")), draw(states[0])); } else if (i === 0) { body.replaceChildren(h("p", { class: "small" }, tl(`Kovalar boş. Sonraki düğmesi ilk anahtarı (${keys[0]}) ekler.`, `The buckets are empty. Next inserts the first key (${keys[0]}).`)), draw(states[0])); }
     else {
       const k = keys[i - 1], n = ((k % M) + M) % M, over = states[i][n].over.includes(k);
       body.replaceChildren(
