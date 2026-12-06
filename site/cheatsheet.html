@@ -248,6 +248,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>Çok seviyeli indeksle arama</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
     <tr><td>B-ağacı mertebesi (veri işaretçisi her düğümde)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
     <tr><td>B+-ağacı mertebesi: iç düğüm / yaprak</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
+    <tr><td>Bloom filtresi (m bit, k hash, n eleman)</td><td>0 varsa kesin yok (FN = 0); hepsi 1 ise muhtemelen var · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup></td></tr>
   </tbody>
 </table>
 <p>B+-ağacına ekleme: yaprak taşarsa ilk ⌈(p<sub>leaf</sub> + 1)/2⌉ değer solda kalır ve soldaki son değer ebeveyne <strong>kopyalanır</strong>; iç düğüm taşarsa ortadaki değer ebeveyne <strong>taşınır</strong>. Arama: K ≤ Kᵢ ise i. işaretçi; arama her zaman yaprakta biter.</p>
@@ -274,6 +275,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>B+-tree</td><td>B+-ağacı</td><td>veri işaretçileri yalnızca yapraklarda olan, yaprakları bağlı, dengeli arama ağacı</td></tr>
     <tr><td>BCNF (Boyce-Codd normal form)</td><td>Boyce-Codd normal formu</td><td>her X → A için X süper anahtar</td></tr>
     <tr><td>blocking factor</td><td>bloklama faktörü (bfr)</td><td>bir bloğa sığan kayıt sayısı</td></tr>
+    <tr><td>Bloom filter</td><td>Bloom filtresi</td><td>m bit ve k hash ile üyelik testi; yanlış negatif yok, yanlış pozitif olabilir</td></tr>
     <tr><td>buffer</td><td>tampon</td><td>disk bloğunun ana bellekteki kopyasını tutan alan</td></tr>
     <tr><td>candidate key</td><td>aday anahtar</td><td>bir ilişkinin minimal superkey'lerinden her biri</td></tr>
     <tr><td>cardinality ratio</td><td>kardinalite oranı</td><td>bir varlığın katılabileceği en çok ilişki örneği: 1:1, 1:N, M:N</td></tr>

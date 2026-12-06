@@ -27,7 +27,7 @@
 </div>
 
 <div class="callout note">
-  <p><strong>Kapsam.</strong> Müfredatta 11. haftaya yazılan Ch 17 slaytlarının hepsi (1–41) bu sayfadadır. Hesaplamalar ve B+-ağacı algoritmaları için kitabın aynı bölümündeki örnekler ve tanımlar kullanılmıştır.</p>
+  <p><strong>Kapsam.</strong> Müfredatta 11. haftaya yazılan Ch 17 slaytlarının hepsi (1–41) ve derste tahtada anlatılan <strong>B-ağacı, B+-ağacı ve Bloom filtresi</strong> final kapsamındadır. Hesaplamalar ve B+-ağacı algoritmaları için kitabın aynı bölümündeki örnekler ve tanımlar kullanılmıştır.</p>
 </div>
 
 <h2>Terimler tek bakışta</h2>
@@ -42,6 +42,7 @@
   <dt data-sec="Arama ağaçları ve B-ağaçları">B-ağacı</dt><dd>Dengeli arama ağacı; veri işaretçileri her düğümde.</dd>
   <dt data-sec="B+-ağaçları">B+-ağacı</dt><dd>Veri işaretçileri yalnızca yapraklarda; yapraklar birbirine bağlı, aralık araması kolay.</dd>
   <dt data-sec="Diğer indeks türleri">Hash / bitmap indeks</dt><dd>Hash: eşitlik araması; bitmap: az farklı değerli sütunlar için bit dizileri.</dd>
+  <dt data-sec="Diğer indeks türleri">Bloom filtresi</dt><dd>m bit ve k hash ile üyelik testi: 0 varsa kesin yok, hepsi 1 ise muhtemelen var (yanlış negatif yok).</dd>
 </dl>
 
 <h2>Tek seviyeli sıralı indeksler</h2>
@@ -126,7 +127,7 @@
 <div id="bitmap"></div>
 <p><strong>Fonksiyon tabanlı indeks</strong>te bir ya da birkaç alana bir fonksiyon uygulanır ve sonuç indeks anahtarı olur. Oracle'da ortaya çıkmıştır. Örneğin <code>CREATE INDEX upper_ix ON Employee (UPPER(Lname));</code> komutuyla kurulan bir indeks, <code>WHERE UPPER(Lname) = 'SMITH'</code> koşulunu içeren bir sorguda kullanılabilir; Lname üzerindeki sıradan bir indeks bu koşulda kullanılamazdı.</p>
 
-<h3>Bloom filtresi <span class="badge offslides">Slaytlarda yok</span></h3>
+<h3>Bloom filtresi <span class="badge infinal">Tahtada anlatıldı · Finalde dahil</span></h3>
 <p>Bir <strong>Bloom filtresi</strong>, bir değerin bir kümede olup olmadığını diske gitmeden, çok az yerle tahmin eden bir yapıdır. m bitlik bir dizi ve k hash fonksiyonu kullanır. Bir değer eklenince k fonksiyonun gösterdiği k bit 1 yapılır. Sorguda aynı k bite bakılır: biri bile 0 ise değer <strong>kesinlikle yok</strong>; hepsi 1 ise değer <strong>muhtemelen var</strong>, çünkü o bitleri başka değerler de 1 yapmış olabilir (yanlış pozitif). Yanlış negatif hiç olmaz. n değerden sonra yanlış pozitif olasılığı yaklaşık (1 − e<sup>−kn/m</sup>)<sup>k</sup>'dir. DBMS'ler bunu bir değeri aramak için diski okumadan önce, LSM-ağaçlarında ve dağıtık join'lerde gereksiz okumaları elemek için kullanır. Değer ekleyin ve sorgulayın; özellikle eklemediğiniz bir değerin "muhtemelen var" çıkışını yakalayın (örneğin Wallace'ı ekleyip Narayan'ı sorgulayın).</p>
 <div id="bloom"></div>
 
@@ -213,6 +214,17 @@ INSERT INTO demo.EMP_IDX VALUES ('999999999', 'Ann', 'Smith', 5);
   <div class="explain">Bitmap indeksi her farklı değer için satır sayısı kadar bit tutar; iki değer için yalnızca iki bit dizisi gerekir. "Sex = 'F' AND Dno = 5" gibi koşullar, iki bitmap'in AND'lenmesiyle doğrudan bulunur. Sayfadaki bitmap örneğinde bunu deneyebilirsiniz.</div>
 </div>
 
+
+<div class="quiz" data-answer="3">
+  <p>Bir Bloom filtresinde x değeri sorgulanıyor ve k hash fonksiyonunun gösterdiği k bitin hepsi 1 çıkıyor. Ne söylenebilir?</p>
+  <ol>
+    <li data-why="Başka değerler de aynı k biti 1 yapmış olabilir; bu yüzden kesinlikle var denemez.">x kümede kesinlikle vardır.</li>
+    <li data-why="Bütün bitler 1 iken kesinlikle yok denemez; kesinlikle yok demek için en az bir bitin 0 olması gerekir.">x kümede kesinlikle yoktur.</li>
+    <li data-why="Doğru: bütün bitler 1 ise x kümede olabilir ya da yanlış pozitif (false positive) oluşmuştur; kesin sonuç için diske bakılır.">x kümede muhtemelen vardır, ama yanlış pozitif olabilir.</li>
+    <li data-why="Bloom filtresinde yanlış negatif (eklenmiş bir değerin yok görünmesi) hiç olmaz.">Yanlış negatif oluşmuştur.</li>
+  </ol>
+  <div class="explain">Bloom filtresinde eklenen bir değerin k biti 1 yapılır ve hiç 0'lanmaz; bu yüzden yanlış negatif hiç olmaz. En az bir bit 0 ise değer kesinlikle yoktur (disk okuması atlanır); hepsi 1 ise başka anahtarların çakışmasıyla yanlış pozitif olabilir.</div>
+</div>
 
 <h3>Açık uçlu alıştırmalar</h3>
 <p>Kitabın Ch 17 alıştırmalarıyla aynı tipte, cevabı açık uçlu sorular; sayılar bizim. Önce kâğıtta çözün, sonra cevabı açın; her sorunun yanındaki düğme sayıları sayfadaki araca yükler.</p>

@@ -75,6 +75,11 @@ if (bank) {
   };
 
   const presetBar = h("div", { class: "btn-row", style: { marginBottom: "8px" } },
+    button(tl("Final önceliği (Ch 1–2 hariç)", "Final priority (skip Ch 1–2)"), () => applyPreset((id) => {
+      if (id === "Rehber") return true;
+      const p = chapterPages.find((x) => x.id === id);
+      return p ? chNum(p) >= 3 : false;
+    }), { small: true }),
     button(tl("Tüm final (Ch 1–20)", "All final (Ch 1–20)"), () => applyPreset(() => true), { small: true }),
     button(tl("Yalnızca arasınav sonrası (Ch 8–20)", "Post-midterm only (Ch 8–20)"), () => applyPreset((id) => {
       if (id === "Rehber") return true;

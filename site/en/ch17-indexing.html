@@ -27,7 +27,7 @@
 </div>
 
 <div class="callout note">
-  <p><strong>Scope.</strong> All Ch 17 slides (1–41), listed for week 11 in the syllabus, are on this page. For the calculations and the B+-tree algorithms the examples and definitions of the same chapter of the book are used.</p>
+  <p><strong>Scope.</strong> All Ch 17 slides (1–41), listed for week 11 in the syllabus, plus the <strong>B-tree, B+-tree and Bloom filter</strong> material covered on the board, are included in the final exam. For the calculations and the B+-tree algorithms the examples and definitions of the same chapter of the book are used.</p>
 </div>
 
 <h2>The terms at a glance</h2>
@@ -42,6 +42,7 @@
   <dt data-sec="Search trees and B-trees">B-tree</dt><dd>A balanced search tree; data pointers in every node.</dd>
   <dt data-sec="B+-trees">B+-tree</dt><dd>Data pointers only in the leaves; the leaves are linked, so range search is easy.</dd>
   <dt data-sec="Other types of indexes">Hash / bitmap index</dt><dd>Hash: equality search; bitmap: bit arrays for columns with few distinct values.</dd>
+  <dt data-sec="Other types of indexes">Bloom filter</dt><dd>Membership test with m bits and k hashes: any 0 means definitely absent, all 1s means probably present (no false negatives).</dd>
 </dl>
 
 <h2>Single-level ordered indexes</h2>
@@ -126,7 +127,7 @@
 <div id="bitmap"></div>
 <p>In a <strong>function-based index</strong> a function is applied to one or more fields and the result becomes the index key. It was introduced in Oracle. For example an index created with <code>CREATE INDEX upper_ix ON Employee (UPPER(Lname));</code> can be used in a query with the condition <code>WHERE UPPER(Lname) = 'SMITH'</code>; an ordinary index on Lname could not be used for this condition.</p>
 
-<h3>Bloom filter <span class="badge offslides">Not in the slides</span></h3>
+<h3>Bloom filter <span class="badge infinal">Covered on the board · In final</span></h3>
 <p>A <strong>Bloom filter</strong> estimates whether a value is in a set without going to disk, using very little space. It uses an array of m bits and k hash functions. Inserting a value sets the k bits the functions point to. A query looks at the same k bits: if even one is 0 the value is <strong>definitely not there</strong>; if all are 1 it is <strong>probably there</strong>, because other values may have set those bits (a false positive). There are never false negatives. After n values the false positive rate is about (1 − e<sup>−kn/m</sup>)<sup>k</sup>. DBMSs use it before reading the disk for a lookup, in LSM trees and in distributed joins, to skip needless reads. Insert values and query; in particular, catch a value you never inserted coming out as "probably there" (for example, insert Wallace and query Narayan).</p>
 <div id="bloom"></div>
 
@@ -213,6 +214,17 @@ INSERT INTO demo.EMP_IDX VALUES ('999999999', 'Ann', 'Smith', 5);
   <div class="explain">A bitmap index keeps as many bits as rows for each distinct value; two values need only two bit arrays. Conditions such as "Sex = 'F' AND Dno = 5" are found directly by ANDing two bitmaps. You can try this in the bitmap example on the page.</div>
 </div>
 
+
+<div class="quiz" data-answer="3">
+  <p>A value x is queried in a Bloom filter and all k bits pointed to by the k hash functions are 1. What can be concluded?</p>
+  <ol>
+    <li data-why="Other inserted values may have set those same k bits to 1, so presence is not guaranteed.">x is definitely in the set.</li>
+    <li data-why="With all bits equal to 1, x cannot be ruled out; at least one 0 bit is needed to say definitely absent.">x is definitely not in the set.</li>
+    <li data-why="Right: all 1s means x is probably in the set, or it is a false positive; the disk must be checked to be sure.">x is probably in the set, though it could be a false positive.</li>
+    <li data-why="A Bloom filter never produces false negatives (an inserted value always has all its k bits set to 1).">A false negative has occurred.</li>
+  </ol>
+  <div class="explain">Inserting a value sets its k bits to 1 and never clears them, so false negatives are impossible. If any bit is 0, the value is definitely absent (skipping a disk read); if all k bits are 1, other keys may have set them (a false positive).</div>
+</div>
 
 <h3>Open-ended exercises</h3>
 <p>The question types are those of the book's Ch 17 exercises; the numbers are ours. Solve on paper first, then open the answer; the button next to a question loads its numbers into the tool on this page.</p>

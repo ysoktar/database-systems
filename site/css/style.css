@@ -1278,6 +1278,7 @@ svg.ix-links path.on { stroke: var(--accent); stroke-width: 2.2; opacity: 1; }
 
 /* "Not in the slides" badge, B vs B+ table, Bloom filter */
 .badge.offslides { display: inline-block; vertical-align: middle; font-size: .68rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--border-strong); color: var(--text-2); background: var(--surface-2); margin-left: 6px; }
+.badge.infinal { display: inline-block; vertical-align: middle; font-size: .68rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-wash); margin-left: 6px; }
 table.bcmp td:first-child { font-weight: 650; }
 .bloom-bits { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; }
 .bloom-bit { position: relative; width: 30px; height: 34px; display: inline-flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; border: 1px solid var(--border-strong); border-radius: 4px; font-family: var(--mono); font-size: .9rem; background: var(--surface); }

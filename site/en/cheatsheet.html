@@ -248,6 +248,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>Search with a multilevel index</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
     <tr><td>B-tree order (data pointers in every node)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
     <tr><td>B+-tree order: internal node / leaf</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
+    <tr><td>Bloom filter (m bits, k hashes, n items)</td><td>any 0 ⇒ definitely absent (FN = 0); all 1s ⇒ probably present · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup></td></tr>
   </tbody>
 </table>
 <p>B+-tree insertion: if a leaf overflows, the first ⌈(p<sub>leaf</sub> + 1)/2⌉ values stay left and the last left value is <strong>copied</strong> to the parent; if an internal node overflows, its middle value is <strong>moved</strong> to the parent. Search: pointer i if K ≤ Kᵢ; a search always ends in a leaf.</p>
@@ -275,6 +276,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>B+-tree</td><td>B+-ağacı</td><td>a balanced search tree with data pointers only in the leaves, which are linked</td></tr>
     <tr><td>BCNF (Boyce-Codd normal form)</td><td>Boyce-Codd normal formu</td><td>for every X → A, X is a superkey</td></tr>
     <tr><td>blocking factor</td><td>bloklama faktörü (bfr)</td><td>the number of records that fit in a block</td></tr>
+    <tr><td>Bloom filter</td><td>Bloom filtresi</td><td>space-efficient membership test with m bits and k hashes; no false negatives, possible false positives</td></tr>
     <tr><td>buffer</td><td>tampon</td><td>a main-memory area holding a copy of a disk block</td></tr>
     <tr><td>candidate key</td><td>aday anahtar</td><td>each of the minimal superkeys of a relation</td></tr>
     <tr><td>cardinality ratio</td><td>kardinalite oranı</td><td>the maximum number of relationship instances an entity can take part in: 1:1, 1:N, M:N</td></tr>
