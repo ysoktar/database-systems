@@ -281,7 +281,7 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>İlişki en yüksek hangi normal formdadır?
     <div class="hint" data-label="Cevabı göster"><p><strong>2NF</strong>. Kısmi bağımlılık yok (asal olmayan hiçbir öznitelik bir anahtarın parçasına bağlı değil). Ama Instructor → Office geçişlidir: Instructor anahtar değil, Office asal değil. Bu 3NF'i (ve BCNF'i) bozar.</p></div></li>
   <li>İlişkiyi BCNF'e ayrıştırın. Ayrıştırma kayıpsız mı, bağımlılıklar korunuyor mu?
-    <div class="hint" data-label="Cevabı göster"><p>Bozan Instructor → Office için: R1(Instructor, Office) ve R2(Course_no, Section, Instructor, Room, Time). Ortak öznitelik Instructor, R1'in anahtarı; NJB testine göre <strong>kayıpsız</strong>. R2'de iki aday anahtar da var ve her okun solu bir anahtar, yani R2 de BCNF'te. Üç bağımlılık da R1 ya da R2'nin içinde kalıyor: <strong>hepsi korunur</strong>.</p></div></li>
+    <div class="hint" data-label="Cevabı göster"><p>Bozan Instructor → Office için: R1(Instructor, Office) ve R2(Course_no, Section, Instructor, Room, Time). Ortak öznitelik Instructor, R1'in anahtarı; NJB testine göre <strong>kayıpsız</strong>. R2'de iki aday anahtar da var ve her okun solu bir anahtar, yani R2 de BCNF'te. Üç bağımlılık da R1 ya da R2'nin içinde kalıyor: <strong>hepsi korunur</strong>.</p><button type="button" class="btn small" data-nf-name="COURSE_SECTION" data-nf-attrs="Course_no, Section, Instructor, Office, Room, Time" data-nf-fds="Course_no, Section -> Instructor, Room, Time; Instructor -> Office; Room, Time -> Course_no, Section" data-nf-target="BCNF">Normalizasyon aracında aç</button></div></li>
 </ol>
 <h4>Problem 2: kapanış ve aday anahtarlar</h4>
 <p>R(A, B, C, D, E, F) ve F = { A → BC, CD → E, B → D, E → A }.</p>
@@ -291,7 +291,7 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>Aday anahtarları bulun.
     <div class="hint" data-label="Cevabı göster"><p>F hiçbir okun sağında yok, bu yüzden her anahtarda olmalı. F'ye eklenince bütün öznitelikleri veren minimal kümeler: <strong>AF, EF, BCF ve CDF</strong>. (B⁺ = BD olduğu için BF yetmez; BC gerekir.)</p></div></li>
   <li>İlişki 3NF'te midir? BCNF'te midir?
-    <div class="hint" data-label="Cevabı göster"><p>Bütün öznitelikler bir anahtarın parçası, yani hepsi asal: 3NF'in istisnası her oka uyar, ilişki <strong>3NF'tedir</strong>. Ama A → BC gibi okların solu süper anahtar değil (F yok), bu yüzden <strong>BCNF'te değildir</strong>.</p></div></li>
+    <div class="hint" data-label="Cevabı göster"><p>Bütün öznitelikler bir anahtarın parçası, yani hepsi asal: 3NF'in istisnası her oka uyar, ilişki <strong>3NF'tedir</strong>. Ama A → BC gibi okların solu süper anahtar değil (F yok), bu yüzden <strong>BCNF'te değildir</strong>.</p><button type="button" class="btn small" data-nf-name="R" data-nf-attrs="A, B, C, D, E, F" data-nf-fds="A -> B, C; C, D -> E; B -> D; E -> A" data-nf-target="BCNF">Normalizasyon aracında aç</button></div></li>
 </ol>
 <h4>Problem 3: 2NF ihlali</h4>
 <p>SHIPMENT(Supplier, Part, City, Qty): her tedarikçi tek bir şehirdedir; bir tedarikçinin bir parçadan gönderdiği miktar tektir.</p>
@@ -299,7 +299,7 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>FD'leri ve anahtarı yazın; hangi normal form bozuluyor?
     <div class="hint" data-label="Cevabı göster"><p>Supplier → City ve {Supplier, Part} → Qty. Anahtar {Supplier, Part}. City, anahtarın bir parçasına (Supplier) bağlı: <strong>kısmi bağımlılık</strong>, 2NF bozulur. Sonuç: bir tedarikçinin şehri her gönderide tekrar yazılır; şehri değişince bütün satırları güncellemek gerekir.</p></div></li>
   <li>2NF'i sağlayacak biçimde ayrıştırın.
-    <div class="hint" data-label="Cevabı göster"><p>SUPPLIER(Supplier, City) ve SHIPMENT(Supplier, Part, Qty). Ortak öznitelik Supplier, ilk tablonun anahtarı: kayıpsız. İki tablo da BCNF'te.</p></div></li>
+    <div class="hint" data-label="Cevabı göster"><p>SUPPLIER(Supplier, City) ve SHIPMENT(Supplier, Part, Qty). Ortak öznitelik Supplier, ilk tablonun anahtarı: kayıpsız. İki tablo da BCNF'te.</p><button type="button" class="btn small" data-nf-name="SHIPMENT" data-nf-attrs="Supplier, Part, City, Qty" data-nf-fds="Supplier -> City; Supplier, Part -> Qty" data-nf-target="2NF">Normalizasyon aracında aç</button></div></li>
 </ol>
 <h4>Problem 4: kayıpsız mı?</h4>
 <p>R(A, B, C) ve F = { A → B }.</p>

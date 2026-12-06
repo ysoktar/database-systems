@@ -2,6 +2,7 @@
 // the browser does it (site/js/lib/db.js).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { startEngine } from "../site/js/lib/mysql.js";
 import { resetCompany } from "../site/js/lib/db.js";
 import { splitSQL } from "../site/js/lib/sqlcore.js";
@@ -13,7 +14,7 @@ let enginePromise = null;
 export async function companyDB() {
   if (!enginePromise) {
     enginePromise = (async () => {
-      await import(join(dist, "wasm_exec.js"));
+      await import(pathToFileURL(join(dist, "wasm_exec.js")).href);
       return startEngine(readFileSync(join(dist, "mysql.wasm")));
     })();
   }

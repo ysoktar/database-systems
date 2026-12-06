@@ -207,9 +207,9 @@
 <p>r = 20 000 kayıt, kayıt boyutu R = 150 byte, blok B = 2048 byte.</p>
 <ol type="a">
   <li>Unspanned yerleşimde bfr, blok sayısı b ve her blokta boş kalan alan nedir?
-    <div class="hint" data-label="Cevabı göster"><p>bfr = ⌊2048 / 150⌋ = 13 kayıt. b = ⌈20 000 / 13⌉ = 1539 blok. Her blokta 2048 − 13 · 150 = 98 byte boş kalır.</p></div></li>
+    <div class="hint" data-label="Cevabı göster"><p>bfr = ⌊2048 / 150⌋ = 13 kayıt. b = ⌈20 000 / 13⌉ = 1539 blok. Her blokta 2048 − 13 · 150 = 98 byte boş kalır.</p><button type="button" class="btn small" data-block-calc="20000 150 2048 u">Hesap makinesinde kontrol et</button></div></li>
   <li>Spanned yerleşimde kaç blok gerekir?
-    <div class="hint" data-label="Cevabı göster"><p>Kayıtlar blok sınırlarını aşabildiği için boşluk kalmaz: b = ⌈20 000 · 150 / 2048⌉ = ⌈1464,8⌉ = 1465 blok, yani 74 blok daha az.</p></div></li>
+    <div class="hint" data-label="Cevabı göster"><p>Kayıtlar blok sınırlarını aşabildiği için boşluk kalmaz: b = ⌈20 000 · 150 / 2048⌉ = ⌈1464,8⌉ = 1465 blok, yani 74 blok daha az.</p><button type="button" class="btn small" data-block-calc="20000 150 2048 s">Hesap makinesinde kontrol et</button></div></li>
 </ol>
 <h4>Problem 2: disk erişim süresi</h4>
 <p>Problem 1'in dosyası (1539 blok) 7200 rpm'lik bir diskte. Ortalama arama süresi s = 8 ms; bir izde 40 blok var.</p>
@@ -225,7 +225,7 @@
 <p>M = 7 kova, h(K) = K mod 7, her kovaya 2 kayıt sığar, taşan kayıtlar zincirle bir taşma alanına gider. Sırasıyla 3, 10, 17, 24, 5, 12, 19 eklenir.</p>
 <ol type="a">
   <li>Eklemelerden sonra kovaların içeriği nedir?
-    <div class="hint" data-label="Cevabı göster"><p>3, 10, 17, 24'ün hepsi 3. kovaya düşer (mod 7 = 3): kovada [3, 10], taşma zincirinde 17 → 24. 5, 12, 19 5. kovaya düşer: kovada [5, 12], zincirde 19. Diğer beş kova boş.</p></div></li>
+    <div class="hint" data-label="Cevabı göster"><p>3, 10, 17, 24'ün hepsi 3. kovaya düşer (mod 7 = 3): kovada [3, 10], taşma zincirinde 17 → 24. 5, 12, 19 5. kovaya düşer: kovada [5, 12], zincirde 19. Diğer beş kova boş.</p><button type="button" class="btn small" data-hash="3 10 17 24 5 12 19" data-m="7" data-cap="2" data-find="24">Hash simülasyonunda aç</button></div></li>
   <li>24'ü aramak kaç blok okur? Sorun nedir?
     <div class="hint" data-label="Cevabı göster"><p>Kova 3 ve taşma zinciri: en az 2 blok (zincir kayıtları ayrı bloklardaysa 3). Sorun anahtarların hepsinin 7'nin katı farkla gelmesi: h(K) iki kovayı doldurur, beşini boş bırakır. Daha iyi bir hash fonksiyonu gerekir; dinamik hashing (extendible, linear) kova sayısını büyütür.</p></div></li>
 </ol>

@@ -281,7 +281,7 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>What is the highest normal form of the relation?
     <div class="hint" data-label="Show the answer"><p><strong>2NF</strong>. There is no partial dependency (no nonprime attribute depends on part of a key). But Instructor → Office is transitive: Instructor is not a key and Office is not prime. This breaks 3NF (and BCNF).</p></div></li>
   <li>Decompose the relation into BCNF. Is the decomposition lossless, and are the dependencies preserved?
-    <div class="hint" data-label="Show the answer"><p>For the violating Instructor → Office: R1(Instructor, Office) and R2(Course_no, Section, Instructor, Room, Time). The common attribute Instructor is R1's key, so by the NJB test it is <strong>lossless</strong>. R2 has both candidate keys and the left side of every arrow is a key, so R2 is in BCNF too. All three dependencies lie inside R1 or R2: <strong>all are preserved</strong>.</p></div></li>
+    <div class="hint" data-label="Show the answer"><p>For the violating Instructor → Office: R1(Instructor, Office) and R2(Course_no, Section, Instructor, Room, Time). The common attribute Instructor is R1's key, so by the NJB test it is <strong>lossless</strong>. R2 has both candidate keys and the left side of every arrow is a key, so R2 is in BCNF too. All three dependencies lie inside R1 or R2: <strong>all are preserved</strong>.</p><button type="button" class="btn small" data-nf-name="COURSE_SECTION" data-nf-attrs="Course_no, Section, Instructor, Office, Room, Time" data-nf-fds="Course_no, Section -> Instructor, Room, Time; Instructor -> Office; Room, Time -> Course_no, Section" data-nf-target="BCNF">Open in the normalization tool</button></div></li>
 </ol>
 <h4>Problem 2: closures and candidate keys</h4>
 <p>R(A, B, C, D, E, F) and F = { A → BC, CD → E, B → D, E → A }.</p>
@@ -291,7 +291,7 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>Find the candidate keys.
     <div class="hint" data-label="Show the answer"><p>F is on the right of no arrow, so it must be in every key. The minimal sets that give all attributes with F: <strong>AF, EF, BCF and CDF</strong>. (Since B⁺ = BD, BF is not enough; BC is needed.)</p></div></li>
   <li>Is the relation in 3NF? In BCNF?
-    <div class="hint" data-label="Show the answer"><p>Every attribute is part of a key, so all are prime: the 3NF exception covers every arrow and the relation <strong>is in 3NF</strong>. But arrows like A → BC have a left side that is not a superkey (F is missing), so it <strong>is not in BCNF</strong>.</p></div></li>
+    <div class="hint" data-label="Show the answer"><p>Every attribute is part of a key, so all are prime: the 3NF exception covers every arrow and the relation <strong>is in 3NF</strong>. But arrows like A → BC have a left side that is not a superkey (F is missing), so it <strong>is not in BCNF</strong>.</p><button type="button" class="btn small" data-nf-name="R" data-nf-attrs="A, B, C, D, E, F" data-nf-fds="A -> B, C; C, D -> E; B -> D; E -> A" data-nf-target="BCNF">Open in the normalization tool</button></div></li>
 </ol>
 <h4>Problem 3: a 2NF violation</h4>
 <p>SHIPMENT(Supplier, Part, City, Qty): each supplier is in one city; the quantity a supplier ships of a part is unique.</p>
@@ -299,7 +299,7 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>Write the FDs and the key; which normal form is broken?
     <div class="hint" data-label="Show the answer"><p>Supplier → City and {Supplier, Part} → Qty. The key is {Supplier, Part}. City depends on part of the key (Supplier): a <strong>partial dependency</strong>, so 2NF is broken. As a result a supplier's city is repeated in every shipment, and a change of city means updating all those rows.</p></div></li>
   <li>Decompose it so that 2NF holds.
-    <div class="hint" data-label="Show the answer"><p>SUPPLIER(Supplier, City) and SHIPMENT(Supplier, Part, Qty). The common attribute Supplier is the key of the first table: lossless. Both tables are in BCNF.</p></div></li>
+    <div class="hint" data-label="Show the answer"><p>SUPPLIER(Supplier, City) and SHIPMENT(Supplier, Part, Qty). The common attribute Supplier is the key of the first table: lossless. Both tables are in BCNF.</p><button type="button" class="btn small" data-nf-name="SHIPMENT" data-nf-attrs="Supplier, Part, City, Qty" data-nf-fds="Supplier -> City; Supplier, Part -> Qty" data-nf-target="2NF">Open in the normalization tool</button></div></li>
 </ol>
 <h4>Problem 4: lossless or not?</h4>
 <p>R(A, B, C) and F = { A → B }.</p>

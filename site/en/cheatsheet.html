@@ -240,18 +240,19 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
   <thead><tr><th>Quantity</th><th>Formula</th></tr></thead>
   <tbody>
     <tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr>
-    <tr><td>Number of blocks</td><td>b = ⌈r / bfr⌉</td></tr>
+    <tr><td>Number of blocks (unspanned / spanned)</td><td>b = ⌈r / bfr⌉ &nbsp;|&nbsp; b = ⌈r · R / B⌉</td></tr>
     <tr><td>Search: heap (average) / binary on a sorted file / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (without overflow)</td></tr>
     <tr><td>Index fan-out</td><td>fo = bfrᵢ = ⌊B / (V + P)⌋</td></tr>
     <tr><td>Number of entries: primary (sparse) / dense secondary</td><td>b &nbsp;|&nbsp; r</td></tr>
     <tr><td>Search with a single-level index</td><td>⌈log₂ bᵢ⌉ + 1</td></tr>
     <tr><td>Search with a multilevel index</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
+    <tr><td>B-tree order (data pointers in every node)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
     <tr><td>B+-tree order: internal node / leaf</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
   </tbody>
 </table>
 <p>B+-tree insertion: if a leaf overflows, the first ⌈(p<sub>leaf</sub> + 1)/2⌉ values stay left and the last left value is <strong>copied</strong> to the parent; if an internal node overflows, its middle value is <strong>moved</strong> to the parent. Search: pointer i if K ≤ Kᵢ; a search always ends in a leaf.</p>
 
-<h2>Transactions and PHP</h2>
+<h2>Transactions</h2>
 <table class="simple">
   <thead><tr><th>Concept</th><th>Summary (Ch 20)</th></tr></thead>
   <tbody>
@@ -262,7 +263,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>Isolation levels</td><td>READ UNCOMMITTED (dirty read) · READ COMMITTED (nonrepeatable read) · REPEATABLE READ (phantom) · SERIALIZABLE (none)</td></tr>
   </tbody>
 </table>
-<p><strong>PHP (Ch 11):</strong> <code>'…$x…'</code> is literal, <code>"…$x…"</code> interpolates the variable, <code>.</code> concatenates; <code>$_POST['name']</code> is the form value; <code>DB::connect</code>, <code>$d-&gt;query(sql, array(…))</code> with placeholders (<code>?</code>), <code>while ($r = $q-&gt;fetchRow())</code>, <code>$d-&gt;getAll(sql)</code>.</p>
+<p class="muted"><strong>PHP (Ch 11)</strong> <span class="badge offslides">Not in final</span> — <code>'…$x…'</code> is literal, <code>"…$x…"</code> interpolates the variable, <code>.</code> concatenates; <code>$_POST['name']</code> is the form value; <code>DB::connect</code>, <code>$d-&gt;query(sql, array(…))</code> with placeholders (<code>?</code>), <code>while ($r = $q-&gt;fetchRow())</code>, <code>$d-&gt;getAll(sql)</code>.</p>
 
 <h2>Glossary</h2>
 <p class="small muted">The Turkish terms are the ones used in the Turkish version of this site and in Turkish course material.</p>

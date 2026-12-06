@@ -240,18 +240,19 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
   <thead><tr><th>Büyüklük</th><th>Formül</th></tr></thead>
   <tbody>
     <tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr>
-    <tr><td>Blok sayısı</td><td>b = ⌈r / bfr⌉</td></tr>
+    <tr><td>Blok sayısı (unspanned / spanned)</td><td>b = ⌈r / bfr⌉ &nbsp;|&nbsp; b = ⌈r · R / B⌉</td></tr>
     <tr><td>Arama: heap (ortalama) / sıralı dosyada ikili / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (taşma yoksa)</td></tr>
     <tr><td>İndeks fan-out</td><td>fo = bfrᵢ = ⌊B / (V + P)⌋</td></tr>
     <tr><td>Giriş sayısı: birincil (seyrek) / yoğun ikincil</td><td>b &nbsp;|&nbsp; r</td></tr>
     <tr><td>Tek seviyeli indeksle arama</td><td>⌈log₂ bᵢ⌉ + 1</td></tr>
     <tr><td>Çok seviyeli indeksle arama</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
+    <tr><td>B-ağacı mertebesi (veri işaretçisi her düğümde)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
     <tr><td>B+-ağacı mertebesi: iç düğüm / yaprak</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
   </tbody>
 </table>
 <p>B+-ağacına ekleme: yaprak taşarsa ilk ⌈(p<sub>leaf</sub> + 1)/2⌉ değer solda kalır ve soldaki son değer ebeveyne <strong>kopyalanır</strong>; iç düğüm taşarsa ortadaki değer ebeveyne <strong>taşınır</strong>. Arama: K ≤ Kᵢ ise i. işaretçi; arama her zaman yaprakta biter.</p>
 
-<h2>Transaction'lar ve PHP</h2>
+<h2>Transaction'lar</h2>
 <table class="simple">
   <thead><tr><th>Kavram</th><th>Özet (Ch 20)</th></tr></thead>
   <tbody>
@@ -262,7 +263,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>İzolasyon seviyeleri</td><td>READ UNCOMMITTED (kirli okuma) · READ COMMITTED (tekrarlanamayan okuma) · REPEATABLE READ (hayalet) · SERIALIZABLE (hiçbiri)</td></tr>
   </tbody>
 </table>
-<p><strong>PHP (Ch 11):</strong> <code>'…$x…'</code> olduğu gibi, <code>"…$x…"</code> değişkeni yerleştirir, <code>.</code> birleştirir; <code>$_POST['ad']</code> formdaki değer; <code>DB::connect</code>, <code>$d-&gt;query(sql, array(…))</code> placeholder'larla (<code>?</code>), <code>while ($r = $q-&gt;fetchRow())</code>, <code>$d-&gt;getAll(sql)</code>.</p>
+<p class="muted"><strong>PHP (Ch 11)</strong> <span class="badge offslides">Finalde yok</span> — <code>'…$x…'</code> olduğu gibi, <code>"…$x…"</code> değişkeni yerleştirir, <code>.</code> birleştirir; <code>$_POST['ad']</code> formdaki değer; <code>DB::connect</code>, <code>$d-&gt;query(sql, array(…))</code> placeholder'larla (<code>?</code>), <code>while ($r = $q-&gt;fetchRow())</code>, <code>$d-&gt;getAll(sql)</code>.</p>
 
 <h2>Sözlük</h2>
 <table class="simple" id="glossary">

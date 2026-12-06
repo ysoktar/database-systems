@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Final exam study guide · Database Systems</title>
-<meta name="description" content="A final exam study guide covering all topics (Elmasri &amp; Navathe Ch 1–9, 11, 14, 16, 17, 20): a scope map, a study plan, the approach to question types, what to know for Ch 8–20, concept questions, worked problems, an end-to-end problem from requirements to transactions, and practice questions.">
+<meta name="description" content="A final exam study guide covering all final topics (Elmasri &amp; Navathe Ch 1–9, 14, 16, 17, 20; Ch 11 PHP is not in the final): a scope map, a study plan, the approach to question types, what to know for Ch 8–20, concept questions, worked problems, an end-to-end problem from requirements to transactions, and an interactive practice bank.">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/theme-init.js"></script>
-<script type="module" src="../js/layout.js"></script>
+<script type="module" src="../js/pages/exam-final.js"></script>
 </head>
 <body data-page="exam-final">
 <main><div class="content">
 
 <h1>Final exam study guide</h1>
-<p class="lead">The final covers all the topics of the course: the midterm topics (Ch 1–7) and those after it (Ch 8, 9, 11, 14, 16, 17, 20). This page shows where each topic is explained, an order in which to study, and how the topics come together in a single problem. What to know for Ch 8–20, the question types, concept questions, worked problems and practice questions are on this page too; the detailed lists and problems for Ch 1–7 are in the <a href="exam-midterm.html">midterm guide</a>.</p>
+<p class="lead">The final covers the core topics of the course: the midterm topics (Ch 1–7) and those after it (Ch 8, 9, 14, 16, 17, 20). <strong>Ch 11 (PHP) is not included in the final exam</strong> and is kept on the site as optional reference material. This page gives the scope map, a study plan, the Ch 8–20 question types, concept questions, an end-to-end worked problem and an interactive practice bank; the detailed lists and problems for Ch 1–7 are in the <a href="exam-midterm.html">midterm guide</a>.</p>
 
 <div class="callout key">
   <p>In the final, topics often come together in one scenario: drawing an ER diagram from a requirements text and mapping it to tables, checking the normal form of the tables, writing queries in SQL and relational algebra, deciding which index fits, and discussing the correctness of concurrent operations. The <a href="#end-to-end">end-to-end problem</a> below is exactly such a question.</p>
@@ -31,7 +31,8 @@
     <tr><td>Relational algebra</td><td>Ch 8</td><td><a href="ch8-algebra.html">Relational algebra</a></td><td><a href="#approach">This page</a></td></tr>
     <tr><td>Design: mapping and normalization</td><td>Ch 9, 14</td><td><a href="ch9-mapping.html">ER-to-relational mapping</a>, <a href="ch14-normalization.html">Normalization</a></td><td><a href="#approach">This page</a></td></tr>
     <tr><td>Storage and indexing</td><td>Ch 16–17</td><td><a href="ch16-files.html">Disk storage and files</a>, <a href="ch17-indexing.html">Indexing structures</a></td><td><a href="#approach">This page</a></td></tr>
-    <tr><td>Programming and transactions</td><td>Ch 11, 20</td><td><a href="ch11-php.html">PHP</a>, <a href="ch20-transactions.html">Transaction processing</a></td><td><a href="#approach">This page</a></td></tr>
+    <tr><td>Transaction processing</td><td>Ch 20</td><td><a href="ch20-transactions.html">Transaction processing</a></td><td><a href="#approach">This page</a></td></tr>
+    <tr><td>Web programming <span class="badge offslides">Not in final</span></td><td>Ch 11</td><td><a href="ch11-php.html">PHP</a> (optional)</td><td>Not tested on the final</td></tr>
   </tbody>
 </table>
 
@@ -44,7 +45,6 @@
   <li><strong>The relational model and constraints (Ch 5):</strong> keys and which operation violates which constraint.</li>
   <li><strong>Normalization (Ch 14):</strong> finding keys, normal forms and decomposition. It is good to study it after mapping, because a good mapping usually already produces 3NF tables.</li>
   <li><strong>SQL (Ch 6–7) and relational algebra (Ch 8):</strong> write the same questions in both languages. Check the notebook exercises with the site's MySQL, then write the algebra for the same queries.</li>
-  <li><strong>PHP (Ch 11):</strong> reading code, string types, the fetchRow loop and placeholders.</li>
   <li><strong>Files and indexes (Ch 16–17):</strong> solve block and index cost computations and B+-tree insertion on paper and check them with the players.</li>
   <li><strong>Transactions (Ch 20):</strong> concurrency problems, ACID, recoverability and serializability of schedules.</li>
   <li><strong>Mixed review:</strong> solve the <a href="#end-to-end">end-to-end problem</a> and the <a href="#practice">mixed practice set</a>; go back to the topics you got wrong.</li>
@@ -73,9 +73,6 @@
     <tr><td><strong>Classifying a schedule</strong></td>
       <td>(1) Find the conflicting pairs: different transactions, the same item, at least one write. (2) For each pair draw an edge from the earlier to the later transaction. (3) Without a cycle the schedule is serializable; a topological sort gives an equivalent serial order. (4) For recoverability look at whom each read reads from and at the commit order: if the reader commits before the writer, it is not recoverable; if an uncommitted value is read, it is not cascadeless; if an item is accessed before its writer ends, it is not strict.</td>
       <td><a href="ch20-transactions.html">Ch 20: schedule analyzer</a>, worked problem 6</td></tr>
-    <tr><td><strong>Reading PHP code</strong></td>
-      <td>(1) Single or double quotes: is the variable interpolated? (2) The $_POST keys are the name attributes of the form. (3) Follow the query/fetchRow/getAll flow: fetchRow returns false when no rows are left. (4) Does user input enter the SQL by concatenation or through placeholders?</td>
-      <td><a href="ch11-php.html">Ch 11: request and loop players</a></td></tr>
   </tbody>
 </table>
 
@@ -86,7 +83,6 @@
   <tbody>
     <tr><td>Ch 8</td><td>σ, π, ρ and sequences of operations · set operations and union compatibility · Cartesian product, θ-join, equijoin, natural join · division and why it is used for "every" questions · the complete set {σ, π, ∪, ρ, −, ×} · query trees · aggregate functions and grouping (ℑ) · recursive closure · outer joins and outer union · writing the book's queries Q1–Q7 in algebra</td><td><a href="ch8-algebra.html">Relational algebra</a></td></tr>
     <tr><td>Ch 9</td><td>Steps 1–7 of the mapping algorithm and where the foreign key goes in each · the three approaches for 1:1 and why total participation matters · the primary key of a weak entity · the primary key for multivalued attributes and n-ary relationships · options 8A–8D and when each can be used · shared subclasses · categories and surrogate keys · comparing the ER and relational models (Table 9.1)</td><td><a href="ch9-mapping.html">ER-to-relational mapping</a></td></tr>
-    <tr><td>Ch 11</td><td>The three-tier architecture · PHP tags, variables, single/double-quoted strings, here documents, the period operator · numeric and associative arrays, count, sort · functions and passing by value · $_SERVER and $_POST · PEAR DB: DB::connect, query, isError, setErrorHandling, nextID · placeholders · fetchRow and getAll · servlets, JSP, JavaScript, JSON</td><td><a href="ch11-php.html">Web database programming with PHP</a></td></tr>
     <tr><td>Ch 14</td><td>The four informal guidelines and the update, insertion and deletion anomalies · NULLs and spurious tuples · the definition of a functional dependency and ruling FDs out from a state · superkey, key, prime attribute · closure · 1NF, 2NF, 3NF and their general definitions · BCNF and how it differs from 3NF · the NJB test and lossless joins · dependency preservation</td><td><a href="ch14-normalization.html">Functional dependencies and normalization</a></td></tr>
     <tr><td>Ch 16</td><td>The storage hierarchy · the parts of disk access time · buffering, pin count, dirty bit, LRU/FIFO/Clock · records, blocking factor, spanned/unspanned · the costs of heap and sorted files (Table 16.3) · internal and external hashing, collision resolution, the problem of static hashing, extendible/dynamic/linear hashing · RAID levels · SAN, NAS and other modern architectures</td><td><a href="ch16-files.html">Disk storage and files</a></td></tr>
     <tr><td>Ch 17</td><td>Primary, clustering and secondary indexes · dense and sparse indexes · index cost computations · multilevel indexes and fan-out · search trees, B-trees, B+-trees and their difference · B+-tree orders, search and insertion · multiple-key indexes · hash, bitmap and function-based indexes · physical and logical indexes · CREATE INDEX · physical design decisions</td><td><a href="ch17-indexing.html">Indexing structures</a></td></tr>
@@ -110,8 +106,8 @@
     <div class="hint" data-label="Show the answer"><p>When a leaf splits, the last value of the left leaf is copied to the parent; the value also stays in the leaf, because all values must be in the leaves. When an internal node splits, its middle value is moved to the parent and does not stay in the internal node, because internal nodes only show the way.</p></div></li>
   <li><strong>Define recoverable, cascadeless and strict schedules in one sentence each.</strong>
     <div class="hint" data-label="Show the answer"><p>Recoverable: a transaction does not commit before the transactions whose values it read have committed. Cascadeless: transactions read only committed values, so there is no cascading rollback. Strict: nobody reads or writes X before the last transaction that wrote X ends; undoing is just restoring the before image.</p></div></li>
-  <li><strong>What is the difference between single-quoted and double-quoted PHP strings?</strong>
-    <div class="hint" data-label="Show the answer"><p>Single-quoted strings are taken literally; a $variable inside is printed as is. In double-quoted strings (and here documents) the values of variables are put into the text and escape sequences such as \n are interpreted.</p></div></li>
+  <li><strong>What is the difference between conflict serializability and view serializability?</strong>
+    <div class="hint" data-label="Show the answer"><p>Conflict serializability requires the relative order of every conflicting pair of operations to match some serial schedule (no cycle in the precedence graph). View serializability is weaker: every read must read from the same write and the final writes must match. Without blind writes (writing an item without reading it first) the two are equivalent; with blind writes a schedule can be view serializable without being conflict serializable.</p></div></li>
   <li><strong>Which DBMS component ensures each ACID property?</strong>
     <div class="hint" data-label="Show the answer"><p>Atomicity and durability are the responsibility of the recovery subsystem, isolation of concurrency control. Consistency preservation is the responsibility of the programmer who writes the transaction and of the modules that enforce integrity constraints.</p></div></li>
 </ol>
@@ -298,34 +294,29 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
 </div>
 
 <h2>The most common mistakes of the whole term</h2>
+<h3>Ch 1–7 foundations</h3>
 <ul>
-  <li><strong>Solving an "every" question in SQL with a join.</strong> "Every" needs division or a double NOT EXISTS; the same rule holds in algebra.</li>
   <li><strong>Writing = NULL.</strong> A comparison with NULL gives UNKNOWN; IS NULL is used.</li>
   <li><strong>Confusing WHERE and HAVING.</strong> A condition with an aggregate is written after grouping, in HAVING.</li>
   <li><strong>Taking the primary key of a weak entity to be only its partial key.</strong> The owner's key together with the partial key is the primary key; this is asked both in ER and in mapping.</li>
-  <li><strong>Putting the foreign key on the 1 side of 1:N, or mapping M:N with a single foreign key.</strong></li>
-  <li><strong>Deciding prime attributes without finding all candidate keys.</strong></li>
-  <li><strong>Rounding bfr up and the number of blocks down.</strong> It is the other way round.</li>
-  <li><strong>Confusing serializable with serial; counting two reads as a conflict.</strong></li>
+  <li><strong>Using a join instead of division for an "all" / "every" question.</strong> A join means "at least one"; "all" needs division (÷) in algebra and double NOT EXISTS in SQL.</li>
 </ul>
-<h3>Mistakes specific to Ch 8–20</h3>
+<h3>Ch 8–20 design, storage and transactions</h3>
 <ul>
-  <li><strong>Using a join instead of division for an "all" question.</strong> A join means "at least one"; "all" needs division (or a double NOT EXISTS).</li>
-  <li><strong>Putting the foreign key on the 1 side of a 1:N relationship.</strong> Many employee numbers do not fit in one department row; the foreign key always goes to the N side.</li>
-  <li><strong>Mapping an M:N relationship with a foreign key.</strong> M:N always becomes a new table whose primary key combines the keys of both sides.</li>
+  <li><strong>Putting the foreign key on the 1 side of 1:N, or mapping M:N with a foreign key.</strong> In 1:N the FK always goes to the N side; M:N always becomes a new table whose primary key combines the keys of both sides.</li>
   <li><strong>Keeping a multivalued attribute in a single column.</strong> It breaks 1NF; a separate table is needed whose primary key is the owner's key together with the value.</li>
-  <li><strong>Confusing partial and transitive dependencies.</strong> Partial: the left side is part of a key. Transitive: the left side is part of no key and not a superkey either.</li>
-  <li><strong>Deciding prime attributes from the primary key alone.</strong> An attribute is prime if it is part of <em>any</em> candidate key; the normal form cannot be told without finding all candidate keys.</li>
-  <li><strong>Rounding bfr up.</strong> With unspanned placement bfr = ⌊B / R⌋; the number of blocks is rounded up: ⌈r / bfr⌉.</li>
-  <li><strong>Taking the number of entries of a primary index to be the number of records.</strong> A primary index is sparse: its number of entries is the number of blocks of the data file.</li>
-  <li><strong>Moving the value in a B+-tree leaf split.</strong> From a leaf it is copied to the parent; only from an internal node is it moved.</li>
-  <li><strong>Confusing serializable with serial.</strong> A serializable schedule may be interleaved; what matters is that it is equivalent to a serial schedule.</li>
-  <li><strong>Counting two reads as a conflict.</strong> A conflict needs at least one write.</li>
+  <li><strong>Confusing partial and transitive dependencies, or deciding prime attributes from the primary key alone.</strong> An attribute is prime if it belongs to <em>any</em> candidate key. Partial: left side is part of a key; transitive: left side is part of no key and not a superkey.</li>
+  <li><strong>Rounding bfr up and the number of blocks down.</strong> With unspanned placement bfr = ⌊B / R⌋ (down) and b = ⌈r / bfr⌉ (up).</li>
+  <li><strong>Taking the number of entries of a primary index to be the number of records.</strong> A primary index is sparse: its number of entries is the number of blocks of the data file (b).</li>
+  <li><strong>Moving the value in a B+-tree leaf split.</strong> From a leaf it is <em>copied</em> to the parent; only from an internal node is it <em>moved</em>.</li>
+  <li><strong>Confusing serializable with serial, or counting two reads as a conflict.</strong> A serializable schedule may be interleaved; a conflict requires different transactions, the same item, and at least one write.</li>
 </ul>
 <p>The detailed list for Ch 1–7 is in the <a href="exam-midterm.html#mistakes">midterm guide</a>.</p>
 
 <h2 id="practice">Mixed practice set</h2>
-<p>The questions come from all chapters in mixed order, as in the final. Eight more questions specific to Ch 8–20 follow. For a set on Ch 1–7 see the <a href="exam-midterm.html#practice">midterm guide's practice set</a>.</p>
+<p>This bank mixes the guide's own questions with the quizzes of every chapter included in the final (Ch 1–9, 14, 16, 17, 20; excluding Ch 11). You can practise the whole final, post-midterm topics only (Ch 8–20), or pick individual chapters.</p>
+<div id="final-bank"></div>
+<template id="final-questions">
 <div class="quiz" data-answer="2">
   <p>(Ch 2) When a new column is added to a table and the application programs that do not use it need no change, which independence is achieved?</p>
   <ol>
@@ -417,14 +408,14 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   <div class="explain">The log buffer is force-written to disk before the commit point. If the system crashes, the changes of transactions with a commit record are redone from the log; those without one are undone.</div>
 </div>
 <div class="quiz" data-answer="3">
-  <p>(Ch 11) A PHP program adds the last name typed by the user to SQL as <code>"... WHERE Lname = '" . $_POST['ln'] . "'"</code>. What is the biggest problem?</p>
+  <p>(Ch 16) Which RAID level protects against two disks failing at the same time?</p>
   <ol>
-    <li data-why="The period is a valid concatenation operator in PHP.">The period operator does not work in PHP.</li>
-    <li data-why="$_POST is a valid variable holding form values.">$_POST cannot be accessed from SQL.</li>
-    <li data-why="Right: by typing a quote mark the user can change the structure of the query (SQL injection); placeholders should be used.">The user input can change the structure of the query (SQL injection).</li>
-    <li data-why="The result can be read with fetchRow; that is not the problem.">The result cannot be read with fetchRow.</li>
+    <li data-why="RAID 0 has no redundancy; a single disk failure loses data.">RAID 0</li>
+    <li data-why="RAID 5 keeps one parity block per stripe; it survives only a single disk failure.">RAID 5</li>
+    <li data-why="Right: RAID 6 keeps two independent redundancy blocks (P and Q) per stripe and survives two simultaneous disk failures.">RAID 6</li>
+    <li data-why="RAID 4 uses a single parity disk and survives only one disk failure.">RAID 4</li>
   </ol>
-  <div class="explain">In a query built by string concatenation, a quote mark typed by the user can close the value and add new conditions. With placeholders the value is used only as a value. You can compare the two cases in the placeholder lab of Ch 11.</div>
+  <div class="explain">RAID 6 uses a P+Q redundancy scheme to survive two simultaneous disk failures. You can fail two disks at once in the RAID simulator of Ch 16 to compare RAID 5 and RAID 6.</div>
 </div>
 <div class="quiz" data-answer="4">
   <p>(Ch 4 and 9) A specialization is total and disjoint, the subclasses have many specific attributes, and the superclass has no other relationship. Which mapping option produces no NULLs and lets all the information of an object be read from one table?</p>
@@ -447,7 +438,6 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   <div class="explain">Enforcing a key constraint requires finding quickly whether the new value already exists; so indexes are built for primary key and UNIQUE columns. You can see these indexes of COMPANY in the SHOW INDEX box of Ch 17.</div>
 </div>
 
-<h3>Additional Ch 8–20 questions</h3>
 <div class="quiz" data-answer="3">
   <p>Which operation is needed in a relational algebra expression for "employees who do not work in the Research department"?</p>
   <ol>
@@ -519,15 +509,16 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   <div class="explain">By Table 20.1, READ COMMITTED prevents dirty reads; nonrepeatable reads and phantoms are still possible.</div>
 </div>
 <div class="quiz" data-answer="1">
-  <p>In PHP, <code>while ($r = $q-&gt;fetchRow()) { print "$r[0] "; }</code>: how many times does the loop body run when the query returns 3 rows?</p>
+  <p>(Ch 20) Schedule: <code>w1(X); w2(X); c2; a1</code>. Nobody reads an uncommitted value, yet why is this schedule not strict?</p>
   <ol>
-    <li data-why="Right: fetchRow returns a row three times; on the fourth call it returns false and the loop ends.">3</li>
-    <li data-why="The fourth call returns false, so the body does not run a fourth time.">4</li>
-    <li data-why="fetchRow returns the next row on every call; the loop does not stop at the first row.">1</li>
-    <li data-why="fetchRow returns rows as long as the result has rows; the loop does not end immediately.">0</li>
+    <li data-why="Right: T2 writes X before T1, which wrote X, has ended; when T1 aborts, restoring X's before image overwrites T2's committed write.">Because T2 writes X before T1 ends; undoing T1 with the before image would overwrite T2's committed change.</li>
+    <li data-why="Strict schedules restrict both reads and writes, not just commit order.">Because T1 must commit before T2 commits.</li>
+    <li data-why="There are no reads in this schedule, so cascadelessness is not violated; the issue is a write-write access.">Because the schedule is not cascadeless.</li>
+    <li data-why="Only one item (X) is accessed in one direction, so the precedence graph has no cycle.">Because the precedence graph has a cycle.</li>
   </ol>
-  <div class="explain">fetchRow is called four times: the first three return a row each and the body runs; the fourth returns false and the while condition becomes false.</div>
+  <div class="explain">A strict schedule requires that no transaction read or write X before the last transaction that wrote X has ended. Here w2(X) overwrites X before T1 ends; when T1 aborts, simply restoring the before image wipes out T2's committed value.</div>
 </div>
+</template>
 
 </div></main>
 </body>

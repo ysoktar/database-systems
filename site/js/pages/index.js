@@ -9,7 +9,7 @@ const parts = $("#parts");
 for (const p of NAV.slice(1)) {
   const card = h("div", { class: "card" },
     h("div", { class: "card-kicker" }, tx(p, "part") + (p.short ? ` · ${p.short}` : "")),
-    h("ol", {}, ...p.items.map((it) => h("li", {}, h("a", { href: `${it.id}.html` }, tx(it, "title")), h("div", { class: "small muted" }, tx(it, "desc"))))));
+    h("ol", {}, ...p.items.map((it) => h("li", {}, h("a", { href: `${it.id}.html` }, tx(it, "title")), it.notInFinal ? h("span", { class: "badge offslides" }, tl("Finalde yok", "Not in final")) : null, h("div", { class: "small muted" }, tx(it, "desc"))))));
   parts.append(card);
 }
 

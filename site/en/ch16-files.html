@@ -207,9 +207,9 @@
 <p>r = 20 000 records, record size R = 150 bytes, block B = 2048 bytes.</p>
 <ol type="a">
   <li>With unspanned organization, what are bfr, the number of blocks b and the unused space in each block?
-    <div class="hint" data-label="Show the answer"><p>bfr = ⌊2048 / 150⌋ = 13 records. b = ⌈20 000 / 13⌉ = 1539 blocks. Each block leaves 2048 − 13 · 150 = 98 bytes unused.</p></div></li>
+    <div class="hint" data-label="Show the answer"><p>bfr = ⌊2048 / 150⌋ = 13 records. b = ⌈20 000 / 13⌉ = 1539 blocks. Each block leaves 2048 − 13 · 150 = 98 bytes unused.</p><button type="button" class="btn small" data-block-calc="20000 150 2048 u">Check in the calculator</button></div></li>
   <li>How many blocks are needed with spanned organization?
-    <div class="hint" data-label="Show the answer"><p>Records may cross block boundaries, so no space is wasted: b = ⌈20 000 · 150 / 2048⌉ = ⌈1464.8⌉ = 1465 blocks, 74 fewer.</p></div></li>
+    <div class="hint" data-label="Show the answer"><p>Records may cross block boundaries, so no space is wasted: b = ⌈20 000 · 150 / 2048⌉ = ⌈1464.8⌉ = 1465 blocks, 74 fewer.</p><button type="button" class="btn small" data-block-calc="20000 150 2048 s">Check in the calculator</button></div></li>
 </ol>
 <h4>Problem 2: disk access time</h4>
 <p>The file of Problem 1 (1539 blocks) is on a 7200 rpm disk. The average seek time is s = 8 ms; a track holds 40 blocks.</p>
@@ -225,7 +225,7 @@
 <p>M = 7 buckets, h(K) = K mod 7, 2 records fit in a bucket, overflowing records go to an overflow area by chaining. 3, 10, 17, 24, 5, 12, 19 are inserted in this order.</p>
 <ol type="a">
   <li>What do the buckets hold after the insertions?
-    <div class="hint" data-label="Show the answer"><p>3, 10, 17, 24 all fall into bucket 3 (mod 7 = 3): the bucket holds [3, 10], the overflow chain 17 → 24. 5, 12, 19 fall into bucket 5: the bucket holds [5, 12], the chain 19. The other five buckets are empty.</p></div></li>
+    <div class="hint" data-label="Show the answer"><p>3, 10, 17, 24 all fall into bucket 3 (mod 7 = 3): the bucket holds [3, 10], the overflow chain 17 → 24. 5, 12, 19 fall into bucket 5: the bucket holds [5, 12], the chain 19. The other five buckets are empty.</p><button type="button" class="btn small" data-hash="3 10 17 24 5 12 19" data-m="7" data-cap="2" data-find="24">Open in the hash simulator</button></div></li>
   <li>How many blocks does a search for 24 read? What is the problem?
     <div class="hint" data-label="Show the answer"><p>Bucket 3 and the overflow chain: at least 2 blocks (3 if the chained records are in separate blocks). The problem is that the keys differ by multiples of 7: h(K) fills two buckets and leaves five empty. A better hash function is needed; dynamic hashing (extendible, linear) grows the number of buckets.</p></div></li>
 </ol>

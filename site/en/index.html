@@ -18,7 +18,7 @@
     <div class="kicker"><span>BIL372/BIL071 Database Systems · Fall 2026–2027 · Elmasri &amp; Navathe, 7th edition, Ch 1–9, 11, 14, 16, 17, 20</span></div>
     <h1>Database Systems</h1>
     <p class="question">How do we model a company's data, put it into tables, query it, store it, and run it correctly for many users at the same time?</p>
-    <p class="lead">All the topics of the course in one place: concepts, ER/EER modelling, the relational model, SQL, relational algebra, mapping, normalization, files and indexes, transactions and PHP. Every SQL box on these pages
+    <p class="lead">All the topics of the course in one place: concepts, ER/EER modelling, the relational model, SQL, relational algebra, mapping, normalization, files and indexes, transactions (and optional PHP). Every SQL box on these pages
       is connected to <strong>a MySQL running in your browser</strong>: change the queries on the book's COMPANY database and run them right away. Algorithms (mapping, normalization, B+-trees, precedence graphs and more) are shown with step-by-step players, each step before and after.</p>
     <div class="btn-row" style="margin-top:1rem">
       <a class="btn primary" href="exam-final.html">Final exam guide: all topics →</a>
@@ -42,7 +42,7 @@
   <li><strong>Relational schema → SQL (Ch 6–7).</strong> <code>CREATE TABLE</code> defines the schema; <code>SELECT</code> queries it, <code>INSERT/UPDATE/DELETE</code> change it; views, triggers and assertions add further rules.</li>
   <li><strong>The language behind the queries (Ch 8).</strong> Relational algebra shows how SQL queries are expressed and executed inside the DBMS.</li>
   <li><strong>The quality of the design (Ch 14).</strong> Functional dependencies and normal forms measure whether tables contain repetition and anomalies; bad tables are decomposed without loss.</li>
-  <li><strong>From the application to the database (Ch 11).</strong> A web program builds SQL commands from the values of a form and shows the results to the user.</li>
+  <li><strong>From the application to the database (Ch 11)</strong> <span class="badge offslides">Not in final</span> — A web program builds SQL commands from the values of a form and shows the results to the user.</li>
   <li><strong>Storing on disk and fast access (Ch 16–17).</strong> Records are placed in blocks; hash files and B+-tree indexes find a record with a few block reads.</li>
   <li><strong>Many users at the same time (Ch 20).</strong> Transactions and serializable schedules keep concurrent updates from corrupting the data.</li>
   <li><strong>Underneath it all, the DBMS (Ch 1–2).</strong> The three-schema architecture and data independence keep programs safe from schema changes.</li>
@@ -72,7 +72,7 @@ LIMIT 3;
 </pre>
 
 <div class="callout note">
-  <p>This site is not official course material and does not replace the slides or the book. Scope: Ch 1–9, 11, 14, 16, 17 and 20; if only part of a chapter is in the syllabus, the top of its page says which slides it covers. The checker of the notebook exercises uses the same fingerprints (hashes) as the notebook.</p>
+  <p>This site is not official course material and does not replace the slides or the book. Final exam scope: Ch 1–9, 14, 16, 17 and 20 (Ch 11 PHP is not in the final and is kept for reference); if only part of a chapter is in the syllabus, the top of its page says which slides it covers. The checker of the notebook exercises uses the same fingerprints (hashes) as the notebook.</p>
 </div>
 
 </div></main>

@@ -16,7 +16,7 @@ Bütün sayfalar Türkçe ve İngilizcedir: başlıktaki dünya düğmesi dili d
 | Ch 6–7 | SQL: tanımlama, sorgular, NULL ve iç içe sorgular, join ve gruplama, assertion, trigger, view |
 | Ch 8 | İlişkisel cebir ve sorgu ağaçları |
 | Ch 9 | ER ve EER şemalarını tablolara eşleme (Adım 1–9) |
-| Ch 11 | PHP ile web veritabanı programlama |
+| Ch 11 | PHP ile web veritabanı programlama *(finalde yok)* |
 | Ch 14 | Fonksiyonel bağımlılıklar ve normalizasyon (1NF–BCNF) |
 | Ch 16–17 | Disk depolama, dosyalar, hashing, RAID; indeksler, B- ve B+-ağaçları |
 | Ch 20 | Transaction'lar, eşzamanlılık, kurtarılabilir ve serileştirilebilir çizelgeler |

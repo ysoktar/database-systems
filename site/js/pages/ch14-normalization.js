@@ -187,6 +187,17 @@ preset("teach", "nf-teach");
       h("label", { class: "small" }, tl("Fonksiyonel bağımlılıklar (her satıra bir tane)", "Functional dependencies (one per line)"), fdsIn),
       h("label", { class: "small" }, tl("Hedef", "Target"), targetSel)),
     out));
+  // "Open in the normalization tool" buttons in the exercises: data-nf-attrs, data-nf-fds, data-nf-name, data-nf-target
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-nf-attrs]");
+    if (!b) return;
+    nameIn.value = b.dataset.nfName || "R";
+    attrsIn.value = b.dataset.nfAttrs;
+    fdsIn.value = b.dataset.nfFds.replace(/;/g, "\n");
+    if (b.dataset.nfTarget) targetSel.value = b.dataset.nfTarget;
+    run();
+    $("#nf-tool").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   load("emp_proj");
 }
 

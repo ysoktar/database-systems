@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Final çalışma rehberi · Veritabanı Sistemleri</title>
-<meta name="description" content="Bütün konuları (Elmasri & Navathe Ch 1–9, 11, 14, 16, 17, 20) kapsayan final çalışma rehberi: kapsam haritası, çalışma planı, soru tiplerine yaklaşım, gereksinimden transaction'a uçtan uca çözümlü bir problem ve bütün bölümleri karıştıran bir deneme seti.">
+<meta name="description" content="Final kapsamındaki bütün konuları (Elmasri & Navathe Ch 1–9, 14, 16, 17, 20; Ch 11 PHP finalde yok) kapsayan çalışma rehberi: kapsam haritası, çalışma planı, soru tiplerine yaklaşım, gereksinimden transaction'a uçtan uca çözümlü bir problem ve etkileşimli deneme bankası.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/theme-init.js"></script>
-<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pages/exam-final.js"></script>
 </head>
 <body data-page="exam-final">
 <main><div class="content">
 
 <h1>Final çalışma rehberi</h1>
-<p class="lead">Finalde dersin bütün konuları çıkar: arasınavın konuları (Ch 1–7) ve sonrasındakiler (Ch 8, 9, 11, 14, 16, 17, 20). Bu sayfa hangi konunun nerede anlatıldığını, nasıl bir sırayla çalışabileceğinizi ve konuların tek bir problemde nasıl bir araya geldiğini gösterir. Ch 8–20 için bilmeniz gerekenler, soru tipleri, kavram soruları, çözümlü problemler ve deneme soruları da bu sayfadadır; Ch 1–7'nin ayrıntılı listeleri ve problemleri <a href="exam-midterm.html">arasınav rehberinde</a>.</p>
+<p class="lead">Finalde dersin ana konuları çıkar: arasınavın konuları (Ch 1–7) ve sonrasındakiler (Ch 8, 9, 14, 16, 17, 20). <strong>Ch 11 (PHP) final sınavında kapsam dışıdır</strong> ve sitede yalnızca isteğe bağlı kaynak olarak tutulur. Bu sayfa hangi konunun nerede anlatıldığını, çalışma planını, Ch 8–20 için soru tiplerini, kavram sorularını, uçtan uca çözümlü problemi ve etkileşimli deneme bankasını içerir; Ch 1–7'nin ayrıntılı listeleri ve problemleri <a href="exam-midterm.html">arasınav rehberinde</a>.</p>
 
 <div class="callout key">
   <p>Finalde konular çoğu zaman tek bir senaryoda birleşir: bir gereksinim metninden ER diyagramı çizip tablolara eşlemek, tabloların normal formunu kontrol etmek, SQL ve ilişkisel cebirle sorgu yazmak, hangi indeksin uygun olduğuna karar vermek ve eşzamanlı işlemlerin doğruluğunu tartışmak. Aşağıdaki <a href="#end-to-end">uçtan uca problem</a> tam olarak böyle bir sorudur.</p>
@@ -31,7 +31,8 @@
     <tr><td>İlişkisel cebir</td><td>Ch 8</td><td><a href="ch8-algebra.html">İlişkisel cebir</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
     <tr><td>Tasarım: eşleme ve normalizasyon</td><td>Ch 9, 14</td><td><a href="ch9-mapping.html">ER'den tablolara eşleme</a>, <a href="ch14-normalization.html">Normalizasyon</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
     <tr><td>Depolama ve indeksleme</td><td>Ch 16–17</td><td><a href="ch16-files.html">Disk depolama ve dosyalar</a>, <a href="ch17-indexing.html">İndeks yapıları</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
-    <tr><td>Programlama ve transaction'lar</td><td>Ch 11, 20</td><td><a href="ch11-php.html">PHP</a>, <a href="ch20-transactions.html">Transaction işleme</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
+    <tr><td>Transaction işleme</td><td>Ch 20</td><td><a href="ch20-transactions.html">Transaction işleme</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
+    <tr><td>Web programlama <span class="badge offslides">Finalde yok</span></td><td>Ch 11</td><td><a href="ch11-php.html">PHP</a> (isteğe bağlı)</td><td>Finalde sorulmaz</td></tr>
   </tbody>
 </table>
 
@@ -44,7 +45,6 @@
   <li><strong>İlişkisel model ve kısıtlar (Ch 5):</strong> anahtarlar ve hangi işlemin hangi kısıtı ihlal ettiği.</li>
   <li><strong>Normalizasyon (Ch 14):</strong> anahtar bulma, normal formlar ve ayrıştırma. Eşlemeden sonra çalışmak iyi olur, çünkü iyi bir eşleme genellikle zaten 3NF tablolar üretir.</li>
   <li><strong>SQL (Ch 6–7) ve ilişkisel cebir (Ch 8):</strong> aynı soruları iki dilde yazın. Notebook alıştırmalarını sitenin MySQL'ine kontrol ettirin, sonra aynı sorguların cebir karşılığını yazın.</li>
-  <li><strong>PHP (Ch 11):</strong> kod okuma, string türleri, fetchRow döngüsü ve placeholder'lar.</li>
   <li><strong>Dosyalar ve indeksler (Ch 16–17):</strong> blok ve indeks maliyeti hesaplarını ve B+-ağacına eklemeyi kâğıt üzerinde çözün, oynatıcılarla kontrol edin.</li>
   <li><strong>Transaction'lar (Ch 20):</strong> eşzamanlılık sorunları, ACID, çizelgelerin kurtarılabilirliği ve serileştirilebilirliği.</li>
   <li><strong>Karışık tekrar:</strong> <a href="#end-to-end">uçtan uca problemi</a> ve <a href="#practice">karışık deneme setini</a> çözün; yanlış yaptığınız konuya dönün.</li>
@@ -73,9 +73,6 @@
     <tr><td><strong>Bir çizelgeyi sınıflandırmak</strong></td>
       <td>(1) Çakışan çiftleri bulun: farklı transaction, aynı öğe, en az biri yazma. (2) Her çift için önce gelenden sonrakine bir kenar çizin. (3) Döngü yoksa serileştirilebilir; topolojik sıra eşdeğer seri sırayı verir. (4) Kurtarılabilirlik için her okumanın kimden okuduğuna ve commit sırasına bakın: okuyan, yazandan önce commit oluyorsa kurtarılamaz; commit olmamış değer okunuyorsa cascadeless değil; yazan bitmeden aynı öğeye erişiliyorsa strict değil.</td>
       <td><a href="ch20-transactions.html">Ch 20: çizelge analizcisi</a>, çözümlü problem 6</td></tr>
-    <tr><td><strong>PHP kodu okumak</strong></td>
-      <td>(1) Tek tırnak mı çift tırnak mı: değişken yorumlanıyor mu? (2) $_POST anahtarları formdaki name öznitelikleridir. (3) query/fetchRow/getAll akışını izleyin: fetchRow satır kalmayınca false döner. (4) Kullanıcı girdisi SQL'e birleştirmeyle mi giriyor, placeholder'la mı?</td>
-      <td><a href="ch11-php.html">Ch 11: istek ve döngü oynatıcıları</a></td></tr>
   </tbody>
 </table>
 
@@ -86,7 +83,6 @@
   <tbody>
     <tr><td>Ch 8</td><td>σ, π, ρ ve sıralı işlemler · küme işlemleri ve union uyumluluğu · kartezyen çarpım, θ-join, equijoin, natural join · bölme ve neden "her" sorularında kullanıldığı · işlemlerin tam kümesi {σ, π, ∪, ρ, −, ×} · sorgu ağaçları · aggregate fonksiyonlar ve gruplama (ℑ) · recursive kapanış · outer join'ler ve outer union · kitabın Q1–Q7 sorgularını cebirle yazmak</td><td><a href="ch8-algebra.html">İlişkisel cebir</a></td></tr>
     <tr><td>Ch 9</td><td>Eşleme algoritmasının 1–7. adımları ve her adımda foreign key'in nereye gittiği · 1:1 için üç yaklaşım ve total katılımın önemi · zayıf varlıkta primary key · çok değerli öznitelik ve n-li ilişkide primary key · 8A–8D seçenekleri ve hangisinin ne zaman kullanılabileceği · paylaşılan alt sınıf · kategori ve yapay anahtar · ER ile ilişkisel modelin karşılaştırması (Table 9.1)</td><td><a href="ch9-mapping.html">ER'den tablolara eşleme</a></td></tr>
-    <tr><td>Ch 11</td><td>Üç katmanlı mimari · PHP etiketleri, değişkenler, tek/çift tırnaklı stringler, here document, nokta operatörü · sayısal ve ilişkisel diziler, count, sort · fonksiyonlar ve değerle geçirme · $_SERVER ve $_POST · PEAR DB: DB::connect, query, isError, setErrorHandling, nextID · placeholder'lar · fetchRow ve getAll · servlet, JSP, JavaScript, JSON</td><td><a href="ch11-php.html">PHP ile web veritabanı programlama</a></td></tr>
     <tr><td>Ch 14</td><td>Dört gayriresmî kural ve güncelleme, ekleme, silme anomalileri · NULL'lar ve sahte satırlar · fonksiyonel bağımlılığın tanımı ve bir durumdan FD elemek · süper anahtar, anahtar, asal öznitelik · kapanış · 1NF, 2NF, 3NF ve genel tanımları · BCNF ve 3NF ile farkı · NJB testi ve kayıpsız join · bağımlılıkların korunması</td><td><a href="ch14-normalization.html">Fonksiyonel bağımlılık ve normalizasyon</a></td></tr>
     <tr><td>Ch 16</td><td>Depolama hiyerarşisi · disk erişim süresinin parçaları · tamponlama, pin count, dirty bit, LRU/FIFO/Clock · kayıt, blocking factor, spanned/unspanned · heap ve sıralı dosyaların maliyetleri (Table 16.3) · iç ve dış hashing, çakışma çözümü, statik hashing'in sorunu, extendible/dynamic/linear hashing · RAID seviyeleri · SAN, NAS ve diğer modern mimariler</td><td><a href="ch16-files.html">Disk depolama ve dosyalar</a></td></tr>
     <tr><td>Ch 17</td><td>Birincil, kümeleme, ikincil indeks · yoğun ve seyrek indeks · indeks maliyet hesapları · çok seviyeli indeks ve fan-out · arama ağaçları, B-ağacı, B+-ağacı ve aralarındaki fark · B+-ağacı mertebeleri, arama ve ekleme · çok anahtarlı indeksler · hash, bitmap ve fonksiyon tabanlı indeksler · fiziksel ve mantıksal indeks · CREATE INDEX · fiziksel tasarım kararları</td><td><a href="ch17-indexing.html">İndeks yapıları</a></td></tr>
@@ -110,8 +106,8 @@
     <div class="hint" data-label="Cevabı göster"><p>Yaprak bölünürken soldaki yaprağın son değeri ebeveyne kopyalanır; değer yaprakta da kalır, çünkü bütün değerlerin yapraklarda bulunması gerekir. İç düğüm bölünürken ortadaki değer ebeveyne taşınır ve iç düğümde kalmaz, çünkü iç düğümler yalnızca yön gösterir.</p></div></li>
   <li><strong>Kurtarılabilir, cascadeless ve strict çizelgeleri birer cümleyle tanımlayın.</strong>
     <div class="hint" data-label="Cevabı göster"><p>Kurtarılabilir: bir transaction, okuduğu değerleri yazan transaction'lar commit olmadan commit olmaz. Cascadeless: transaction'lar yalnızca commit olmuş değerleri okur, bu yüzden basamaklı geri alma olmaz. Strict: X'i son yazan transaction bitmeden kimse X'i ne okur ne yazar; geri almak için önceki görüntüyü geri yüklemek yeter.</p></div></li>
-  <li><strong>Tek tırnaklı ve çift tırnaklı PHP stringleri arasındaki fark nedir?</strong>
-    <div class="hint" data-label="Cevabı göster"><p>Tek tırnaklı stringler olduğu gibi alınır; içindeki $değişken harfi harfine yazılır. Çift tırnaklı stringlerde (ve here document'larda) değişkenlerin değeri metne yerleştirilir ve \n gibi kaçış dizileri yorumlanır.</p></div></li>
+  <li><strong>Çakışma serileştirilebilirliği ile görünüm serileştirilebilirliği arasındaki fark nedir?</strong>
+    <div class="hint" data-label="Cevabı göster"><p>Çakışma serileştirilebilirliği, çakışan her işlem çiftinin göreli sırasının bir seri çizelgeyle aynı olmasını ister (öncelik grafında döngü yok). Görünüm serileştirilebilirliği daha gevşektir: okumaların aynı yazmalardan değer almasını ve son yazmaların aynı olmasını ister. Kör yazma (önce okumadan yazma) yoksa ikisi aynıdır; kör yazma varsa görünüm serileştirilebilir olup çakışma serileştirilebilir olmayan çizelgeler olabilir.</p></div></li>
   <li><strong>ACID'in her özelliğini hangi DBMS bileşeni sağlar?</strong>
     <div class="hint" data-label="Cevabı göster"><p>Atomicity ve durability kurtarma alt sisteminin, isolation eşzamanlılık kontrolünün sorumluluğudur. Consistency preservation ise transaction'ı yazan programcının ve bütünlük kısıtlarını zorlayan modüllerin sorumluluğudur.</p></div></li>
 </ol>
@@ -298,34 +294,29 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
 </div>
 
 <h2>Bütün dönemin en sık yapılan hataları</h2>
+<h3>Ch 1–7 temelleri</h3>
 <ul>
-  <li><strong>SQL'de "her" sorusunu join ile çözmek.</strong> "Her" bölme ya da çift NOT EXISTS ister; cebirde de aynı kural geçerlidir.</li>
   <li><strong>= NULL yazmak.</strong> NULL ile karşılaştırma UNKNOWN verir; IS NULL kullanılır.</li>
   <li><strong>WHERE ile HAVING'i karıştırmak.</strong> Aggregate içeren koşul gruplamadan sonra, HAVING'de yazılır.</li>
   <li><strong>Zayıf varlığın primary key'ini yalnızca partial key sanmak.</strong> Sahibin anahtarı ile partial key birlikte primary key'dir; bu hem ER'de hem eşlemede sorulur.</li>
-  <li><strong>1:N'de foreign key'i 1 tarafına, M:N'yi tek bir foreign key ile eşlemek.</strong></li>
-  <li><strong>Asal öznitelikleri bütün aday anahtarları bulmadan belirlemek.</strong></li>
-  <li><strong>bfr'yi yukarı, blok sayısını aşağı yuvarlamak.</strong> Doğrusu tam tersidir.</li>
-  <li><strong>Serileştirilebilir ile seri olmayı karıştırmak; iki okumayı çakışma saymak.</strong></li>
+  <li><strong>"Her" sorusunda bölme yerine join kullanmak.</strong> Join "en az bir" anlamına gelir; "hepsi" için cebirde bölme (÷), SQL'de çift NOT EXISTS gerekir.</li>
 </ul>
-<h3>Ch 8–20'ye özgü hatalar</h3>
+<h3>Ch 8–20 tasarımı, depolama ve transaction'lar</h3>
 <ul>
-  <li><strong>"Her" sorusunda bölme yerine join kullanmak.</strong> Join "en az bir" anlamına gelir; "hepsi" için bölme (ya da çift NOT EXISTS) gerekir.</li>
-  <li><strong>1:N'de foreign key'i 1 tarafına koymak.</strong> Bir departman satırına birçok çalışan numarası sığmaz; foreign key her zaman N tarafına gider.</li>
-  <li><strong>M:N ilişkiyi bir foreign key ile eşlemek.</strong> M:N her zaman yeni bir tablo olur ve primary key iki tarafın anahtarlarının birleşimidir.</li>
+  <li><strong>1:N'de foreign key'i 1 tarafına koymak, M:N'yi tek bir foreign key ile eşlemek.</strong> 1:N'de FK her zaman N tarafına gider; M:N her zaman iki tarafın anahtarlarını birleştiren yeni bir tablo olur.</li>
   <li><strong>Çok değerli özniteliği tek sütunda tutmak.</strong> 1NF'i bozar; ayrı bir tablo gerekir ve primary key sahibin anahtarı ile değerin birleşimidir.</li>
-  <li><strong>Kısmi ve geçişli bağımlılığı karıştırmak.</strong> Kısmi: sol taraf bir anahtarın parçası. Geçişli: sol taraf hiçbir anahtarın parçası değil ve süper anahtar da değil.</li>
-  <li><strong>Asal özniteliği yalnızca primary key'e bakarak belirlemek.</strong> Bir öznitelik <em>herhangi</em> bir aday anahtarın parçasıysa asaldır; bütün aday anahtarları bulmadan normal form söylenemez.</li>
-  <li><strong>bfr'yi yukarı yuvarlamak.</strong> Unspanned yerleşimde bfr = ⌊B / R⌋; blok sayısı ise yukarı yuvarlanır: ⌈r / bfr⌉.</li>
-  <li><strong>Birincil indeksin giriş sayısını kayıt sayısı sanmak.</strong> Birincil indeks seyrektir: giriş sayısı veri dosyasının blok sayısıdır.</li>
-  <li><strong>B+-ağacında yaprak bölünmesinde değeri taşımak.</strong> Yapraktan ebeveyne kopyalanır; yalnızca iç düğümden taşınır.</li>
-  <li><strong>Serileştirilebilir ile seri olmayı karıştırmak.</strong> Serileştirilebilir bir çizelge iç içe olabilir; önemli olan bir seri çizelgeye eşdeğer olmasıdır.</li>
-  <li><strong>İki okuma işlemini çakışma saymak.</strong> Çakışma için en az bir yazma gerekir.</li>
+  <li><strong>Kısmi ve geçişli bağımlılığı karıştırmak; asal özniteliği yalnızca primary key'e bakarak belirlemek.</strong> Bir öznitelik <em>herhangi</em> bir aday anahtarın parçasıysa asaldır. Kısmi: sol taraf bir anahtarın parçası; geçişli: sol taraf hiçbir anahtarın parçası değil ve süper anahtar da değil.</li>
+  <li><strong>bfr'yi yukarı, blok sayısını aşağı yuvarlamak.</strong> Unspanned yerleşimde bfr = ⌊B / R⌋ (aşağı), blok sayısı b = ⌈r / bfr⌉ (yukarı).</li>
+  <li><strong>Birincil indeksin giriş sayısını kayıt sayısı sanmak.</strong> Birincil indeks seyrektir: giriş sayısı veri dosyasının blok sayısıdır (b).</li>
+  <li><strong>B+-ağacında yaprak bölünmesinde değeri taşımak.</strong> Yapraktan ebeveyne <em>kopyalanır</em>; yalnızca iç düğümden <em>taşınır</em>.</li>
+  <li><strong>Serileştirilebilir ile seri olmayı karıştırmak; iki okumayı çakışma saymak.</strong> Serileştirilebilir çizelge iç içe olabilir; çakışma için farklı transaction, aynı öğe ve en az bir yazma gerekir.</li>
 </ul>
 <p>Ch 1–7'ye göre ayrıntılı liste <a href="exam-midterm.html#mistakes">arasınav rehberinde</a>.</p>
 
 <h2 id="practice">Karışık deneme seti</h2>
-<p>Sorular bütün bölümlerden karışık sıradadır, finaldeki gibi. Arkasından Ch 8–20'ye özgü sekiz soru daha gelir. Ch 1–7'ye göre ayrılmış bir set için <a href="exam-midterm.html#practice">arasınav rehberinin deneme setine</a> bakın.</p>
+<p>Bu banka, rehberin kendi sorularını ve final kapsamındaki bütün bölümlerin (Ch 1–9, 14, 16, 17, 20; Ch 11 hariç) sınama sorularını karıştırarak yeni deneme setleri üretir. İsterseniz yalnızca arasınav sonrası (Ch 8–20) ya da seçtiğiniz bölümlerle çalışabilirsiniz.</p>
+<div id="final-bank"></div>
+<template id="final-questions">
 <div class="quiz" data-answer="2">
   <p>(Ch 2) Bir tabloya yeni bir sütun eklendiğinde, bu sütunu kullanmayan uygulama programlarının değiştirilmesi gerekmiyorsa hangi bağımsızlık sağlanmıştır?</p>
   <ol>
@@ -417,14 +408,14 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   <div class="explain">Log tamponu commit noktasından önce diske zorla yazılır. Sistem çökerse, commit kaydı olan transaction'ların değişiklikleri log'dan yeniden yapılır; commit kaydı olmayanlarınki geri alınır.</div>
 </div>
 <div class="quiz" data-answer="3">
-  <p>(Ch 11) Bir PHP programı kullanıcının yazdığı soyadını SQL'e <code>"... WHERE Lname = '" . $_POST['ln'] . "'"</code> biçiminde ekliyor. En büyük sorun nedir?</p>
+  <p>(Ch 16) Aynı anda iki diskin bozulmasına karşı veri kaybını önleyen RAID seviyesi hangisidir?</p>
   <ol>
-    <li data-why="Nokta operatörü PHP'de geçerli bir birleştirme operatörüdür.">Nokta operatörü PHP'de çalışmaz.</li>
-    <li data-why="$_POST form değerlerini tutan geçerli bir değişkendir.">$_POST'a SQL içinden erişilemez.</li>
-    <li data-why="Doğru: kullanıcı bir tırnak işareti yazarak sorgunun yapısını değiştirebilir (SQL injection); placeholder kullanılmalıdır.">Kullanıcı girdisi sorgunun yapısını değiştirebilir (SQL injection).</li>
-    <li data-why="Sorgu sonucu fetchRow ile okunabilir; sorun bu değil.">Sonuç fetchRow ile okunamaz.</li>
+    <li data-why="RAID 0'da fazlalık yoktur; tek bir diskin bozulması veri kaybına yol açar.">RAID 0</li>
+    <li data-why="RAID 5 şerit başına tek eşlik bloğu tutar; yalnızca bir diskin bozulmasına dayanır.">RAID 5</li>
+    <li data-why="Doğru: RAID 6 şerit başına iki bağımsız fazlalık bloğu (P ve Q) tutar ve iki diskin aynı anda bozulmasına dayanır.">RAID 6</li>
+    <li data-why="RAID 4 tek bir eşlik diski kullanır ve yalnızca bir diskin bozulmasına dayanır.">RAID 4</li>
   </ol>
-  <div class="explain">String birleştirmeyle oluşturulan sorguda kullanıcının yazdığı tırnak işareti değeri kapatıp yeni koşullar ekleyebilir. Placeholder'larda değer yalnızca değer olarak kullanılır. Ch 11'deki placeholder laboratuvarında iki durumu karşılaştırabilirsiniz.</div>
+  <div class="explain">RAID 6, P+Q fazlalık şemasıyla iki diskin aynı anda bozulmasına karşı koruma sağlar. Ch 16'daki RAID simülasyonunda iki diski birden bozarak RAID 5 ile 6 arasındaki farkı görebilirsiniz.</div>
 </div>
 <div class="quiz" data-answer="4">
   <p>(Ch 4 ve 9) Bir özelleştirme total ve disjoint, alt sınıfların çok sayıda kendine özgü özniteliği var ve üst sınıfın başka bir ilişkisi yok. Hangi eşleme seçeneği hem NULL üretmez hem de bir nesnenin bütün bilgisini tek tablodan okutur?</p>
@@ -447,7 +438,6 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   <div class="explain">Bir anahtar kısıtını zorlamak için yeni değerin zaten var olup olmadığını hızla bulmak gerekir; bu yüzden primary key ve UNIQUE sütunlar için indeks kurulur. Ch 17'deki SHOW INDEX kutusunda COMPANY'nin bu indekslerini görebilirsiniz.</div>
 </div>
 
-<h3>Ch 8–20 ek soruları</h3>
 <div class="quiz" data-answer="3">
   <p>Bir ilişkisel cebir ifadesinde "Research departmanında çalışmayan çalışanlar" için hangi işlem gerekir?</p>
   <ol>
@@ -519,15 +509,16 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   <div class="explain">Table 20.1'e göre READ COMMITTED kirli okumayı önler; tekrarlanamayan okuma ve hayaletler ise hâlâ mümkündür.</div>
 </div>
 <div class="quiz" data-answer="1">
-  <p>PHP'de <code>while ($r = $q-&gt;fetchRow()) { print "$r[0] "; }</code> sorgu 3 satır döndürdüğünde döngü gövdesi kaç kez çalışır?</p>
+  <p>(Ch 20) Çizelge: <code>w1(X); w2(X); c2; a1</code>. Kimse commit olmamış bir değeri okumadığı hâlde bu çizelge neden strict değildir?</p>
   <ol>
-    <li data-why="Doğru: fetchRow üç kez bir satır döndürür; dördüncü çağrıda false döner ve döngü biter.">3</li>
-    <li data-why="Dördüncü çağrı false döndürdüğü için gövde dördüncü kez çalışmaz.">4</li>
-    <li data-why="fetchRow her çağrıda bir sonraki satırı verir; döngü ilk satırda durmaz.">1</li>
-    <li data-why="fetchRow sonuçta satır olduğu sürece satır döndürür; döngü hemen bitmez.">0</li>
+    <li data-why="Doğru: T2, X'i yazan T1 henüz bitmeden X'e yazıyor; T1 abort olunca X'in önceki görüntüsünü geri yüklemek T2'nin commit olmuş yazmasını ezer.">T2, T1 bitmeden X'e yazdığı için; T1 geri alınırken önceki görüntüyü yüklemek T2'nin değişikliğini bozar.</li>
+    <li data-why="Strict çizelgeler yalnızca okumaları değil, yazmaları da kısıtlar.">Çünkü T2 commit olmadan önce T1 commit olmalıdır.</li>
+    <li data-why="Bu çizelgede hiç okuma olmadığı için cascadeless koşulu ihlal edilmez; sorun yazma-yazma erişimidir.">Çünkü çizelge cascadeless değildir.</li>
+    <li data-why="Yalnızca tek bir öğe (X) üzerinde çalışıldığı için öncelik grafında döngü yoktur.">Çünkü öncelik grafında döngü vardır.</li>
   </ol>
-  <div class="explain">fetchRow dört kez çağrılır: ilk üçünde birer satır döndürür ve gövde çalışır, dördüncüsünde false döndürür ve while koşulu yanlış olur.</div>
+  <div class="explain">Strict çizelge, X'i yazan transaction bitmeden başka hiçbir transaction'ın X'i ne okumasını ne de yazmasını ister. Burada w2(X), T1 bitmeden X'in üzerine yazar; T1 abort olunca basitçe önceki görüntüyü (before image) geri yüklemek T2'nin commit ettiği değeri siler.</div>
 </div>
+</template>
 
 </div></main>
 </body>

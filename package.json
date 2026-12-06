@@ -2,7 +2,7 @@
   "name": "database-systems",
   "version": "1.0.0",
   "private": true,
-  "description": "BIL372/BIL071 Veritabanı Sistemleri: Elmasri & Navathe Ch 1-7 için etkileşimli arasınav çalışma sitesi (tarayıcıda MySQL)",
+  "description": "BIL372/BIL071 Veritabanı Sistemleri: Elmasri & Navathe için etkileşimli çalışma sitesi (tarayıcıda MySQL)",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

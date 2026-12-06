@@ -112,6 +112,18 @@ const frameRow = (cells, { hit = null, inserted = null, evicted = null, hand = n
   $("#block-calc").append(h("div", { class: "player" },
     h("div", { class: "pl-bar" }, field(tl("Kayıt sayısı r: ", "Records r: "), rIn), field(tl("Kayıt boyutu R (byte): ", "Record size R (bytes): "), RIn), field(tl("Blok boyutu B (byte): ", "Block size B (bytes): "), BIn), field(tl("Yerleşim: ", "Placement: "), spIn)), out));
   run();
+  // "Check in calculator" buttons in the exercises: data-block-calc="r R B mode"
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-block-calc]");
+    if (!b) return;
+    const [rv, Rv, Bv, mv] = b.dataset.blockCalc.split(/\s+/);
+    if (rv) rIn.value = rv;
+    if (Rv) RIn.value = Rv;
+    if (Bv) BIn.value = Bv;
+    if (mv) spIn.value = mv;
+    run();
+    $("#block-calc").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 // ---------------------------------------------------------------- static external hashing
@@ -165,6 +177,17 @@ const frameRow = (cells, { hit = null, inserted = null, evicted = null, hand = n
     h("div", { class: "pl-bar" }, field(tl("Anahtarlar: ", "Keys: "), keysIn), field(tl("Kova sayısı M: ", "Buckets M: "), mIn), field(tl("Kova kapasitesi: ", "Bucket capacity: "), capIn)),
     h("div", { class: "pl-bar" }, prevB, nextB, allB, counter), body,
     h("div", { class: "pl-bar", style: { marginTop: "10px" } }, field(tl("Bir anahtar arayın: ", "Search for a key: "), findIn)), findOut));
+  // "Open in hash simulator" buttons in the exercises: data-hash="keys", data-m, data-cap, data-find
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-hash]");
+    if (!b) return;
+    keysIn.value = b.dataset.hash;
+    if (b.dataset.m) mIn.value = b.dataset.m;
+    if (b.dataset.cap) capIn.value = b.dataset.cap;
+    if (b.dataset.find) findIn.value = b.dataset.find;
+    build(); i = keys.length; show();
+    $("#hash-sim").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   build(); show();
 }
 
