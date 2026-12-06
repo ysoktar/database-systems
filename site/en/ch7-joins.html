@@ -224,6 +224,13 @@ SELECT * FROM SUP_EMP ORDER BY SupSsn, EmpSsn;
 </pre>
 <p class="small muted">The book's Q29 has no <code>IS NOT NULL</code> in the base query; Borg's NULL supervisor produces a (NULL, Borg) row in the result. For a version that also keeps the level, see <a href="notebook.html#ex10">notebook Exercise 10</a>.</p>
 
+<div class="callout gotcha" data-label="2 grouping traps that show up on exams">
+  <ul>
+    <li><strong>WHERE vs. HAVING:</strong> <code>WHERE</code> filters individual rows <em>before</em> grouping (no aggregates); <code>HAVING</code> filters whole groups <em>after</em> grouping (<code>COUNT</code>, <code>AVG</code>, <code>SUM</code> go here).</li>
+    <li><strong>LEFT JOIN + COUNT(*):</strong> unmatched left rows stay as one NULL-padded row, so <code>COUNT(*)</code> returns <strong>1</strong> instead of 0; always use <code>COUNT(right_table_col)</code> to include zeros.</li>
+  </ul>
+</div>
+
 <h2>You decide</h2>
 <p>Four decisions about join types, COUNT and grouping. After each answer the query runs step by step, and the before and after tables show which rows stay or drop out and why.</p>
 <div id="join-decide"></div>

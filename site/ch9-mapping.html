@@ -47,6 +47,17 @@
 <p>Eşleme yaparken üç amaç gözetilir. Birincisi, <strong>bütün bilgiyi korumaktır</strong>: diyagramdaki her öznitelik bir tabloda bir sütun olarak yer almalıdır. İkincisi, <strong>kısıtları mümkün olduğunca korumaktır</strong>: anahtarlar primary key, ilişkiler foreign key olur. Ancak ilişkisel model bütün ER kısıtlarını ifade edemez; örneğin "bir departmanda en fazla 10 çalışan olabilir" gibi bir üst sınır ya da "her öğrenci yerli ya da yabancıdır" gibi tam bir sınıflandırma tablolarla zorlanamaz. Üçüncüsü, <strong>NULL değerleri azaltmaktır</strong>: çoğu satırda boş kalacak sütunlar tasarımı kötüleştirir.</p>
 <p>Buradaki algoritma ticari tasarım araçlarının çoğunda uygulanmıştır. Sitedeki <a href="er-studio.html">ER stüdyosu</a> da aynı algoritmayı kullanır: kendi diyagramınızı çizip tablolara dönüşümünü adım adım görebilirsiniz.</p>
 
+<div class="callout key" data-label="10 saniyede eşleme özeti: hangi yapı nereye gider?">
+  <ul>
+    <li><strong>1:1 ilişki:</strong> FK, <em>total</em> katılan tarafa gider (ikisi de total ise tablolar birleştirilebilir).</li>
+    <li><strong>1:N ilişki:</strong> FK <em>her zaman</em> N tarafına gider; ilişki öznitelikleri de onunla taşınır.</li>
+    <li><strong>M:N, n-li ilişki ve çok değerli öznitelik:</strong> her zaman <em>yeni tablo</em> (PK = katılımcı anahtarları ya da sahip PK + değer).</li>
+    <li><strong>Zayıf varlık:</strong> kendi tablosu; PK = sahibin PK'sı + kısmi anahtar (FK'de <code>ON DELETE CASCADE</code>).</li>
+    <li><strong>Özelleştirme (Adım 8):</strong> 8A her durumda · 8B yalnızca <em>total</em> · 8C yalnızca <em>disjoint</em> · 8D overlapping'de de çalışır.</li>
+    <li><strong>Kategori (Adım 9):</strong> üst sınıfların anahtarları farklıysa kategoriye yapay anahtar (surrogate key) verilir.</li>
+  </ul>
+</div>
+
 <h2>Eşleme algoritması: Adım 1–7</h2>
 <h3>Adım 1: Normal (güçlü) varlık tipleri</h3>
 <p>Her normal varlık tipi E için bir R tablosu oluşturulur ve E'nin bütün basit öznitelikleri R'ye sütun olarak eklenir. Bileşik özniteliklerin yalnızca basit bileşenleri alınır; örneğin Name yerine Fname, Minit ve Lname sütunları eklenir. E'nin anahtar özniteliklerinden biri R'nin primary key'i seçilir; seçilen anahtar bileşikse, onu oluşturan basit özniteliklerin hepsi birlikte primary key olur. COMPANY'de bu adımda EMPLOYEE, DEPARTMENT ve PROJECT tabloları oluşur; primary key'leri Ssn, Dnumber ve Pnumber'dır.</p>

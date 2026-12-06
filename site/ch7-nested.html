@@ -240,6 +240,10 @@ FROM   EMPLOYEE AS E, EMPLOYEE AS S
 WHERE  E.Super_ssn = S.Ssn;
 </pre>
 
+<div class="callout gotcha" data-label="NOT IN vs. NOT EXISTS: NULL tuzağı">
+  <p>Alt sorgu tek bir <code>NULL</code> bile döndürürse <code>x NOT IN (a, NULL)</code> ifadesi <code>x &lt;&gt; a AND x &lt;&gt; NULL</code> olur; ikinci parça <code>UNKNOWN</code> olduğu için sonuç <strong>hiçbir satır döndürmez</strong>. <code>NOT EXISTS</code> yalnızca TRUE/FALSE ürettiği için NULL'lardan etkilenmez ve güvenli tercihtir.</p>
+</div>
+
 <h2>Sen karar ver</h2>
 <p>NULL, NOT IN, ALL ve correlated NOT EXISTS üzerine dört tuzak. Her cevaptan sonra önce alt sorgu, sonra dış sorgu çalışır; düzeltilmiş hâli de yanında görünür.</p>
 <div id="nested-decide"></div>

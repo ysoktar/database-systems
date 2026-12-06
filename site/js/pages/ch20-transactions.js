@@ -5,6 +5,7 @@ import "../layout.js";
 import { $, h, button, field, sv } from "../lib/ui.js";
 import { t as tl } from "../lib/i18n.js";
 import { parseSchedule, conflicts, precedenceGraph, findCycle, serialOrder, recoverability, transactions, opText, BOOK_SCHEDULES } from "../lib/schedule.js";
+import { decidePlayer } from "../lib/decide.js";
 
 
 // ---------------------------------------------------------------- the four problems
@@ -304,42 +305,10 @@ const TD = [
       [tl("Kirli okuma", "Dirty read"), false, tl("Kirli okuma, commit olmamış ve sonra geri alınan bir değeri okumaktır; burada okumalar yazmalardan önce geliyor.", "A dirty read reads a value that is uncommitted and later rolled back; here the reads come before the writes.")],
       [tl("Tekrarlanamayan okuma", "Unrepeatable read"), false, tl("Tekrarlanamayan okumada aynı transaction aynı öğeyi iki kez okur; burada her transaction X'i bir kez okuyor.", "In an unrepeatable read the same transaction reads an item twice; here each transaction reads X once.")]] },
 ];
-{
-  const host = $("#tx-decide");
-  let k = 0, answered = [];
-  const score = () => answered.filter((j, n) => j != null && TD[n].opts[j][1]).length;
-  const head = h("div", { class: "pl-bar" }), card = h("div");
-  host.append(h("div", { class: "player" }, head, card));
-  const show = () => {
-    const d = TD[k], ops = parseSchedule(d.s).ops;
-    const prevB = button(tl("◀ Önceki", "◀ Previous"), () => { k--; show(); });
-    const nextB = button(k === TD.length - 1 ? tl("Sonuç", "Result") : tl("Sonraki ▶", "Next ▶"), () => { k++; k < TD.length ? show() : finish(); }, { kind: "primary" });
-    prevB.disabled = k === 0; nextB.disabled = answered[k] == null;
-    head.replaceChildren(prevB, nextB, h("span", { class: "pl-count" }, tl(`Soru ${k + 1} / ${TD.length} · ${score()} doğru`, `Question ${k + 1} of ${TD.length} · ${score()} correct`)),
-      h("div", { class: "pl-dots", style: { margin: 0 } }, ...TD.map((q, j) => h("button", { type: "button", class: "pl-dot" + (j === k ? " on" : "") + (answered[j] == null ? "" : q.opts[answered[j]][1] ? " good" : " bad"), onclick: () => { k = j; show(); } }, String(j + 1)))));
-    const opts = h("div", { class: "quiz-options" }), fb = h("div"), detail = h("div");
-    const pick = (j, initial = false) => {
-      if (!initial) { answered[k] = j; show(); return; }
-      [...opts.children].forEach((b, m) => { b.disabled = true; b.classList.toggle("correct", d.opts[m][1]); b.classList.toggle("wrong", m === j && !d.opts[m][1]); });
-      const [, ok, why] = d.opts[j], right = d.opts.find((o) => o[1]);
-      fb.replaceChildren(h("div", { class: `res-msg ${ok ? "ok" : "warn"}`, style: { fontFamily: "inherit" } }, why),
-        ok ? "" : h("p", { class: "small" }, h("strong", {}, tl("Doğru cevap: ", "Correct answer: ")), right[0], ". ", right[2].replace(/^(Doğru|Right)\. /, "")),
-        h("div", { class: "btn-row", style: { margin: "6px 0" } }, button(tl("↺ Cevabı sıfırla", "↺ Reset answer"), () => { answered[k] = undefined; show(); })));
-      detail.replaceChildren(h("div", { class: "ba-label" }, tl("Adım adım çözüm: her çakışma ve öncelik grafının önceki ve sonraki hâli", "Worked solution: each conflict and the precedence graph before and after")), analysisList(ops));
-    };
-    d.opts.forEach(([label], j) => opts.append(h("button", { type: "button", onclick: () => pick(j) }, h("span", { class: "opt-letter" }, "ABC"[j] + ") "), label)));
-    card.replaceChildren(h("p", { class: "decide-q" }, d.q), h("pre", { class: "tx-inline" }, d.s), opts, fb, detail);
-    if (answered[k] != null) pick(answered[k], true);
-  };
-  const finish = () => {
-    k = TD.length - 1;
-    head.replaceChildren(button(tl("Baştan başla", "Start again"), () => { k = 0; answered = []; show(); }, { kind: "primary" }));
-    card.replaceChildren(h("p", { class: "decide-q" }, tl(`${TD.length} sorudan ${score()} tanesini doğru cevapladınız.`, `You answered ${score()} of ${TD.length} questions correctly.`)),
-      h("p", {}, tl("Bir soruya dönmek için numarasına tıklayın; kırmızılar yanlış cevapladıklarınız.", "Click a number to go back to a question; the red ones are those you missed.")),
-      h("div", { class: "pl-dots" }, ...TD.map((q, j) => h("button", { type: "button", class: "pl-dot " + (q.opts[answered[j]]?.[1] ? "good" : "bad"), onclick: () => { k = j; show(); } }, String(j + 1)))));
-  };
-  show();
-}
+decidePlayer($("#tx-decide"), TD.map((d) => ({
+  q: d.q, pre: d.s, opts: d.opts,
+  detail: () => analysisList(parseSchedule(d.s).ops),
+})), { detailLabel: tl("Adım adım çözüm: her çakışma ve öncelik grafının önceki ve sonraki hâli", "Worked solution: each conflict and the precedence graph before and after") });
 
 import { interleave, rwItem, recSets } from "../lib/figs.js";
 interleave(document.querySelector("#interleave"));

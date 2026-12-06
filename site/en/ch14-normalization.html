@@ -106,6 +106,14 @@ SELECT DISTINCT Dnumber, Dname FROM demo.EMP_DEPT WHERE Dnumber = 5;   -- depart
     <tr><td>BCNF</td><td>A non-key → <em>any</em> attribute (a prime one too)</td><td>Instructor → Course (TEACH)</td></tr>
   </tbody>
 </table>
+<div class="callout key" data-label="5-second normal form test">
+  <ol>
+    <li>Multiple values or a list inside one cell? → <strong>Not 1NF</strong>.</li>
+    <li>Find <em>all</em> candidate keys first; proper part of a key → nonprime? → <strong>1NF (not 2NF)</strong>.</li>
+    <li>Non-superkey → nonprime? → <strong>2NF (not 3NF)</strong>.</li>
+    <li>Non-superkey → prime? → <strong>3NF (not BCNF)</strong>. None of these? → <strong>BCNF</strong>.</li>
+  </ol>
+</div>
 <h3>Try the rule: remove the repetition yourself</h3>
 <p>The table below is COMPANY's real data: each row is an (employee, project) pair. Coloured cells repeat facts already written in the same table. Click a dependency: that fact moves to a table of its own, the repeat counter drops, and the join of the parts is checked against the original rows. You choose the order: whichever order you split in, you end up with the same four tables.</p>
 <div id="nf-split"></div>

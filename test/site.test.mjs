@@ -172,3 +172,29 @@ test("every static #hash anchor resolves to an existing id or heading slug", () 
     }
   }
 });
+
+test("no page skips heading levels (WCAG heading hierarchy, TR and EN)", () => {
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      let prev = 0;
+      for (const m of html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)) {
+        const lvl = Number(m[1]);
+        if (prev) assert.ok(lvl <= prev + 1, `${dir ? dir + "/" : ""}${p}: heading skips h${prev} -> h${lvl}`);
+        prev = lvl;
+      }
+    }
+  }
+});
+
+test("every page has balanced <details>/<template> tags and non-empty meta description (TR and EN)", () => {
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      const name = `${dir ? dir + "/" : ""}${p}`;
+      assert.match(html, /<meta name="description" content="[^"]{20,}">/, `${name}: missing or short meta description`);
+      assert.equal((html.match(/<details\b/g) || []).length, (html.match(/<\/details>/g) || []).length, `${name}: unbalanced <details>`);
+      assert.equal((html.match(/<template\b/g) || []).length, (html.match(/<\/template>/g) || []).length, `${name}: unbalanced <template>`);
+    }
+  }
+});

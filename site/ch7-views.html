@@ -37,6 +37,15 @@
   <dt data-sec="Şema değişikliği (7.4)">ALTER / DROP</dt><dd>Bir tabloyu değiştirir ya da siler; DROP … RESTRICT ona dayanan nesne varsa reddeder.</dd>
 </dl>
 
+<div class="callout key" data-label="Hızlı karşılaştırma: CHECK, ASSERTION, TRIGGER, VIEW">
+  <ul>
+    <li><strong>CHECK:</strong> tek satırdaki değerleri kısıtlar (ör. <code>Salary &gt; 0</code>).</li>
+    <li><strong>ASSERTION:</strong> birden çok tabloya bakan genel kural (<code>CHECK (NOT EXISTS (…))</code>); MySQL desteklemez, sınavda standart SQL ile sorulur.</li>
+    <li><strong>TRIGGER (ECA):</strong> bir <em>olay</em> (INSERT/UPDATE/DELETE) olunca <em>koşul</em> sağlanıyorsa <em>eylem</em> çalıştırır (hesaplama, loglama ya da işlemi engelleme).</li>
+    <li><strong>VIEW:</strong> kaydedilmiş bir <code>SELECT</code> sorgusu (sanal tablo); tek tablodan ve anahtarı koruyarak türetilmişse güncellenebilir, <code>GROUP BY</code> / <code>DISTINCT</code> / çoklu join içeriyorsa güncellenemez.</li>
+  </ul>
+</div>
+
 <h2>Assertion: genel kısıtlar (7.2.1)</h2>
 <p><code>CREATE ASSERTION</code>, tek bir tabloya bağlı olmayan, deklaratif bir kısıttır. Bir ad ve bir <code>CHECK</code> koşulu alır; koşul, veritabanının <em>her</em> durumunda TRUE olmalıdır. Kalıp: "ihlal eden satırları bulan bir sorgu yaz, başına <code>NOT EXISTS</code> koy."</p>
 <pre class="sql">

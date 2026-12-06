@@ -536,6 +536,26 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   </ol>
   <div class="explain">That is the main payoff of a Bloom filter: if any of the k bits is 0, the value is definitely absent (no false negatives), avoiding unnecessary disk I/O. Only when all k bits are 1 must the disk be checked, because of possible false positives.</div>
 </div>
+<div class="quiz" data-answer="2">
+  <p>(Ch 7 · Lab 4 style) To list clubs with no events as having an event count of <strong>0</strong> after <code>CLUB LEFT JOIN EVENT</code>, why must we write <code>COUNT(E.event_id)</code> instead of <code>COUNT(*)</code>?</p>
+  <ol>
+    <li data-why="COUNT(*) is syntactically valid with LEFT JOIN; the problem is that it returns 1 instead of 0.">COUNT(*) is a syntax error with LEFT JOIN.</li>
+    <li data-why="Right: an unmatched club stays as one row with NULL event columns; COUNT(*) counts that row as 1, while COUNT(E.event_id) skips NULL and returns 0.">An unmatched club stays as one row with NULLs, so COUNT(*) returns 1; COUNT(E.event_id) skips NULLs and returns 0.</li>
+    <li data-why="COUNT(*) does not skip NULLs; it counts every row in the group.">COUNT(*) drops rows containing NULL, hiding the club.</li>
+    <li data-why="They agree only when every group has at least one match; for zero matches they differ.">They always give the same result; it is only a matter of style.</li>
+  </ol>
+  <div class="explain">LEFT JOIN keeps an unmatched left row with NULLs in the right table's columns. After GROUP BY, that group has 1 row: COUNT(*) = 1, whereas COUNT(right_column) = 0.</div>
+</div>
+<div class="quiz" data-answer="1">
+  <p>(Ch 7 · Lab 4 style) A student completed <strong>two internships</strong> in İzmir. When we select students who have at least one internship in İzmir using <code>WHERE EXISTS (SELECT * FROM INTERNSHIP …)</code>, how many times does that student appear, and why?</p>
+  <ol>
+    <li data-why="Right: EXISTS tests each outer student row as true or false; whether the subquery finds 1 or 10 matching rows, the student row is emitted once.">Once, because EXISTS only filters each outer student row as true/false without duplicating rows.</li>
+    <li data-why="Row multiplication happens with JOIN; EXISTS never multiplies outer rows.">Twice, because the subquery returns 2 internship rows for that student.</li>
+    <li data-why="EXISTS only checks whether at least one row exists; multiple rows are completely fine.">It raises an error because the subquery returns more than one row.</li>
+    <li data-why="EXISTS evaluates to TRUE, so the student is included.">Zero times, because the two matches cancel out.</li>
+  </ol>
+  <div class="explain">A JOIN would duplicate the student once per matching internship and require DISTINCT. A correlated EXISTS never duplicates outer rows, so each qualifying student appears at most once.</div>
+</div>
 </template>
 
 </div></main>

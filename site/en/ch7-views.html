@@ -37,6 +37,15 @@
   <dt data-sec="Schema change (7.4)">ALTER / DROP</dt><dd>Changes or removes a table; DROP … RESTRICT refuses if something depends on it.</dd>
 </dl>
 
+<div class="callout key" data-label="Quick comparison: CHECK, ASSERTION, TRIGGER, VIEW">
+  <ul>
+    <li><strong>CHECK:</strong> restricts values within a single row (e.g. <code>Salary &gt; 0</code>).</li>
+    <li><strong>ASSERTION:</strong> multi-table database-wide rule (<code>CHECK (NOT EXISTS (…))</code>); standard SQL (asked on exams even though MySQL omits it).</li>
+    <li><strong>TRIGGER (ECA):</strong> on an <em>event</em> (INSERT/UPDATE/DELETE), if a <em>condition</em> holds, run an <em>action</em> (update, audit, or block).</li>
+    <li><strong>VIEW:</strong> a stored <code>SELECT</code> query (virtual table); updatable only when derived from a single base table preserving its key, not with <code>GROUP BY</code>, <code>DISTINCT</code>, or multi-table joins.</li>
+  </ul>
+</div>
+
 <h2>Assertions: general constraints (7.2.1)</h2>
 <p><code>CREATE ASSERTION</code> is a declarative constraint not tied to a single table. It takes a name and a <code>CHECK</code> condition; the condition must be TRUE in <em>every</em> state of the database. The pattern: "write a query that finds the violating rows, and put <code>NOT EXISTS</code> in front of it."</p>
 <pre class="sql">

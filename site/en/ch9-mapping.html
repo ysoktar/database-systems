@@ -47,6 +47,17 @@
 <p>Three goals are kept in mind during mapping. The first is to <strong>preserve all the information</strong>: every attribute of the diagram must appear as a column in a table. The second is to <strong>preserve the constraints as far as possible</strong>: keys become primary keys, relationships become foreign keys. But the relational model cannot express every ER constraint; for example, an upper bound such as "a department can have at most 10 employees", or a complete classification such as "every student is either domestic or foreign", cannot be enforced with tables. The third is to <strong>minimize NULL values</strong>: columns that would stay empty in most rows make the design worse.</p>
 <p>The algorithm here is implemented in most commercial design tools. The site's <a href="er-studio.html">ER studio</a> uses the same algorithm too: you can draw your own diagram and see its translation into tables step by step.</p>
 
+<div class="callout key" data-label="10-second mapping cheat sheet: where does each construct go?">
+  <ul>
+    <li><strong>1:1 relationship:</strong> FK goes to the <em>total</em> participation side (or merge if both are total).</li>
+    <li><strong>1:N relationship:</strong> FK <em>always</em> goes to the N side, carrying any relationship attributes with it.</li>
+    <li><strong>M:N, n-ary relationship, or multivalued attribute:</strong> always a <em>new table</em> (PK = participating FKs, or owner PK + value).</li>
+    <li><strong>Weak entity:</strong> own table with PK = owner's PK + partial key (FK with <code>ON DELETE CASCADE</code>).</li>
+    <li><strong>Specialization (Step 8):</strong> 8A always · 8B <em>total</em> only · 8C <em>disjoint</em> only · 8D also handles overlapping.</li>
+    <li><strong>Category (Step 9):</strong> if superclasses have different keys, create a surrogate key for the category.</li>
+  </ul>
+</div>
+
 <h2>The mapping algorithm: Steps 1–7</h2>
 <h3>Step 1: Regular (strong) entity types</h3>
 <p>For each regular entity type E, a table R is created and all the simple attributes of E are added to R as columns. Of composite attributes only the simple components are taken; for example Fname, Minit and Lname are added instead of Name. One of E's key attributes is chosen as R's primary key; if the chosen key is composite, all the simple attributes that form it together become the primary key. In COMPANY this step creates the tables EMPLOYEE, DEPARTMENT and PROJECT; their primary keys are Ssn, Dnumber and Pnumber.</p>

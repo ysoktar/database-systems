@@ -86,6 +86,14 @@
 <p>Aşağıdaki hesap makinesi, kayıt sayısı, kayıt boyutu ve blok boyutundan bfr'yi, blok sayısını ve kullanılmayan alanı hesaplar; sonraki bölümün maliyet tablosu da aynı sayılarla hesaplanır.</p>
 <div id="block-calc"></div>
 
+<div class="callout gotcha" data-label="Hesaplarda en sık yapılan 3 hata">
+  <ul>
+    <li><strong>Yuvarlama yönü:</strong> unspanned yerleşimde <code>bfr = ⌊B / R⌋</code> <em>aşağı</em> (yarım kayıt bloğa sığmaz), blok sayısı <code>b = ⌈r / bfr⌉</code> <em>yukarı</em> (kalan birkaç kayıt için de tam blok gerekir) yuvarlanır.</li>
+    <li><strong>Heap'te var olan vs. olmayan kayıt:</strong> var olan tek anahtar ortalama <code>b / 2</code> blok, dosyada <em>olmayan</em> bir anahtar her zaman <code>b</code> blok okur (dosyanın sonuna kadar bakılır).</li>
+    <li><strong>Hash vs. sıralı dosya:</strong> hash eşitlikte 1 bloktur ama aralık sorgusunda bütün dosyayı tarar; sıralı dosya ise sıralama alanındaki eşitlik ve aralık sorgularında <code>⌈log₂ b⌉</code> blok okur.</li>
+  </ul>
+</div>
+
 <h2>Dosya işlemleri ve dosya organizasyonları</h2>
 <p>Dosya işlemleri iki gruptur: <strong>erişim</strong> işlemleri dosyayı değiştirmez; <strong>güncelleme</strong> işlemleri kayıt ekleyerek, silerek ya da değiştirerek dosyayı değiştirir. Kayıtlar bir seçim koşuluna göre seçilir. Kayıt düzeyindeki tipik işlemler şunlardır: Open, Find (koşulu sağlayan ilk kaydı bul), Read, FindNext, Delete, Insert, Close ve Scan.</p>
 <h3>Sırasız (heap) dosyalar</h3>

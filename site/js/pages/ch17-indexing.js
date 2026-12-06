@@ -2,7 +2,7 @@
 // and multilevel, B+-tree orders), a step-by-step B+-tree / B-tree insertion player with before/after trees and search
 // paths, and a bitmap index demo.
 import "../layout.js";
-import { $, h, button, field, num } from "../lib/ui.js";
+import { $, h, button, field, num, sv } from "../lib/ui.js";
 import { t as tl } from "../lib/i18n.js";
 
 
@@ -300,8 +300,7 @@ function drawTree(root, { bplus, kind = bplus ? "bplus" : "btree", hl = new Set(
   };
   place(root, 0);
   const W = Math.max(x, ...[...pos.values()].map((q) => q.x + w(q.n) + 10)), H = 16 + depthMax * LV + NH + 16;
-  const NS = "http://www.w3.org/2000/svg";
-  const s = (tag, a = {}, t) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) if (v != null) e.setAttribute(k, v); if (t != null) e.textContent = t; return e; };
+  const s = sv;
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "bt-svg" });
   const defs = s("defs"), m = s("marker", { id: "bt-ar", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" });
   m.append(s("path", { d: "M0,0 L10,5 L0,10 z", class: "bt-arhead" })); defs.append(m); svg.append(defs);

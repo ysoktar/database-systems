@@ -110,6 +110,14 @@ COMMIT;
 SELECT * FROM demo.ACCOUNT;
 </pre>
 
+<div class="callout key" data-label="30-second mental model: two separate questions">
+  <ul>
+    <li><strong>Recoverability (Recoverable ⊃ Cascadeless ⊃ Strict):</strong> "If a transaction aborts, can we undo it cleanly without breaking committed work?" → Depends on commit/abort order.</li>
+    <li><strong>Serializability (Serializable):</strong> "Even though operations interleave, is the result equivalent to running them one by one?" → Depends on whether the precedence graph has a cycle.</li>
+    <li><strong>Exam pitfall:</strong> The two are independent. A schedule can be serializable yet nonrecoverable, or strict yet not serializable.</li>
+  </ul>
+</div>
+
 <h2>Characterizing schedules by recoverability</h2>
 <p>A <strong>schedule</strong> (history) is the order in which the operations of several transactions execute; operations of different transactions may interleave, but each transaction's own operations appear in its own order. The shorthand is: r<sub>i</sub>(X) = read_item(X) of T<sub>i</sub>, w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. For example the lost update schedule S<sub>a</sub> is written r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y). The operations in a schedule are <strong>totally ordered</strong>: of any two operations, one comes before the other.</p>
 <p>Two operations <strong>conflict</strong> if they satisfy all three conditions: they belong to different transactions, they access the same item X, and at least one of them is a write_item(X). In other words, operations conflict if changing their order can change the outcome. r1(X) and w2(X) are a <strong>read-write conflict</strong>, w1(X) and w2(X) a <strong>write-write conflict</strong>; two reads do not conflict.</p>
