@@ -284,9 +284,14 @@ function init() {
   const layout = h("div", { class: "layout" }, buildSidebar(id));
   main.replaceWith(layout);
   layout.append(main);
-  const scrim = h("div", { class: "scrim", onclick: () => document.body.classList.remove("nav-open") });
-  document.body.prepend(h("a", { class: "skip-link", href: "#content" }, tl("İçeriğe geç", "Skip to content")), buildHeader(), scrim);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("nav-open"); });
+  const header = buildHeader();
+  const closeNav = () => {
+    document.body.classList.remove("nav-open");
+    header.querySelector(".menu-btn")?.setAttribute("aria-expanded", "false");
+  };
+  const scrim = h("div", { class: "scrim", onclick: closeNav });
+  document.body.prepend(h("a", { class: "skip-link", href: "#content" }, tl("İçeriğe geç", "Skip to content")), header, scrim);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeNav(); });
 
   foldIntro(content);
   linkTerms(content, enhanceTerms(content));
@@ -401,18 +406,20 @@ function linkTerms(content, pageEntries) {
     const frag = document.createDocumentFragment();
     let at = 0;
     for (const [i, word, e] of hits) {
-      frag.append(n.data.slice(at, i), h("span", { class: "term", tabindex: "0", dataset: { term: entries.indexOf(e) } }, word));
+      frag.append(n.data.slice(at, i), h("span", { class: "term", role: "button", tabindex: "0", dataset: { term: entries.indexOf(e) } }, word));
       at = i + word.length;
     }
     frag.append(n.data.slice(at));
     n.replaceWith(frag);
   }
-  const pop = h("div", { class: "term-pop", role: "tooltip", hidden: true });
+  const pop = h("div", { id: "term-pop", class: "term-pop", role: "tooltip", hidden: true });
   document.body.append(pop);
   let cur = null;
   const show = (t) => {
     const e = entries[+t.dataset.term];
+    if (cur && cur !== t) cur.removeAttribute("aria-describedby");
     cur = t;
+    t.setAttribute("aria-describedby", "term-pop");
     pop.replaceChildren(h("strong", {}, e.name), " ", ...(e.dd ? [...e.dd.childNodes].map((x) => x.cloneNode(true)) : [e.def]));
     pop.hidden = false;
     const r = t.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 24);
@@ -420,13 +427,14 @@ function linkTerms(content, pageEntries) {
     pop.style.left = Math.max(12, Math.min(window.scrollX + r.left, window.scrollX + window.innerWidth - w - 12)) + "px";
     pop.style.top = window.scrollY + r.bottom + 6 + "px";
   };
-  const hide = () => { pop.hidden = true; cur = null; };
+  const hide = () => { if (cur) cur.removeAttribute("aria-describedby"); pop.hidden = true; cur = null; };
   const term = (ev) => ev.target.closest?.(".term[data-term]");
   content.addEventListener("mouseover", (ev) => { const t = term(ev); if (t) show(t); });
   content.addEventListener("mouseout", (ev) => { const t = term(ev); if (t && !t.contains(ev.relatedTarget)) hide(); });
   content.addEventListener("focusin", (ev) => { const t = term(ev); if (t) show(t); });
   content.addEventListener("focusout", (ev) => { if (term(ev)) hide(); });
   content.addEventListener("click", (ev) => { const t = term(ev); if (t) (cur === t && !pop.hidden ? hide() : show(t)); });
+  content.addEventListener("keydown", (ev) => { if (ev.key !== "Enter" && ev.key !== " ") return; const t = term(ev); if (!t) return; ev.preventDefault(); cur === t && !pop.hidden ? hide() : show(t); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hide(); });
   window.addEventListener("scroll", () => cur && !pop.hidden && show(cur), { passive: true });
 }

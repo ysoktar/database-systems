@@ -536,6 +536,26 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
   </ol>
   <div class="explain">Bloom filtresinin temel gücü budur: k bitten biri bile 0 ise değer kesinlikle yoktur (yanlış negatif yok), bu yüzden gereksiz disk G/Ç'si önlenir. Bütün bitler 1 ise yanlış pozitif olabileceğinden diske bakılır.</div>
 </div>
+<div class="quiz" data-answer="2">
+  <p>(Ch 7 · Lab 4 tipi) Hiç etkinliği olmayan kulüplerin etkinlik sayısını <strong>0</strong> olarak göstermek için <code>KULUP LEFT JOIN ETKINLIK</code> yaptıktan sonra <code>COUNT(*)</code> yerine neden <code>COUNT(E.etkinlik_id)</code> yazılır?</p>
+  <ol>
+    <li data-why="COUNT(*) hata vermez; sorun yanlışlıkla 1 döndürmesidir.">COUNT(*) LEFT JOIN ile birlikte sözdizimi hatası verir.</li>
+    <li data-why="Doğru: eşleşmeyen kulüp LEFT JOIN sonucunda etkinlik sütunları NULL olan 1 satır olarak kalır; COUNT(*) bu satırı 1 sayar, COUNT(E.etkinlik_id) NULL'ı atlayıp 0 verir.">Eşleşmeyen kulüp NULL'lu tek satır olarak kaldığından COUNT(*) 1 döndürür; COUNT(E.etkinlik_id) NULL'ları atlayıp 0 verir.</li>
+    <li data-why="COUNT(*) NULL satırları atlamaz; tam tersine bütün satırları sayar.">COUNT(*) NULL içeren satırları atladığı için kulüp sonuçtan düşer.</li>
+    <li data-why="İkisi yalnızca eşleşen satırlar varsa aynı sonucu verir; eşleşmeyen satırda farklıdır.">İkisi her zaman aynı sonucu verir; yalnızca okunabilirlik farkı vardır.</li>
+  </ol>
+  <div class="explain">LEFT JOIN, sağ tabloda karşılığı olmayan sol satırı sağ sütunları NULL yaparak korur. GROUP BY sonrası bu grupta 1 satır vardır: COUNT(*) = 1, COUNT(sağ_sütun) = 0.</div>
+</div>
+<div class="quiz" data-answer="1">
+  <p>(Ch 7 · Lab 4 tipi) Bir öğrenci İzmir'de <strong>iki farklı şirkette</strong> staj yapmış. İzmir'de en az bir stajı olan öğrencileri <code>WHERE EXISTS (SELECT * FROM STAJ …)</code> ile seçtiğimizde bu öğrenci sonuçta kaç kez görünür ve neden?</p>
+  <ol>
+    <li data-why="Doğru: EXISTS dış tablodaki her öğrenci satırını tek tek sınar; iç sorgu bir ya da birden çok satır döndürse de o öğrenci satırı sonuçta yalnızca bir kez yer alır.">1 kez; çünkü EXISTS dış sorgudaki her öğrenci satırını yalnızca doğru/yanlış diye süzer, satırı çoğaltmaz.</li>
+    <li data-why="Satır çoğaltma JOIN'de olur; EXISTS dış tablonun satır sayısını artırmaz.">2 kez; çünkü iç sorgu o öğrenci için 2 staj satırı döndürür.</li>
+    <li data-why="İç sorgunun en az bir satır döndürmesi yeterlidir; EXISTS hata vermez.">Hata verir, çünkü alt sorgu birden çok satır döndürür.</li>
+    <li data-why="EXISTS TRUE döndürdüğü için öğrenci sonuçta yer alır.">0 kez; çünkü iki eşleşme birbiriyle çakışır.</li>
+  </ol>
+  <div class="explain">Aynı soruyu JOIN ile yazsaydınız her staj satırı öğrenciyi tekrarlatırdı ve DISTINCT gerekirdi. Correlated EXISTS dış tablonun satırlarını çoğaltmadığı için her öğrenci en fazla bir kez gelir.</div>
+</div>
 </template>
 
 </div></main>
