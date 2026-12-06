@@ -16,6 +16,14 @@
 <h1>Final exam study guide</h1>
 <p class="lead">The final covers the core topics of the course: the midterm topics (Ch 1–7) and those after it (Ch 8, 9, 14, 16, 17, 20). <strong>Ch 11 (PHP) is not included in the final exam</strong> and is kept on the site as optional reference material. This page gives the scope map, a study plan, the Ch 8–20 question types, concept questions, an end-to-end worked problem and an interactive practice bank; the detailed lists and problems for Ch 1–7 are in the <a href="exam-midterm.html">midterm guide</a>.</p>
 
+<div class="callout note" data-label="Exam focus (instructor announcement &amp; syllabus)">
+  <ul>
+    <li><strong>Post-midterm (Ch 8, 9, 14, 16, 17, 20):</strong> everything on the syllabus is in scope, including the <strong>B-tree, B+-tree and Bloom filter</strong> material covered on the board.</li>
+    <li><strong>Pre-midterm (Ch 1–7):</strong> topics not tested on the midterm plus a few SQL questions may appear; <strong>no need to spend much time on the first two conceptual chapters (Ch 1–2)</strong>.</li>
+    <li><strong>Ch 11 (PHP):</strong> excluded from the final exam; kept on the site for reference only.</li>
+  </ul>
+</div>
+
 <div class="callout key">
   <p>In the final, topics often come together in one scenario: drawing an ER diagram from a requirements text and mapping it to tables, checking the normal form of the tables, writing queries in SQL and relational algebra, deciding which index fits, and discussing the correctness of concurrent operations. The <a href="#end-to-end">end-to-end problem</a> below is exactly such a question.</p>
 </div>
@@ -24,13 +32,13 @@
 <table class="simple">
   <thead><tr><th>Topic</th><th>Chapters</th><th>Pages</th><th>Guide</th></tr></thead>
   <tbody>
-    <tr><td>Basic concepts and architecture</td><td>Ch 1–2</td><td><a href="ch1-intro.html">Databases and DBMSs</a>, <a href="ch2-architecture.html">Architecture</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
+    <tr><td>Basic concepts and architecture <span class="badge offslides">Low priority</span></td><td>Ch 1–2</td><td><a href="ch1-intro.html">Databases and DBMSs</a>, <a href="ch2-architecture.html">Architecture</a> (no need to spend much time)</td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
     <tr><td>Conceptual modelling</td><td>Ch 3–4</td><td><a href="ch3-er.html">The ER model</a>, <a href="ch4-eer.html">The EER model</a>, <a href="er-studio.html">ER studio</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
     <tr><td>The relational model and constraints</td><td>Ch 5</td><td><a href="ch5-relational.html">The relational model</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
     <tr><td>SQL</td><td>Ch 6–7</td><td><a href="ch6-sql.html">Basic SQL</a>, <a href="ch7-nested.html">NULLs and nesting</a>, <a href="ch7-joins.html">Joins and grouping</a>, <a href="ch7-views.html">Triggers and views</a>, <a href="notebook.html">Notebook</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
     <tr><td>Relational algebra</td><td>Ch 8</td><td><a href="ch8-algebra.html">Relational algebra</a></td><td><a href="#approach">This page</a></td></tr>
     <tr><td>Design: mapping and normalization</td><td>Ch 9, 14</td><td><a href="ch9-mapping.html">ER-to-relational mapping</a>, <a href="ch14-normalization.html">Normalization</a></td><td><a href="#approach">This page</a></td></tr>
-    <tr><td>Storage and indexing</td><td>Ch 16–17</td><td><a href="ch16-files.html">Disk storage and files</a>, <a href="ch17-indexing.html">Indexing structures</a></td><td><a href="#approach">This page</a></td></tr>
+    <tr><td>Storage and indexing</td><td>Ch 16–17</td><td><a href="ch16-files.html">Disk storage and files</a>, <a href="ch17-indexing.html">Indexing structures</a> (B-tree, B+-tree, <strong>incl. Bloom filter</strong>)</td><td><a href="#approach">This page</a></td></tr>
     <tr><td>Transaction processing</td><td>Ch 20</td><td><a href="ch20-transactions.html">Transaction processing</a></td><td><a href="#approach">This page</a></td></tr>
     <tr><td>Web programming <span class="badge offslides">Not in final</span></td><td>Ch 11</td><td><a href="ch11-php.html">PHP</a> (optional)</td><td>Not tested on the final</td></tr>
   </tbody>
@@ -39,15 +47,13 @@
 <h2>Study plan</h2>
 <p>The topics build on one another, so the order below is recommended. At each step first read the page, then use its player or SQL boxes yourself, and finally solve the page's quizzes.</p>
 <ol>
-  <li><strong>Concepts (Ch 1–2):</strong> definitions, the three-schema architecture, data independence. To prepare for short-answer questions, answer the concept questions of the midterm guide.</li>
-  <li><strong>ER and EER (Ch 3–4):</strong> practise drawing diagrams from requirements with at least two exercises in the <a href="er-studio.html">ER studio</a>.</li>
-  <li><strong>Mapping (Ch 9):</strong> right after that, turn the diagrams you drew into tables. The <a href="ch9-mapping.html">step-by-step player</a> shows Steps 1–9 on one schema.</li>
-  <li><strong>The relational model and constraints (Ch 5):</strong> keys and which operation violates which constraint.</li>
-  <li><strong>Normalization (Ch 14):</strong> finding keys, normal forms and decomposition. It is good to study it after mapping, because a good mapping usually already produces 3NF tables.</li>
-  <li><strong>SQL (Ch 6–7) and relational algebra (Ch 8):</strong> write the same questions in both languages. Check the notebook exercises with the site's MySQL, then write the algebra for the same queries.</li>
-  <li><strong>Files and indexes (Ch 16–17):</strong> solve block and index cost computations and B+-tree insertion on paper and check them with the players.</li>
-  <li><strong>Transactions (Ch 20):</strong> concurrency problems, ACID, recoverability and serializability of schedules.</li>
-  <li><strong>Mixed review:</strong> solve the <a href="#end-to-end">end-to-end problem</a> and the <a href="#practice">mixed practice set</a>; go back to the topics you got wrong.</li>
+  <li><strong>Relational algebra (Ch 8) and SQL (Ch 6–7):</strong> start with Ch 8 alongside key SQL patterns (especially views, triggers, assertions, and division / NOT EXISTS if not tested on the midterm); write the same queries in both languages.</li>
+  <li><strong>ER/EER (Ch 3–4), Mapping (Ch 9) and Constraints (Ch 5):</strong> review any untested EER/category details, then walk through Steps 1–9 in the <a href="ch9-mapping.html">step-by-step player</a>.</li>
+  <li><strong>Normalization (Ch 14):</strong> closures, candidate keys, 1NF–BCNF and the NJB lossless-join test.</li>
+  <li><strong>Files and indexes (Ch 16–17):</strong> solve block/index cost calculations, <strong>B-tree and B+-tree</strong> insertions, and <strong>Bloom filter</strong> queries on paper and check them with the players.</li>
+  <li><strong>Transactions (Ch 20):</strong> concurrency problems, ACID, recoverability classes, precedence graphs and isolation levels.</li>
+  <li><strong>Mixed review:</strong> solve the <a href="#end-to-end">end-to-end problem</a> and the <a href="#practice">mixed practice set</a> (using the "Final priority" preset).</li>
+  <li><strong>Concepts (Ch 1–2) <span class="badge offslides">Low priority</span>:</strong> no need to spend much time on the first two verbal chapters; skim the three-schema architecture and data independence only if you have spare time.</li>
 </ol>
 
 <h2 id="approach">Approach to question types</h2>
@@ -85,7 +91,7 @@
     <tr><td>Ch 9</td><td>Steps 1–7 of the mapping algorithm and where the foreign key goes in each · the three approaches for 1:1 and why total participation matters · the primary key of a weak entity · the primary key for multivalued attributes and n-ary relationships · options 8A–8D and when each can be used · shared subclasses · categories and surrogate keys · comparing the ER and relational models (Table 9.1)</td><td><a href="ch9-mapping.html">ER-to-relational mapping</a></td></tr>
     <tr><td>Ch 14</td><td>The four informal guidelines and the update, insertion and deletion anomalies · NULLs and spurious tuples · the definition of a functional dependency and ruling FDs out from a state · superkey, key, prime attribute · closure · 1NF, 2NF, 3NF and their general definitions · BCNF and how it differs from 3NF · the NJB test and lossless joins · dependency preservation</td><td><a href="ch14-normalization.html">Functional dependencies and normalization</a></td></tr>
     <tr><td>Ch 16</td><td>The storage hierarchy · the parts of disk access time · buffering, pin count, dirty bit, LRU/FIFO/Clock · records, blocking factor, spanned/unspanned · the costs of heap and sorted files (Table 16.3) · internal and external hashing, collision resolution, the problem of static hashing, extendible/dynamic/linear hashing · RAID levels · SAN, NAS and other modern architectures</td><td><a href="ch16-files.html">Disk storage and files</a></td></tr>
-    <tr><td>Ch 17</td><td>Primary, clustering and secondary indexes · dense and sparse indexes · index cost computations · multilevel indexes and fan-out · search trees, B-trees, B+-trees and their difference · B+-tree orders, search and insertion · multiple-key indexes · hash, bitmap and function-based indexes · physical and logical indexes · CREATE INDEX · physical design decisions</td><td><a href="ch17-indexing.html">Indexing structures</a></td></tr>
+    <tr><td>Ch 17</td><td>Primary, clustering and secondary indexes · dense and sparse indexes · index cost computations · multilevel indexes and fan-out · search trees, B-trees, B+-trees and their difference · B+-tree orders, search and insertion · multiple-key indexes · hash, bitmap, function-based indexes and <strong>Bloom filters</strong> (m bits, k hashes, false positives / no false negatives) · physical and logical indexes · CREATE INDEX · physical design decisions</td><td><a href="ch17-indexing.html">Indexing structures</a></td></tr>
     <tr><td>Ch 20</td><td>Transactions, read_item, write_item, read/write sets · the four concurrency problems · kinds of failures · transaction states, the system log, the commit point · ACID and which subsystem ensures each · schedules, conflicting operations · recoverable, cascadeless, strict · serial, serializable, result/conflict/view equivalence · precedence graphs · COMMIT/ROLLBACK, SET TRANSACTION and isolation levels in SQL (Table 20.1), snapshot isolation</td><td><a href="ch20-transactions.html">Transaction processing</a></td></tr>
   </tbody>
 </table>
@@ -110,6 +116,8 @@
     <div class="hint" data-label="Show the answer"><p>Conflict serializability requires the relative order of every conflicting pair of operations to match some serial schedule (no cycle in the precedence graph). View serializability is weaker: every read must read from the same write and the final writes must match. Without blind writes (writing an item without reading it first) the two are equivalent; with blind writes a schedule can be view serializable without being conflict serializable.</p></div></li>
   <li><strong>Which DBMS component ensures each ACID property?</strong>
     <div class="hint" data-label="Show the answer"><p>Atomicity and durability are the responsibility of the recovery subsystem, isolation of concurrency control. Consistency preservation is the responsibility of the programmer who writes the transaction and of the modules that enforce integrity constraints.</p></div></li>
+  <li><strong>Why can a Bloom filter produce false positives, yet never false negatives?</strong>
+    <div class="hint" data-label="Show the answer"><p>Inserting an element sets its k hashed bit positions to 1, and a standard Bloom filter never resets bits back to 0. Therefore every inserted element always has all k bits equal to 1 (no false negatives). An element that was never inserted may still hit k bits that were set to 1 by other elements (a false positive).</p></div></li>
 </ol>
 
 <h2 id="end-to-end">End-to-end worked problem: a library</h2>
@@ -517,6 +525,16 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
     <li data-why="Only one item (X) is accessed in one direction, so the precedence graph has no cycle.">Because the precedence graph has a cycle.</li>
   </ol>
   <div class="explain">A strict schedule requires that no transaction read or write X before the last transaction that wrote X has ended. Here w2(X) overwrites X before T1 ends; when T1 aborts, simply restoring the before image wipes out T2's committed value.</div>
+</div>
+<div class="quiz" data-answer="2">
+  <p>(Ch 17 · Bloom filter) If a Bloom filter answers "absent" (at least one of the k bits is 0) for a key, what can the DBMS do?</p>
+  <ol>
+    <li data-why="If even one bit is 0, the key was definitely never inserted; no disk read is needed.">It must still read the disk, because a false negative is possible.</li>
+    <li data-why="Right: a Bloom filter never has false negatives; if any bit is 0 the key is definitely absent and the disk read can be skipped.">It can skip the disk read, because the key is definitely not in the set.</li>
+    <li data-why="Seeing a 0 bit proves absence; false positives only happen when all k bits are 1.">That is a false positive; the key is definitely present.</li>
+    <li data-why="A Bloom filter stores no block pointers; it only tests membership.">It reads the block address directly from the Bloom filter.</li>
+  </ol>
+  <div class="explain">That is the main payoff of a Bloom filter: if any of the k bits is 0, the value is definitely absent (no false negatives), avoiding unnecessary disk I/O. Only when all k bits are 1 must the disk be checked, because of possible false positives.</div>
 </div>
 </template>
 

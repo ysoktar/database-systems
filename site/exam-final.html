@@ -16,6 +16,14 @@
 <h1>Final çalışma rehberi</h1>
 <p class="lead">Finalde dersin ana konuları çıkar: arasınavın konuları (Ch 1–7) ve sonrasındakiler (Ch 8, 9, 14, 16, 17, 20). <strong>Ch 11 (PHP) final sınavında kapsam dışıdır</strong> ve sitede yalnızca isteğe bağlı kaynak olarak tutulur. Bu sayfa hangi konunun nerede anlatıldığını, çalışma planını, Ch 8–20 için soru tiplerini, kavram sorularını, uçtan uca çözümlü problemi ve etkileşimli deneme bankasını içerir; Ch 1–7'nin ayrıntılı listeleri ve problemleri <a href="exam-midterm.html">arasınav rehberinde</a>.</p>
 
+<div class="callout note" data-label="Sınav odağı (hoca duyurusu ve müfredat)">
+  <ul>
+    <li><strong>Vize sonrası (Ch 8, 9, 14, 16, 17, 20):</strong> müfredattaki her şey kapsamda. Derste tahtada anlatılan <strong>B-ağacı, B+-ağacı ve Bloom filtresi</strong> de dahildir.</li>
+    <li><strong>Vize öncesi (Ch 1–7):</strong> vizede sorulmamış konular ve birkaç SQL sorusu çıkabilir; <strong>ilk iki sözel bölüme (Ch 1–2) çok zaman ayırmanıza gerek yok</strong>.</li>
+    <li><strong>Ch 11 (PHP):</strong> final sınavında kapsam dışıdır; sitede yalnızca kaynak olarak tutulur.</li>
+  </ul>
+</div>
+
 <div class="callout key">
   <p>Finalde konular çoğu zaman tek bir senaryoda birleşir: bir gereksinim metninden ER diyagramı çizip tablolara eşlemek, tabloların normal formunu kontrol etmek, SQL ve ilişkisel cebirle sorgu yazmak, hangi indeksin uygun olduğuna karar vermek ve eşzamanlı işlemlerin doğruluğunu tartışmak. Aşağıdaki <a href="#end-to-end">uçtan uca problem</a> tam olarak böyle bir sorudur.</p>
 </div>
@@ -24,13 +32,13 @@
 <table class="simple">
   <thead><tr><th>Konu</th><th>Bölümler</th><th>Sayfalar</th><th>Rehber</th></tr></thead>
   <tbody>
-    <tr><td>Temel kavramlar ve mimari</td><td>Ch 1–2</td><td><a href="ch1-intro.html">Veritabanı ve DBMS</a>, <a href="ch2-architecture.html">Mimari</a></td><td><a href="exam-midterm.html">Arasınav rehberi</a></td></tr>
+    <tr><td>Temel kavramlar ve mimari <span class="badge offslides">Düşük öncelik</span></td><td>Ch 1–2</td><td><a href="ch1-intro.html">Veritabanı ve DBMS</a>, <a href="ch2-architecture.html">Mimari</a> (fazla zaman ayırmayın)</td><td><a href="exam-midterm.html">Arasınav rehberi</a></td></tr>
     <tr><td>Kavramsal modelleme</td><td>Ch 3–4</td><td><a href="ch3-er.html">ER modeli</a>, <a href="ch4-eer.html">EER modeli</a>, <a href="er-studio.html">ER stüdyosu</a></td><td><a href="exam-midterm.html">Arasınav rehberi</a></td></tr>
     <tr><td>İlişkisel model ve kısıtlar</td><td>Ch 5</td><td><a href="ch5-relational.html">İlişkisel model</a></td><td><a href="exam-midterm.html">Arasınav rehberi</a></td></tr>
     <tr><td>SQL</td><td>Ch 6–7</td><td><a href="ch6-sql.html">Temel SQL</a>, <a href="ch7-nested.html">NULL ve iç içe</a>, <a href="ch7-joins.html">Join ve gruplama</a>, <a href="ch7-views.html">Trigger ve view</a>, <a href="notebook.html">Notebook</a></td><td><a href="exam-midterm.html">Arasınav rehberi</a></td></tr>
     <tr><td>İlişkisel cebir</td><td>Ch 8</td><td><a href="ch8-algebra.html">İlişkisel cebir</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
     <tr><td>Tasarım: eşleme ve normalizasyon</td><td>Ch 9, 14</td><td><a href="ch9-mapping.html">ER'den tablolara eşleme</a>, <a href="ch14-normalization.html">Normalizasyon</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
-    <tr><td>Depolama ve indeksleme</td><td>Ch 16–17</td><td><a href="ch16-files.html">Disk depolama ve dosyalar</a>, <a href="ch17-indexing.html">İndeks yapıları</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
+    <tr><td>Depolama ve indeksleme</td><td>Ch 16–17</td><td><a href="ch16-files.html">Disk depolama ve dosyalar</a>, <a href="ch17-indexing.html">İndeks yapıları</a> (B-ağacı, B+-ağacı, <strong>Bloom filtresi dahil</strong>)</td><td><a href="#approach">Bu sayfa</a></td></tr>
     <tr><td>Transaction işleme</td><td>Ch 20</td><td><a href="ch20-transactions.html">Transaction işleme</a></td><td><a href="#approach">Bu sayfa</a></td></tr>
     <tr><td>Web programlama <span class="badge offslides">Finalde yok</span></td><td>Ch 11</td><td><a href="ch11-php.html">PHP</a> (isteğe bağlı)</td><td>Finalde sorulmaz</td></tr>
   </tbody>
@@ -39,15 +47,13 @@
 <h2>Çalışma planı</h2>
 <p>Konular birbirinin üzerine kurulduğu için aşağıdaki sıra önerilir. Her adımda önce sayfayı okuyun, sonra oradaki oynatıcıyı ya da SQL kutularını kendiniz kullanın, en sonda sayfanın sınamalarını çözün.</p>
 <ol>
-  <li><strong>Kavramlar (Ch 1–2):</strong> tanımlar, üç-şema mimarisi, veri bağımsızlığı. Kısa cevaplı sorulara hazırlanmak için arasınav rehberinin kavram sorularını cevaplayın.</li>
-  <li><strong>ER ve EER (Ch 3–4):</strong> gereksinimden diyagram çizmeyi <a href="er-studio.html">ER stüdyosunda</a> en az iki alıştırmayla tekrar edin.</li>
-  <li><strong>Eşleme (Ch 9):</strong> hemen ardından, çizdiğiniz diyagramları tablolara dönüştürün. <a href="ch9-mapping.html">Adım adım oynatıcı</a> Adım 1–9'u tek şemada gösterir.</li>
-  <li><strong>İlişkisel model ve kısıtlar (Ch 5):</strong> anahtarlar ve hangi işlemin hangi kısıtı ihlal ettiği.</li>
-  <li><strong>Normalizasyon (Ch 14):</strong> anahtar bulma, normal formlar ve ayrıştırma. Eşlemeden sonra çalışmak iyi olur, çünkü iyi bir eşleme genellikle zaten 3NF tablolar üretir.</li>
-  <li><strong>SQL (Ch 6–7) ve ilişkisel cebir (Ch 8):</strong> aynı soruları iki dilde yazın. Notebook alıştırmalarını sitenin MySQL'ine kontrol ettirin, sonra aynı sorguların cebir karşılığını yazın.</li>
-  <li><strong>Dosyalar ve indeksler (Ch 16–17):</strong> blok ve indeks maliyeti hesaplarını ve B+-ağacına eklemeyi kâğıt üzerinde çözün, oynatıcılarla kontrol edin.</li>
-  <li><strong>Transaction'lar (Ch 20):</strong> eşzamanlılık sorunları, ACID, çizelgelerin kurtarılabilirliği ve serileştirilebilirliği.</li>
-  <li><strong>Karışık tekrar:</strong> <a href="#end-to-end">uçtan uca problemi</a> ve <a href="#practice">karışık deneme setini</a> çözün; yanlış yaptığınız konuya dönün.</li>
+  <li><strong>İlişkisel cebir (Ch 8) ve SQL (Ch 6–7):</strong> önce vize sonrası Ch 8'i ve birkaç SQL kalıbını (özellikle vizede çıkmayan view, trigger, assertion, bölme / NOT EXISTS) birlikte çalışın; aynı sorguları iki dilde yazın.</li>
+  <li><strong>ER/EER (Ch 3–4), Eşleme (Ch 9) ve Kısıtlar (Ch 5):</strong> vizede sorulmayan EER/kategori kısımlarına bakın, sonra <a href="ch9-mapping.html">adım adım oynatıcıda</a> Adım 1–9'u uygulayın.</li>
+  <li><strong>Normalizasyon (Ch 14):</strong> kapanış, aday anahtarlar, 1NF–BCNF ve NJB kayıpsız ayrıştırma testi.</li>
+  <li><strong>Dosyalar ve indeksler (Ch 16–17):</strong> blok/indeks maliyeti hesaplarını, <strong>B-ağacı, B+-ağacı</strong> eklemelerini ve <strong>Bloom filtresini</strong> kâğıt üzerinde çözüp oynatıcılarla kontrol edin.</li>
+  <li><strong>Transaction'lar (Ch 20):</strong> eşzamanlılık sorunları, ACID, kurtarılabilirlik sınıfları, öncelik grafı ve izolasyon seviyeleri.</li>
+  <li><strong>Karışık tekrar:</strong> <a href="#end-to-end">uçtan uca problemi</a> ve <a href="#practice">karışık deneme setini</a> ("Final önceliği" seçimiyle) çözün.</li>
+  <li><strong>Kavramlar (Ch 1–2) <span class="badge offslides">Düşük öncelik</span>:</strong> ilk iki sözel bölüme çok zaman ayırmayın; yalnızca vaktiniz kalırsa üç-şema mimarisi ve veri bağımsızlığına hızlıca göz atın.</li>
 </ol>
 
 <h2 id="approach">Soru tiplerine yaklaşım</h2>
@@ -85,7 +91,7 @@
     <tr><td>Ch 9</td><td>Eşleme algoritmasının 1–7. adımları ve her adımda foreign key'in nereye gittiği · 1:1 için üç yaklaşım ve total katılımın önemi · zayıf varlıkta primary key · çok değerli öznitelik ve n-li ilişkide primary key · 8A–8D seçenekleri ve hangisinin ne zaman kullanılabileceği · paylaşılan alt sınıf · kategori ve yapay anahtar · ER ile ilişkisel modelin karşılaştırması (Table 9.1)</td><td><a href="ch9-mapping.html">ER'den tablolara eşleme</a></td></tr>
     <tr><td>Ch 14</td><td>Dört gayriresmî kural ve güncelleme, ekleme, silme anomalileri · NULL'lar ve sahte satırlar · fonksiyonel bağımlılığın tanımı ve bir durumdan FD elemek · süper anahtar, anahtar, asal öznitelik · kapanış · 1NF, 2NF, 3NF ve genel tanımları · BCNF ve 3NF ile farkı · NJB testi ve kayıpsız join · bağımlılıkların korunması</td><td><a href="ch14-normalization.html">Fonksiyonel bağımlılık ve normalizasyon</a></td></tr>
     <tr><td>Ch 16</td><td>Depolama hiyerarşisi · disk erişim süresinin parçaları · tamponlama, pin count, dirty bit, LRU/FIFO/Clock · kayıt, blocking factor, spanned/unspanned · heap ve sıralı dosyaların maliyetleri (Table 16.3) · iç ve dış hashing, çakışma çözümü, statik hashing'in sorunu, extendible/dynamic/linear hashing · RAID seviyeleri · SAN, NAS ve diğer modern mimariler</td><td><a href="ch16-files.html">Disk depolama ve dosyalar</a></td></tr>
-    <tr><td>Ch 17</td><td>Birincil, kümeleme, ikincil indeks · yoğun ve seyrek indeks · indeks maliyet hesapları · çok seviyeli indeks ve fan-out · arama ağaçları, B-ağacı, B+-ağacı ve aralarındaki fark · B+-ağacı mertebeleri, arama ve ekleme · çok anahtarlı indeksler · hash, bitmap ve fonksiyon tabanlı indeksler · fiziksel ve mantıksal indeks · CREATE INDEX · fiziksel tasarım kararları</td><td><a href="ch17-indexing.html">İndeks yapıları</a></td></tr>
+    <tr><td>Ch 17</td><td>Birincil, kümeleme, ikincil indeks · yoğun ve seyrek indeks · indeks maliyet hesapları · çok seviyeli indeks ve fan-out · arama ağaçları, B-ağacı, B+-ağacı ve aralarındaki fark · B+-ağacı mertebeleri, arama ve ekleme · çok anahtarlı indeksler · hash, bitmap, fonksiyon tabanlı indeksler ve <strong>Bloom filtresi</strong> (m bit, k hash, yanlış pozitif / yanlış negatif yok) · fiziksel ve mantıksal indeks · CREATE INDEX · fiziksel tasarım kararları</td><td><a href="ch17-indexing.html">İndeks yapıları</a></td></tr>
     <tr><td>Ch 20</td><td>Transaction, read_item, write_item, okuma/yazma kümeleri · dört eşzamanlılık sorunu · başarısızlık türleri · transaction durumları, sistem logu, commit noktası · ACID ve hangi alt sistemin hangisini sağladığı · çizelge, çakışan işlemler · kurtarılabilir, cascadeless, strict · seri, serileştirilebilir, sonuç/çakışma/görünüm eşdeğerliği · öncelik grafı · SQL'de COMMIT/ROLLBACK, SET TRANSACTION, izolasyon seviyeleri (Table 20.1), snapshot isolation</td><td><a href="ch20-transactions.html">Transaction işleme</a></td></tr>
   </tbody>
 </table>
@@ -110,6 +116,8 @@
     <div class="hint" data-label="Cevabı göster"><p>Çakışma serileştirilebilirliği, çakışan her işlem çiftinin göreli sırasının bir seri çizelgeyle aynı olmasını ister (öncelik grafında döngü yok). Görünüm serileştirilebilirliği daha gevşektir: okumaların aynı yazmalardan değer almasını ve son yazmaların aynı olmasını ister. Kör yazma (önce okumadan yazma) yoksa ikisi aynıdır; kör yazma varsa görünüm serileştirilebilir olup çakışma serileştirilebilir olmayan çizelgeler olabilir.</p></div></li>
   <li><strong>ACID'in her özelliğini hangi DBMS bileşeni sağlar?</strong>
     <div class="hint" data-label="Cevabı göster"><p>Atomicity ve durability kurtarma alt sisteminin, isolation eşzamanlılık kontrolünün sorumluluğudur. Consistency preservation ise transaction'ı yazan programcının ve bütünlük kısıtlarını zorlayan modüllerin sorumluluğudur.</p></div></li>
+  <li><strong>Bir Bloom filtresinde neden yanlış pozitif (false positive) olabilir ama yanlış negatif (false negative) hiç olmaz?</strong>
+    <div class="hint" data-label="Cevabı göster"><p>Bir eleman eklendiğinde k hash fonksiyonunun gösterdiği k bit 1 yapılır ve standart Bloom filtresinde hiçbir bit geri 0 yapılmaz. Dolayısıyla eklenmiş bir elemanın k biti her zaman 1'dir (yanlış negatif olmaz). Eklenmemiş bir elemanın k biti ise başka elemanların eklenmesiyle 1 olmuş olabilir (yanlış pozitif).</p></div></li>
 </ol>
 
 <h2 id="end-to-end">Uçtan uca çözümlü problem: kütüphane</h2>
@@ -517,6 +525,16 @@ RESULT ← π<sub>Lname, Fname</sub>(SSNS * EMPLOYEE)</pre>
     <li data-why="Yalnızca tek bir öğe (X) üzerinde çalışıldığı için öncelik grafında döngü yoktur.">Çünkü öncelik grafında döngü vardır.</li>
   </ol>
   <div class="explain">Strict çizelge, X'i yazan transaction bitmeden başka hiçbir transaction'ın X'i ne okumasını ne de yazmasını ister. Burada w2(X), T1 bitmeden X'in üzerine yazar; T1 abort olunca basitçe önceki görüntüyü (before image) geri yüklemek T2'nin commit ettiği değeri siler.</div>
+</div>
+<div class="quiz" data-answer="2">
+  <p>(Ch 17 · Bloom filtresi) Bir Bloom filtresi bir anahtar için "yok" (en az bir bit 0) yanıtı veriyorsa DBMS ne yapabilir?</p>
+  <ol>
+    <li data-why="En az bir bit 0 ise anahtar kesinlikle eklenmemiştir; diske bakmaya gerek yoktur.">Yine de diski okumalıdır, çünkü yanlış negatif olabilir.</li>
+    <li data-why="Doğru: Bloom filtresinde yanlış negatif hiç olmaz; en az bir bit 0 ise kayıt kesinlikle yoktur ve disk okuması atlanır.">Disk okumasını atlayabilir, çünkü anahtar kümede kesinlikle yoktur.</li>
+    <li data-why="0 biti görmek anahtarın kesinlikle olmadığını gösterir; yanlış pozitif yalnızca bütün bitler 1 olduğunda oluşur.">Bu bir yanlış pozitiftir; anahtar kesinlikle vardır.</li>
+    <li data-why="Bloom filtresi veri işaretçisi saklamaz; yalnızca üyelik tahmini yapar.">Bloğun adresini doğrudan Bloom filtresinden okur.</li>
+  </ol>
+  <div class="explain">Bloom filtresinin temel gücü budur: k bitten biri bile 0 ise değer kesinlikle yoktur (yanlış negatif yok), bu yüzden gereksiz disk G/Ç'si önlenir. Bütün bitler 1 ise yanlış pozitif olabileceğinden diske bakılır.</div>
 </div>
 </template>
 
