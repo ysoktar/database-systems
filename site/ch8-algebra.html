@@ -326,6 +326,18 @@ SSN_PNOS  ← π<sub>Essn, Pno</sub>(WORKS_ON)
 RESULT    ← SSN_PNOS ÷ WONG_PNOS</pre><p>Bölme, WONG_PNOS'un her satırıyla birlikte SSN_PNOS'ta görünen Essn'leri verir. Wong 2, 3, 10 ve 20'de çalışıyor; bu dördünde birden çalışan tek kişi kendisi, yani sonuç {333445555}.</p></div></li>
   <li>Her departmanın numarası, çalışan sayısı ve ortalama maaşı.
     <div class="hint" data-label="Cevabı göster"><pre class="algebra">RESULT ← <sub>Dno</sub>ℑ<sub>COUNT Ssn, AVERAGE Salary</sub>(EMPLOYEE)</pre><pre class="sql run" data-title="Eşdeğer SQL">SELECT Dno, COUNT(Ssn), AVG(Salary) FROM EMPLOYEE GROUP BY Dno;</pre></div></li>
+  <li>Hem 1 numaralı projede (ProductX) hem de 2 numaralı projede (ProductY) çalışan çalışanların Ssn'leri (Lab 5 tipi: "hem A hem B").
+    <div class="hint" data-label="Cevabı göster"><pre class="algebra">P1     ← π<sub>Essn</sub>(σ<sub>Pno=1</sub>(WORKS_ON))
+P2     ← π<sub>Essn</sub>(σ<sub>Pno=2</sub>(WORKS_ON))
+RESULT ← P1 ∩ P2</pre><pre class="sql run" data-title="Eşdeğer SQL">SELECT Essn FROM WORKS_ON WHERE Pno = 1
+INTERSECT
+SELECT Essn FROM WORKS_ON WHERE Pno = 2;</pre><p>Dikkat: <code>σ<sub>Pno=1 AND Pno=2</sub>(WORKS_ON)</code> her zaman boştur, çünkü tek bir satırda Pno aynı anda hem 1 hem 2 olamaz. Kesişim (∩) gerekir.</p></div></li>
+  <li>Aynı projede çalışan farklı iki çalışanın Ssn çiftleri; her çift yalnızca bir kez görünmelidir (Lab 5 tipi: self-join).
+    <div class="hint" data-label="Cevabı göster"><pre class="algebra">W1     ← ρ<sub>W1(Essn1, Pno1, Hours1)</sub>(WORKS_ON)
+W2     ← ρ<sub>W2(Essn2, Pno2, Hours2)</sub>(WORKS_ON)
+RESULT ← π<sub>Essn1, Essn2</sub>(W1 ⋈<sub>Pno1=Pno2 AND Essn1&lt;Essn2</sub> W2)</pre><pre class="sql run" data-title="Eşdeğer SQL">SELECT DISTINCT W1.Essn AS Essn1, W2.Essn AS Essn2
+FROM   WORKS_ON W1 JOIN WORKS_ON W2
+  ON   W1.Pno = W2.Pno AND W1.Essn &lt; W2.Essn;</pre><p><code>Essn1 ≠ Essn2</code> yerine <code>Essn1 &lt; Essn2</code> yazmak hem bir çalışanın kendisiyle eşleşmesini önler hem de (A, B) ile (B, A)'nın iki kez çıkmasını engeller.</p></div></li>
 </ol>
 
 </div></main>

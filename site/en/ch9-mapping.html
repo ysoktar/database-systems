@@ -237,6 +237,19 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber;
   <li>Which options would not fit if the specialization were overlapping and partial?
     <div class="hint" data-label="Show the answer"><p><strong>8B</strong> would not fit: with partial, vehicles without a subclass are in no table; with overlapping, the shared attributes repeat in two tables. Neither would <strong>8C</strong>: a single type attribute cannot show a vehicle in two subclasses. 8A and 8D fit.</p></div></li>
 </ol>
+<h4>Problem 3: recursive 1:N, two relationships between the same entities, and a weak entity (Lab 6 style)</h4>
+<p>A hospital schema: CLINIC(<u>Clinic_no</u>, Clinic_name), DOCTOR(<u>Doc_no</u>, Doc_name), PATIENT(<u>Pat_no</u>, Pat_name, {Phones}), weak COMPANION(Comp_name partial key, Relation; owner PATIENT). Relationships: WORKS_IN (CLINIC 1 : N DOCTOR, DOCTOR side total), MANAGES (CLINIC 1 : 1 DOCTOR, CLINIC side total), TREATS (DOCTOR M : N PATIENT, Start_date), plus recursive REPORTS_TO (CLINIC 1 : N CLINIC, parent clinic / sub-clinic).</p>
+<ol type="a">
+  <li>Write all tables with their primary keys and foreign keys.
+    <div class="hint" data-label="Show the answer"><ul>
+      <li><strong>CLINIC</strong>(<u>Clinic_no</u>, Clinic_name, <em>Mgr_doc_no</em>, <em>Parent_clinic_no</em>) — 1:1 MANAGES goes to the total CLINIC side; recursive 1:N REPORTS_TO adds <code>Parent_clinic_no</code> to the same table (NULL for top-level clinics).</li>
+      <li><strong>DOCTOR</strong>(<u>Doc_no</u>, Doc_name, <em>Clinic_no</em>) — 1:N WORKS_IN places the foreign key on the N side (NOT NULL).</li>
+      <li><strong>PATIENT</strong>(<u>Pat_no</u>, Pat_name) and <strong>PATIENT_PHONE</strong>(<u>Pat_no</u>, <u>Phone</u>) for the multivalued attribute.</li>
+      <li><strong>COMPANION</strong>(<u>Pat_no</u>, <u>Comp_name</u>, Relation) — weak entity; Pat_no → PATIENT (ON DELETE CASCADE).</li>
+      <li><strong>TREATS</strong>(<u>Doc_no</u>, <u>Pat_no</u>, Start_date) — new table for M:N.</li>
+    </ul>
+    <p>FKs: CLINIC.Mgr_doc_no → DOCTOR.Doc_no; CLINIC.Parent_clinic_no → CLINIC.Clinic_no; DOCTOR.Clinic_no → CLINIC.Clinic_no; PATIENT_PHONE.Pat_no → PATIENT.Pat_no; COMPANION.Pat_no → PATIENT.Pat_no; TREATS.Doc_no → DOCTOR.Doc_no; TREATS.Pat_no → PATIENT.Pat_no.</p></div></li>
+</ol>
 
 </div></main>
 </body>

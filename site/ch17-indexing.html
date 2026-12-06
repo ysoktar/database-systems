@@ -112,6 +112,22 @@
 <p>Bir değeri aramak için kökten başlanır. Bir iç düğümde aranan değer K, K ≤ K<sub>1</sub> ise ilk işaretçi, K<sub>i−1</sub> &lt; K ≤ K<sub>i</sub> ise i. işaretçi, K &gt; K<sub>q−1</sub> ise son işaretçi izlenir (kitaptaki Algoritma 17.2). Yaprağa ulaşınca değer orada aranır. Ekleme de aynı yolu izler: değer doğru yaprağa eklenir. Yaprak taşarsa ikiye bölünür, ilk ⌈(p<sub>leaf</sub> + 1)/2⌉ değer yerinde kalır, kalanlar yeni yaprağa geçer ve soldaki yaprağın son değeri ebeveyne <em>kopyalanır</em>. İç düğüm taşarsa o da bölünür, ama bu kez ortadaki değer ebeveyne <em>taşınır</em> (kopyalanmaz). Kök bölünürse yeni bir kök oluşur ve ağaç bir seviye uzar.</p>
 <p>Oynatıcı Figure 17.12'nin ağacını (p = 3, p<sub>leaf</sub> = 2; 8, 5, 1, 7, 3, 12, 9, 6) adım adım kurar: her eklemede önceki ve sonraki ağaç, değerin girdiği ve bölünen düğümler vurgulu. Kendi değerlerinizi ve mertebelerinizi girebilir, bir değeri arayıp kökten yaprağa yolu izleyebilirsiniz.</p>
 <div id="bptree"></div>
+<h3>B+-ağacında silme (underflow, ödünç alma ve birleştirme)</h3>
+<p>Bir değer silinirken önce kökten ilgili yaprağa inilir ve değer yapraktan çıkarılır. Yapraktaki değer sayısı en az yarı doluluk sınırının (<strong>⌈p<sub>leaf</sub> / 2⌉</strong>; iç düğümler için en az <strong>⌈p / 2⌉</strong> işaretçi, yani <strong>⌈p / 2⌉ − 1</strong> anahtar) altına düşmezse işlem biter; üstteki bir iç düğümde o değerin yönlendirici kopyası kalsa bile arama doğru çalışmaya devam eder.</p>
+<p>Düğüm yarı doluluğun altına düşerse (<strong>underflow</strong>) sırayla iki yol izlenir:</p>
+<ol>
+  <li><strong>Ödünç alma (redistribution):</strong> hemen yandaki bir kardeş düğümde fazladan değer varsa bir değer komşudan alınır ve ebeveyndeki ayırıcı anahtar güncellenir. Ağacın yüksekliği değişmez.</li>
+  <li><strong>Birleştirme (merge / coalescing):</strong> iki kardeşin hiçbiri ödünç veremiyorsa düğüm komşu kardeşle tek düğümde birleştirilir ve ebeveyndeki ayırıcı anahtar silinir. Bu silme ebeveynde de underflow yaratırsa aynı kural yukarı doğru uygulanır; kökte hiç anahtar kalmazsa kök silinir ve ağaç bir seviye kısalır.</li>
+</ol>
+<div class="callout key" data-label="Sınavda B-ağacı / B+-ağacından neler sorulabilir?">
+  <ol>
+    <li><strong>Mertebe (order) hesabı:</strong> B, V, P ve P<sub>r</sub> verilip B-ağacı için <code>(p − 1)(V + P<sub>r</sub>) + p·P ≤ B</code>, B+-ağacı için iç düğüm <code>(p − 1)V + p·P ≤ B</code> ve yaprak <code>p<sub>leaf</sub>(V + P<sub>r</sub>) + P ≤ B</code> hesaplatılır.</li>
+    <li><strong>Kapasite ve blok okuma:</strong> verilen seviye sayısında (tam dolu ya da %69 dolu) en çok kaç kayıt tutulabileceği ve bir aramanın kaç blok okuduğu (seviye sayısı + 1).</li>
+    <li><strong>Arama yolu (trace):</strong> bir değerin kökten hangi düğümlerden geçerek bulunduğu (B-ağacı iç düğümde durabilir; B+-ağacı her zaman yaprakta biter).</li>
+    <li><strong>Ekleme (insertion):</strong> verilen bir sayı dizisini sırayla ekleyip her bölünmeyi çizmek (yaprak bölünmesinde <em>kopyalama</em>, iç düğüm bölünmesinde <em>taşıma</em>).</li>
+    <li><strong>Silme (deletion):</strong> bir değeri silip underflow durumunda kardeşten ödünç alma ya da kardeşle birleştirmeyi göstermek.</li>
+  </ol>
+</div>
 
 <h2>Çok anahtarlı indeksler</h2>
 <p>Birçok sorgu birden çok öznitelik üzerinde koşul içerir; örneğin "departmanı 4 ve yaşı 59 olan çalışanlar". Bunun için üç yöntem vardır:</p>
@@ -260,6 +276,14 @@ INSERT INTO demo.EMP_IDX VALUES ('999999999', 'Ann', 'Smith', 5);
     <div class="hint" data-label="Cevabı göster"><p>Hayır. İkisi de dosyanın sıralandığı alan üzerine kurulur ve dosya yalnızca bir alana göre sıralı olabilir. O alan anahtarsa birincil, değilse kümeleme indeksi olur. İkincil indeks ise istendiği kadar olabilir.</p></div></li>
   <li>Birincil indeksin giriş sayısı neden kayıt sayısı değil de blok sayısıdır?
     <div class="hint" data-label="Cevabı göster"><p>Dosya ordering key field'a göre sıralı olduğu için her bloğun ilk kaydının anahtarını (blok çapası) bilmek, aranan değerin hangi bloğa düştüğünü söylemeye yeter. Bu yüzden birincil indeks seyrektir.</p></div></li>
+</ol>
+<h4>Problem 5: B+-ağacından silme</h4>
+<p>p = 3 ve p<sub>leaf</sub> = 2 (en az ⌈2/2⌉ = 1 değer/yaprak, iç düğümde en az ⌈3/2⌉ = 2 işaretçi) olan B+-ağacında kök [20, 40], yapraklar [10, 20] → [30, 40] → [50] olsun.</p>
+<ol type="a">
+  <li><strong>50</strong> silinirse ne olur?
+    <div class="hint" data-label="Cevabı göster"><p>[50] yaprağı boşalır (underflow: 0 &lt; 1). Sol komşusu [30, 40]'ta 2 değer vardır, yani ödünç verebilir: <strong>40</strong> sağ yaprağa taşınır. Yapraklar [10, 20] → [30] → [40] olur; kökteki ayırıcı anahtar 40 yerine sol yaprağın yeni son değeri <strong>30</strong> yazılır: kök [20, 30].</p></div></li>
+  <li>Ardından <strong>40</strong> da silinirse ne olur?
+    <div class="hint" data-label="Cevabı göster"><p>[40] yaprağı boşalır (underflow). Sol komşusu [30]'da yalnızca 1 değer olduğundan ödünç veremez: iki yaprak birleşir ([30]) ve kökten 30 ayırıcısı silinir. Kök [20] kalır (2 işaretçi, geçerli); yapraklar [10, 20] → [30].</p></div></li>
 </ol>
 
 </div></main>

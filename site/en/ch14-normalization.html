@@ -309,6 +309,16 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>Is the decomposition R1(A, B), R2(B, C) lossless?
     <div class="hint" data-label="Show the answer"><p>No. The common attribute is B, and B determines neither A nor C. Example: R = {(1, x, p), (2, x, q)}. Splitting and joining on B also produces the spurious rows (1, x, q) and (2, x, p).</p></div></li>
 </ol>
+<h4>Problem 5: one table through 1NF → 2NF → 3NF → BCNF (Lab 7 style)</h4>
+<p>ORDER_LINE(<u>Order_no</u>, <u>Prod_no</u>, Serial_no, Discount_codes, Order_date, Cust_no, Cust_name, City, Prod_name, Cat_no, Cat_name). A row can hold multiple discount codes (e.g. <code>{SUM10, FREESHIP}</code>). FDs: {Order_no, Prod_no} → Serial_no; Order_no → Order_date, Cust_no; Cust_no → Cust_name, City; Prod_no → Prod_name, Cat_no; Cat_no → Cat_name.</p>
+<ol type="a">
+  <li>Normalize step by step into 1NF, 2NF, 3NF and BCNF.
+    <div class="hint" data-label="Show the answer"><p><strong>1NF:</strong> Split out multivalued Discount_codes: ORDER_DISCOUNT(<u>Order_no</u>, <u>Prod_no</u>, <u>Discount_code</u>); drop the column from the main table.</p>
+    <p><strong>2NF (remove partial dependencies):</strong> ORDER_ITEM(<u>Order_no</u>, <u>Prod_no</u>, Serial_no), ORDER(<u>Order_no</u>, Order_date, Cust_no, Cust_name, City), PRODUCT(<u>Prod_no</u>, Prod_name, Cat_no, Cat_name).</p>
+    <p><strong>3NF (remove transitive dependencies):</strong> From Cust_no → Cust_name, City: CUSTOMER(<u>Cust_no</u>, Cust_name, City) and ORDER(<u>Order_no</u>, Order_date, Cust_no); from Cat_no → Cat_name: CATEGORY(<u>Cat_no</u>, Cat_name) and PRODUCT(<u>Prod_no</u>, Prod_name, Cat_no).</p>
+    <p><strong>BCNF:</strong> In all six resulting tables every determinant is a superkey, so all are already in BCNF.</p>
+    <button type="button" class="btn small" data-nf-name="ORDER_LINE" data-nf-attrs="Order_no, Prod_no, Serial_no, Order_date, Cust_no, Cust_name, City, Prod_name, Cat_no, Cat_name" data-nf-fds="Order_no, Prod_no -> Serial_no; Order_no -> Order_date, Cust_no; Cust_no -> Cust_name, City; Prod_no -> Prod_name, Cat_no; Cat_no -> Cat_name" data-nf-target="BCNF">Open 2NF–BCNF steps in the tool</button></div></li>
+</ol>
 
 </div></main>
 </body>
