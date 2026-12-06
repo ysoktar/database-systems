@@ -195,6 +195,17 @@ SELECT I.Name, I.Ssn, I.Department, S.Advisor, I.`Rank`
 FROM   demo.INSTRUCTOR I LEFT JOIN demo.STUDENT S ON S.Name = I.Name AND S.Ssn = I.Ssn AND S.Department = I.Department;
 </pre>
 
+<div class="callout key" data-label="10-second translation: wording → algebra operator">
+  <ul>
+    <li><strong>"those where …" (row filter):</strong> <code>σ</code> · <strong>"only the names" (columns):</strong> <code>π</code> (automatically removes duplicates).</li>
+    <li><strong>"every / all …"</strong> → division (<code>÷</code>).</li>
+    <li><strong>"no … / not any …"</strong> → difference (<code>−</code>, both sides must be union-compatible).</li>
+    <li><strong>"both A and B"</strong> → intersection (<code>∩</code>, never <code>AND</code> on a single row!).</li>
+    <li><strong>"two distinct … sharing the same …"</strong> → rename (<code>ρ</code>) + self-join (<code>id1 &lt; id2</code>).</li>
+    <li><strong>"count / average per group"</strong> → <code><sub>G</sub>ℑ<sub>F(A)</sub>(R)</code>.</li>
+  </ul>
+</div>
+
 <h2>Example queries</h2>
 <p>The book writes the same queries first in a procedural form that names the intermediate results, then as a single expression. In the walkthroughs below you can see each intermediate result together with its inputs and its result.</p>
 <h3>Q1: the name and address of the employees in the Research department</h3>

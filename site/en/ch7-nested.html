@@ -240,6 +240,10 @@ FROM   EMPLOYEE AS E, EMPLOYEE AS S
 WHERE  E.Super_ssn = S.Ssn;
 </pre>
 
+<div class="callout gotcha" data-label="NOT IN vs. NOT EXISTS: the NULL trap">
+  <p>If a subquery returns even a single <code>NULL</code>, <code>x NOT IN (a, NULL)</code> becomes <code>x &lt;&gt; a AND x &lt;&gt; NULL</code>; the second term is <code>UNKNOWN</code>, so the query returns <strong>zero rows</strong>. <code>NOT EXISTS</code> only ever returns TRUE or FALSE, making it safe when NULLs can appear.</p>
+</div>
+
 <h2>You decide</h2>
 <p>Four traps about NULL, NOT IN, ALL and correlated NOT EXISTS. After each answer the subquery runs first, then the outer query, and the corrected form is shown next to it.</p>
 <div id="nested-decide"></div>

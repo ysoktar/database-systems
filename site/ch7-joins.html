@@ -224,6 +224,13 @@ SELECT * FROM SUP_EMP ORDER BY SupSsn, EmpSsn;
 </pre>
 <p class="small muted">Kitaptaki Q29'da base sorguda <code>IS NOT NULL</code> yoktur; Borg'un NULL amiri sonuçta bir (NULL, Borg) satırı üretir. Seviye bilgisini de tutan bir sürüm için <a href="notebook.html#ex10">notebook Alıştırma 10</a>.</p>
 
+<div class="callout gotcha" data-label="Sınavda en sık yapılan 2 gruplama tuzağı">
+  <ul>
+    <li><strong>WHERE vs. HAVING:</strong> <code>WHERE</code> satırları gruplamadan <em>önce</em> eler (aggregate alamaz); <code>HAVING</code> grupları gruplamadan <em>sonra</em> eler (<code>COUNT</code>, <code>AVG</code>, <code>SUM</code> burada yazılır).</li>
+    <li><strong>LEFT JOIN + COUNT(*):</strong> eşleşmeyen satırlar NULL'lu tek satır olarak kaldığı için <code>COUNT(*)</code> 0 yerine <strong>1</strong> verir; 0 görmek için her zaman <code>COUNT(sağ_tablo_sütunu)</code> yazın.</li>
+  </ul>
+</div>
+
 <h2>Sen karar ver</h2>
 <p>Join türü, COUNT ve gruplama üzerine dört karar. Her cevaptan sonra sorgu adım adım çalışır: hangi satırın neden kaldığını ya da düştüğünü önce ve sonra tablolarında görürsünüz.</p>
 <div id="join-decide"></div>

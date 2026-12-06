@@ -195,6 +195,17 @@ SELECT I.Name, I.Ssn, I.Department, S.Advisor, I.`Rank`
 FROM   demo.INSTRUCTOR I LEFT JOIN demo.STUDENT S ON S.Name = I.Name AND S.Ssn = I.Ssn AND S.Department = I.Department;
 </pre>
 
+<div class="callout key" data-label="10 saniyede çeviri: sorudaki kelime → cebir işlemi">
+  <ul>
+    <li><strong>"… olanlar" (satır koşulu):</strong> <code>σ</code> · <strong>"yalnızca adları" (sütun):</strong> <code>π</code> (tekrarları otomatik atar).</li>
+    <li><strong>"her / bütün …"</strong> → bölme (<code>÷</code>).</li>
+    <li><strong>"hiç … olmayan"</strong> → fark (<code>−</code>, iki taraf union-uyumlu olmalı).</li>
+    <li><strong>"hem A hem B"</strong> → kesişim (<code>∩</code>, aynı satırda <code>AND</code> değil!).</li>
+    <li><strong>"aynı … paylaşan farklı iki …"</strong> → yeniden adlandırma (<code>ρ</code>) + self-join (<code>id1 &lt; id2</code>).</li>
+    <li><strong>"her grup için sayı / ortalama"</strong> → <code><sub>G</sub>ℑ<sub>F(A)</sub>(R)</code>.</li>
+  </ul>
+</div>
+
 <h2>Örnek sorgular</h2>
 <p>Kitap aynı sorguları önce ara sonuçlara ad veren prosedürel biçimde, sonra tek bir ifade olarak yazar. Aşağıdaki gösterimlerde her ara sonucu, girdileri ve sonucuyla birlikte görebilirsiniz.</p>
 <h3>Q1: Research departmanında çalışanların adı ve adresi</h3>
