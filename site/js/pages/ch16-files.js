@@ -2,11 +2,9 @@
 // calculator, a static external hashing simulator and an interactive RAID array. Every simulator shows the state
 // before and after each step.
 import "../layout.js";
-import { $, h, button } from "../lib/ui.js";
+import { $, h, button, field, num } from "../lib/ui.js";
 import { t as tl } from "../lib/i18n.js";
 
-const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
-const field = (label, input) => h("label", { class: "small sim-field" }, label, input);
 const frameRow = (cells, { hit = null, inserted = null, evicted = null, hand = null, bits = null } = {}) =>
   h("div", { class: "frames" }, ...cells.map((p, i) => h("span", {
     class: "frame" + (p == null ? " empty" : "") + (i === hit ? " hit" : "") + (i === inserted ? " ins" : "") + (i === hand ? " hand" : ""),

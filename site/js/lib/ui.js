@@ -26,6 +26,16 @@ export function button(label, onClick, { kind = "", title } = {}) {
 
 export const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+const SVGNS = "http://www.w3.org/2000/svg";
+export const sv = (tag, attrs = {}, text) => {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+export const field = (label, input) => h("label", { class: "small sim-field" }, label, input);
+export const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+
 // ---------------------------------------------------------------- SQL highlighting
 // Words are coloured by what they do, so a statement can be read at a glance:
 //   tok-kw    statements and clauses     SELECT FROM WHERE GROUP BY CREATE TABLE JOIN …

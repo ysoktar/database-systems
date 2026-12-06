@@ -2,13 +2,10 @@
 // transaction state diagram, a schedule analyzer that builds the precedence graph one conflict at a time (graph
 // before/after) and classifies recoverability, and "you decide" questions with reset and worked solutions.
 import "../layout.js";
-import { $, h, button } from "../lib/ui.js";
+import { $, h, button, field, sv } from "../lib/ui.js";
 import { t as tl } from "../lib/i18n.js";
 import { parseSchedule, conflicts, precedenceGraph, findCycle, serialOrder, recoverability, transactions, opText, BOOK_SCHEDULES } from "../lib/schedule.js";
 
-const field = (label, input) => h("label", { class: "small sim-field" }, label, input);
-const NS = "http://www.w3.org/2000/svg";
-const sv = (tag, a = {}, t) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) if (v != null) e.setAttribute(k, v); if (t != null) e.textContent = t; return e; };
 
 // ---------------------------------------------------------------- the four problems
 // Each step: [transaction, operation text, action(db, loc)]; db holds the database items, loc[T] the local variables.

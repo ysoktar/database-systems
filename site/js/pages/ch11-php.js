@@ -3,12 +3,11 @@
 // lab that runs both queries on the page's MySQL, and a fetchRow / getAll loop player on real query results.
 import "../layout.js";
 import "./concept-decide.js";
-import { $, h, button } from "../lib/ui.js";
+import { $, h, button, field } from "../lib/ui.js";
 import { runSQL } from "../lib/db.js";
 import { relationTable } from "../lib/sqlbox.js";
 import { t as tl } from "../lib/i18n.js";
 
-const field = (label, input) => h("label", { class: "small sim-field" }, label, input);
 const code = (text) => h("pre", { class: "code-block small-code" }, h("code", {}, text));
 const SETUP = `DROP TABLE IF EXISTS demo.EMPLOYEE;
 CREATE TABLE demo.EMPLOYEE (Emp_id INT, Name VARCHAR(20), Job VARCHAR(10), Dno INT);

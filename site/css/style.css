@@ -1376,8 +1376,16 @@ table.vz-sched td.bad { background: var(--err-wash); color: var(--critical); fon
   font-weight: 600;
 }
 .bank-score, .pl-count, .quiz-label { font-variant-numeric: tabular-nums; }
+.btn, .icon-btn, .quiz-options button, .stepper-steps button, .pl-dot, .raid-disk, summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 .btn, .quiz-options button, .stepper-steps button {
-  transition: transform 90ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: transform 110ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+.sidebar .nav-scope.not-final { margin-left: 5px; white-space: nowrap; }
+@media (max-width: 700px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem); }
 }
 .btn:active:not(:disabled), .quiz-options button:active:not(:disabled), .stepper-steps button:active {
   transform: scale(0.985);
