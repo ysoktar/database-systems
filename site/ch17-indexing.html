@@ -174,6 +174,16 @@ INSERT INTO demo.EMP_IDX VALUES ('999999999', 'Ann', 'Smith', 5);
 </ul>
 <p>İndekslemeyle ilgili tasarım kararları şunlardır: bir öznitelik indekslenmeli mi (anahtarsa ya da bir sorgu onu kullanıyorsa evet); hangi öznitelik ya da öznitelikler üzerinde indeks kurulmalı (tek ya da çok öznitelikli); kümeleme indeksi kurulmalı mı (tablo başına yalnızca bir tane olabilir); ağaç yerine hash indeksi mi kullanılmalı (hash indeksi aralık sorgularını desteklemez); dinamik hashing kullanılmalı mı (çok sık değişen dosyalar için uygundur).</p>
 
+<div class="callout key" data-label="Hızlı karar rehberi: hangi soru hangi yapı?">
+  <ul>
+    <li><strong>Aralık sorgusu (<code>BETWEEN</code>, <code>&gt;</code>, <code>ORDER BY</code>) + sık güncelleme:</strong> <strong>B+-ağacı</strong> (bağlı yapraklar sırayla taranır).</li>
+    <li><strong>Yalnızca eşitlik (<code>=</code>):</strong> <strong>Hash indeksi</strong> (ortalama 1–2 blok, ama aralık sorgularına yaramaz).</li>
+    <li><strong>Milyonlarca satır, çok az farklı değer (ör. Cinsiyet, Durum):</strong> <strong>Bitmap indeksi</strong> (AND/OR ile anında birleşir).</li>
+    <li><strong>Diske hiç gitmeden "bu değer kesinlikle yok" elemek:</strong> <strong>Bloom filtresi</strong> (yanlış negatif yok, çok az bellek).</li>
+    <li><strong>Dosya zaten o alana göre sıralıysa:</strong> anahtarsa <strong>birincil indeks</strong> (seyrek, b giriş), anahtar değilse <strong>kümeleme indeksi</strong> (her farklı değer için 1 giriş).</li>
+  </ul>
+</div>
+
 <h2>Sen karar ver</h2>
 <p>Bu sorularda indeks türünü, indeks maliyetini ve B+-ağacına eklemeyi siz belirliyorsunuz. Her cevaptan sonra seçeneklerin açıklaması ve adım adım çözüm görünür; B+-ağacı sorularında ağacın eklemeden önceki ve sonraki hâli çizilir. "Cevabı sıfırla" ile soruyu yeniden deneyebilirsiniz.</p>
 <div id="index-decide"></div>

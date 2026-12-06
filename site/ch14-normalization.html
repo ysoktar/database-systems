@@ -106,6 +106,14 @@ SELECT DISTINCT Dnumber, Dname FROM demo.EMP_DEPT WHERE Dnumber = 5;   -- depart
     <tr><td>BCNF</td><td>Anahtar olmayan → <em>herhangi</em> bir öznitelik (asal olan da)</td><td>Instructor → Course (TEACH)</td></tr>
   </tbody>
 </table>
+<div class="callout key" data-label="5 saniyede normal form testi">
+  <ol>
+    <li>Bir hücrede birden çok değer / liste var mı? → <strong>1NF değil</strong>.</li>
+    <li>Önce <em>bütün</em> aday anahtarları bul; anahtarın bir parçası → asal olmayan var mı? → <strong>1NF (2NF değil)</strong>.</li>
+    <li>Anahtar olmayan → asal olmayan var mı? → <strong>2NF (3NF değil)</strong>.</li>
+    <li>Süper anahtar olmayan → asal olan var mı? → <strong>3NF (BCNF değil)</strong>. Hiçbiri yoksa → <strong>BCNF</strong>.</li>
+  </ol>
+</div>
 <h3>Kuralı deneyin: tekrarı kendiniz giderin</h3>
 <p>Aşağıdaki tablo COMPANY'nin gerçek verisi: her satır bir (çalışan, proje) çifti. Renkli hücreler, aynı tabloda zaten yazılı olan bilgilerin tekrarıdır. Bir bağımlılığa tıklayın: o bilgi kendi tablosuna taşınır, tekrar sayacı düşer ve parçaların join'inin orijinal satırları geri verip vermediği kontrol edilir. Sırayı siz seçin: hangi sırayla bölerseniz bölün, sonunda aynı dört tabloya varırsınız.</p>
 <div id="nf-split"></div>

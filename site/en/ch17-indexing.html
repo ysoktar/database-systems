@@ -174,6 +174,16 @@ INSERT INTO demo.EMP_IDX VALUES ('999999999', 'Ann', 'Smith', 5);
 </ul>
 <p>The design decisions about indexing are: whether to index an attribute (yes if it is a key or a query uses it); which attribute or attributes to index on (single or multiple); whether to set up a clustered index (there can be only one per table); whether to use a hash index instead of a tree index (hash indexes do not support range queries); whether to use dynamic hashing (it suits very volatile files).</p>
 
+<div class="callout key" data-label="Quick decision guide: which structure when?">
+  <ul>
+    <li><strong>Range queries (<code>BETWEEN</code>, <code>&gt;</code>, <code>ORDER BY</code>) + frequent updates:</strong> <strong>B+-tree</strong> (linked leaves scan sequentially).</li>
+    <li><strong>Equality lookups only (<code>=</code>):</strong> <strong>Hash index</strong> (1–2 blocks on average, useless for ranges).</li>
+    <li><strong>Millions of rows, very few distinct values (e.g. Sex, Status):</strong> <strong>Bitmap index</strong> (combines via fast bitwise AND/OR).</li>
+    <li><strong>Skip disk reads when a key is definitely absent:</strong> <strong>Bloom filter</strong> (zero false negatives, tiny memory footprint).</li>
+    <li><strong>File is already physically sorted on the field:</strong> key ⇒ <strong>primary index</strong> (sparse, b entries); non-key ⇒ <strong>clustering index</strong> (1 entry per distinct value).</li>
+  </ul>
+</div>
+
 <h2>You decide</h2>
 <p>In these questions you decide the index type, the index cost and B+-tree insertion. After each answer the explanations of the options and a worked solution appear; for the B+-tree questions the tree before and after the insertion is drawn. Use "Reset answer" to try a question again.</p>
 <div id="index-decide"></div>

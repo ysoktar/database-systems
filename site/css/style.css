@@ -105,9 +105,9 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 .menu-btn { display: none; }
 
 /* ---------- layout ---------- */
-.layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); min-height: calc(100dvh - var(--header-h)); }
+.layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: calc(100vh - var(--header-h)); min-height: calc(100dvh - var(--header-h)); }
 .sidebar {
-  position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto;
+  position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); overflow-y: auto;
   padding: 18px 12px 40px 14px; border-right: 1px solid var(--border); font-size: 0.9rem;
   scrollbar-width: thin;
 }
@@ -126,11 +126,12 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 .nav-part a[aria-current="page"] { background: var(--accent-wash); color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 .nav-book { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.main { min-width: 0; padding: 36px clamp(16px, 4vw, 56px) 64px; }
-.content { max-width: 1060px; margin: 0 auto; }
-.content > :where(p, ul, ol, h1, h2, h3, h4, .lead, .callout, blockquote, .prose, table.simple, .quiz, details.disclosure, .eq, dl.symbols),
-.content > section > :where(p, ul, ol, h2, h3, h4, .callout, blockquote, table.simple, .quiz, details.disclosure, .eq, dl.symbols) { max-width: 46rem; }
-.content > .eq { max-width: 46rem; }
+.main { min-width: 0; padding: 36px clamp(16px, 3vw, 44px) 64px; }
+.content { width: 100%; max-width: 960px; margin: 0 auto; }
+.content > :where(p, ul, ol, h1, h2, h3, h4, .lead, blockquote, .prose, .eq, dl.symbols),
+.content > section > :where(p, ul, ol, h2, h3, h4, blockquote, .prose, .eq, dl.symbols) { max-width: 68ch; }
+.content > :where(.callout, table.simple, .quiz, details.disclosure, .player, .stepper),
+.content > section > :where(.callout, table.simple, .quiz, details.disclosure, .player, .stepper) { max-width: 100%; }
 
 /* ---------- typography ---------- */
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.012em; }
@@ -760,11 +761,11 @@ table.rel th .ty { display: block; font-weight: 400; font-size: 0.7rem; color: v
    fixed pixel width, so the column stays when the page is zoomed in; portrait phones keep the bar below. */
 .toc-rail { display: none; }
 @media (min-aspect-ratio: 1/1) and (min-width: 760px) {
-  .main.has-rail { display: grid; grid-template-columns: minmax(0, 1fr) clamp(170px, 19vw, 240px); column-gap: clamp(16px, 2.5vw, 32px); align-items: start; }
-  .main.has-rail > .content { grid-column: 1; grid-row: 1; width: 100%; }
+  .main.has-rail { display: grid; grid-template-columns: minmax(0, 1fr) clamp(190px, 18vw, 250px); column-gap: clamp(20px, 2.5vw, 36px); align-items: start; max-width: 1280px; margin: 0 auto; width: 100%; }
+  .main.has-rail > .content { grid-column: 1; grid-row: 1; width: 100%; max-width: none; margin: 0; }
   .toc-rail {
     display: block; grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header-h) + 20px);
-    max-height: calc(100vh - var(--header-h) - 40px); max-height: calc(100dvh - var(--header-h) - 40px); overflow: auto; font-size: 0.86rem; padding: 2px 0 12px 12px; border-left: 1px solid var(--border);
+    max-height: calc(100vh - var(--header-h) - 40px); max-height: calc(100dvh - var(--header-h) - 40px); overflow: auto; font-size: 0.86rem; padding: 2px 0 12px 14px; border-left: 1px solid var(--border);
   }
   .toc-rail > .page-toc-title { padding: 0 8px; }
   .toc-bar { display: none !important; }

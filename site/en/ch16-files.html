@@ -86,6 +86,14 @@
 <p>The calculator below computes bfr, the number of blocks and the unused space from the number of records, the record size and the block size; the cost table of the next section is computed with the same numbers.</p>
 <div id="block-calc"></div>
 
+<div class="callout gotcha" data-label="3 mistakes people make in file calculations">
+  <ul>
+    <li><strong>Rounding direction:</strong> with unspanned placement, <code>bfr = ⌊B / R⌋</code> rounds <em>down</em> (a partial record cannot fit), while <code>b = ⌈r / bfr⌉</code> rounds <em>up</em> (leftover records still need a full block).</li>
+    <li><strong>Found vs. missing key in a heap file:</strong> an existing key reads <code>b / 2</code> blocks on average, while a <em>missing</em> key always reads all <code>b</code> blocks.</li>
+    <li><strong>Hash vs. sorted file:</strong> hashing takes 1 block for equality but scans the whole file for ranges; a sorted file reads <code>⌈log₂ b⌉</code> blocks for both equality and range lookups on the ordering field.</li>
+  </ul>
+</div>
+
 <h2>File operations and file organizations</h2>
 <p>File operations fall into two groups: <strong>retrieval</strong> operations do not change the file; <strong>update</strong> operations change it by inserting, deleting or modifying records. Records are selected by a selection condition. Typical record-level operations are: Open, Find (find the first record that satisfies a condition), Read, FindNext, Delete, Insert, Close and Scan.</p>
 <h3>Unordered (heap) files</h3>

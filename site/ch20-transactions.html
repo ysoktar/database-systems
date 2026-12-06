@@ -110,6 +110,14 @@ COMMIT;
 SELECT * FROM demo.ACCOUNT;
 </pre>
 
+<div class="callout key" data-label="30 saniyede zihinsel model: iki ayrı soru">
+  <ul>
+    <li><strong>Kurtarılabilirlik (Recoverable ⊃ Cascadeless ⊃ Strict):</strong> "Bir transaction iptal (abort) olursa diğerlerini bozmadan temizce geri alabilir miyiz?" → Commit ve abort sırasına bakar.</li>
+    <li><strong>Serileştirilebilirlik (Serializable):</strong> "İşlemler iç içe çalışsa bile sonuç, sanki tek tek (sırayla) çalışmış gibi doğru mu?" → Öncelik grafında döngü olup olmadığına bakar.</li>
+    <li><strong>Sınav tuzağı:</strong> İkisi birbirinden bağımsızdır. Bir çizelge serileştirilebilir olup kurtarılamaz olabilir, ya da strict olup serileştirilebilir olmayabilir.</li>
+  </ul>
+</div>
+
 <h2>Kurtarılabilirliğe göre çizelgeler</h2>
 <p>Bir <strong>çizelge</strong> (schedule ya da history), birden çok transaction'ın işlemlerinin çalışma sırasıdır; farklı transaction'ların işlemleri iç içe geçebilir, ama her transaction'ın kendi işlemleri kendi sırasıyla görünür. Kısaltmalar şunlardır: r<sub>i</sub>(X) = T<sub>i</sub>'nin read_item(X)'i, w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. Örneğin kayıp güncelleme çizelgesi S<sub>a</sub>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y) olarak yazılır. Çizelgedeki işlemler <strong>tam sıralıdır</strong>: herhangi iki işlemden biri diğerinden önce gelir.</p>
 <p>İki işlem şu üç koşulu birlikte sağlıyorsa <strong>çakışır</strong> (conflict): farklı transaction'lara aittir, aynı X öğesine erişir ve en az biri write_item(X)'tir. Başka bir deyişle, sıraları değiştirildiğinde sonuç değişebilen işlemler çakışır. r1(X) ile w2(X) bir <strong>okuma-yazma çakışmasıdır</strong>, w1(X) ile w2(X) bir <strong>yazma-yazma çakışmasıdır</strong>; iki okuma çakışmaz.</p>
