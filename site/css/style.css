@@ -105,7 +105,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 .menu-btn { display: none; }
 
 /* ---------- layout ---------- */
-.layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: calc(100vh - var(--header-h)); }
+.layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); min-height: calc(100dvh - var(--header-h)); }
 .sidebar {
   position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto;
   padding: 18px 12px 40px 14px; border-right: 1px solid var(--border); font-size: 0.9rem;
@@ -764,7 +764,7 @@ table.rel th .ty { display: block; font-weight: 400; font-size: 0.7rem; color: v
   .main.has-rail > .content { grid-column: 1; grid-row: 1; width: 100%; }
   .toc-rail {
     display: block; grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header-h) + 20px);
-    max-height: calc(100vh - var(--header-h) - 40px); overflow: auto; font-size: 0.86rem; padding: 2px 0 12px 12px; border-left: 1px solid var(--border);
+    max-height: calc(100vh - var(--header-h) - 40px); max-height: calc(100dvh - var(--header-h) - 40px); overflow: auto; font-size: 0.86rem; padding: 2px 0 12px 12px; border-left: 1px solid var(--border);
   }
   .toc-rail > .page-toc-title { padding: 0 8px; }
   .toc-bar { display: none !important; }
@@ -989,7 +989,7 @@ figure.er.zoomable { cursor: zoom-in; transition: transform 0.2s ease, box-shado
 .decide-grid .pl-fig.zoomed figure.er.zoomable { transform: scale(1.8); }
 figure.er.zoomable:fullscreen, figure.er.zoomable.fs { cursor: zoom-out; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; margin: 0; transform: none; box-shadow: none; }
 figure.er.zoomable.fs { position: fixed; inset: 0; z-index: 1000; }
-figure.er.zoomable:fullscreen svg, figure.er.zoomable.fs svg { width: 100%; height: auto; max-height: calc(100vh - 80px); max-width: none; }
+figure.er.zoomable:fullscreen svg, figure.er.zoomable.fs svg { width: 100%; height: auto; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); max-width: none; }
 .pl-zoom-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
 figure.er.zoomable::backdrop { background: var(--surface); }
 

@@ -172,3 +172,17 @@ test("every static #hash anchor resolves to an existing id or heading slug", () 
     }
   }
 });
+
+test("no page skips heading levels (WCAG heading hierarchy, TR and EN)", () => {
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      let prev = 0;
+      for (const m of html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)) {
+        const lvl = Number(m[1]);
+        if (prev) assert.ok(lvl <= prev + 1, `${dir ? dir + "/" : ""}${p}: heading skips h${prev} -> h${lvl}`);
+        prev = lvl;
+      }
+    }
+  }
+});
