@@ -2,7 +2,7 @@
 // finds keys and the highest normal form, says which FD breaks the next one, and decomposes step by step
 // (each step: the relation before → the two relations after, with the NJB test).
 import "../layout.js";
-import { $, h, button } from "../lib/ui.js";
+import { $, h, button, sv } from "../lib/ui.js";
 import { relationTable } from "../lib/sqlbox.js";
 import { parseFDs, parseAttrs, closure, analyze, decompose, njb, checkOnRows, lostFDs, fmt, fmtFD } from "../lib/fd.js";
 import { t as tl } from "../lib/i18n.js";
@@ -204,8 +204,6 @@ preset("teach", "nf-teach");
 // ---------------------------------------------------------------- the FD diagram (the book's style)
 // The attributes in a row of boxes; each FD is a line under the row: a drop from every left-side attribute and an
 // arrow up to every right-side attribute. The highlighted FD is drawn in the accent colour, a violating one in red.
-const SVGNS = "http://www.w3.org/2000/svg";
-const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
 let fdUid = 0;
 function fdDiagram(name, R, F, { hl = null, bad = false, keys = null } = {}) {
   const uid = ++fdUid;

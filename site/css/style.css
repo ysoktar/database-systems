@@ -380,9 +380,10 @@ a.card:hover { border-color: var(--border-strong); transform: translateY(-1px); 
 /* ---------- print & motion ---------- */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print {
-  .site-header, .sidebar, .pager, .fig-controls, .nv-toolbar { display: none !important; }
-  .layout { display: block; }
-  .fig { box-shadow: none; break-inside: avoid; }
+  .site-header, .sidebar, .toc-rail, .toc-bar, .pager, .site-footer, .fig-controls, .nv-toolbar, .bank-bar, .bank-presets, .bank-topics, .btn-row, .hint-toggle { display: none !important; }
+  .layout, .main.has-rail { display: block !important; grid-template-columns: 1fr !important; padding: 0 !important; }
+  .content { max-width: none !important; }
+  .fig, table.simple, .callout { box-shadow: none; break-inside: avoid; }
 }
 
 /* wide prose tables scroll sideways on phones instead of widening the page */
@@ -1365,3 +1366,31 @@ svg.vz-sets { width: 100%; height: auto; }
 table.vz-sched { width: auto; min-width: 200px; font-family: var(--mono); font-size: 0.85rem; }
 table.vz-sched td.bad { background: var(--err-wash); color: var(--critical); font-weight: 700; }
 .vz-actors figcaption { font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- UI craft & tactile interaction polish ---------- */
+.bank-presets { margin-bottom: 8px; }
+.bank-presets button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.bank-score, .pl-count, .quiz-label { font-variant-numeric: tabular-nums; }
+.btn, .icon-btn, .quiz-options button, .stepper-steps button, .pl-dot, .raid-disk, summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn, .quiz-options button, .stepper-steps button {
+  transition: transform 110ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+.sidebar .nav-scope.not-final { margin-left: 5px; white-space: nowrap; }
+@media (max-width: 700px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem); }
+}
+.btn:active:not(:disabled), .quiz-options button:active:not(:disabled), .stepper-steps button:active {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .quiz-options button, .stepper-steps button { transition: none; }
+  .btn:active:not(:disabled), .quiz-options button:active:not(:disabled), .stepper-steps button:active { transform: none; }
+}

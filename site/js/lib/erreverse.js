@@ -9,7 +9,7 @@
 // What the tables cannot tell (derived and composite attributes, the participation of the "1" side, specialization
 // constraints, relationship names) is reported in the notes.
 import { emptyModel, normalizeEnds } from "./ermodel.js";
-import { t as tl, tx, EN } from "./i18n.js";
+import { t as tl } from "./i18n.js";
 
 const U = (s) => String(s).toUpperCase();
 const nice = (c) => c.charAt(0).toUpperCase() + c.slice(1);

@@ -7,7 +7,7 @@ import { relationTable } from "../lib/sqlbox.js";
 import { renderMapping } from "../lib/ermapview.js";
 import { exampleById } from "../lib/er-examples.js";
 import { parseER } from "../lib/ermodel.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl } from "../lib/i18n.js";
 
 $("#schema").append(schemaCards());
 renderMapping($("#company-mapping"), parseER(exampleById("company").dsl).model, { schemaName: "company_mapped" });

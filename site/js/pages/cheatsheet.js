@@ -1,7 +1,7 @@
 import "../layout.js";
 import { $ } from "../lib/ui.js";
 import { erFigure } from "../lib/erd.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl } from "../lib/i18n.js";
 
 $("#notation").append(erFigure({
   title: "ER/EER sembolleri",

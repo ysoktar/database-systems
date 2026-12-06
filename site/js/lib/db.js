@@ -6,7 +6,7 @@ import { SCHEMA_SQL, DATA_SQL, TABLES } from "./company.js";
 import { splitSQL, firstWord, caption, commandTag } from "./sqlcore.js";
 import { startEngine } from "./mysql.js";
 import { improveError } from "./errhelp.js";
-import { t as tl, EN } from "./i18n.js";
+import { t as tl } from "./i18n.js";
 
 let dbPromise = null;
 let queue = Promise.resolve(); // statements of different boxes never interleave

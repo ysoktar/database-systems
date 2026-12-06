@@ -4,7 +4,7 @@ import { h, highlightSQL, button } from "./ui.js";
 import { mapER, toDDL, ident } from "./ermap.js";
 import { runSQL } from "./db.js";
 import { renderItems, createSqlBox } from "./sqlbox.js";
-import { t as tl, EN } from "./i18n.js";
+import { t as tl } from "./i18n.js";
 
 /** One table as a schema card: PK underlined, FKs in blue with their target. */
 export function tableCard(t, { highlight = [], newFKs = [] } = {}) {

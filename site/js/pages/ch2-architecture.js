@@ -1,7 +1,7 @@
 import "../layout.js";
 import "./concept-decide.js";
 import { $ } from "../lib/ui.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl } from "../lib/i18n.js";
 
 // Three-schema architecture (Figure 2.2), drawn with the site's colour tokens so it follows the theme.
 $("#three-schema").innerHTML = `

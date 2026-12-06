@@ -5,7 +5,7 @@ import { h, $, $$, button } from "./ui.js";
 import { drawER } from "./erd.js";
 import { parseER, toDSL, cloneModel, findEntity, normalizeEnds, emptyModel } from "./ermodel.js";
 import { autoLayout, completePositions, toDiagram, entityId, relId, catId, attrId, diagramNodes } from "./erlayout.js";
-import { t as tl, tx, EN } from "./i18n.js";
+import { t as tl } from "./i18n.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const U = (s) => String(s).toUpperCase();

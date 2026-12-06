@@ -309,6 +309,16 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber, Dlocation;
   <li>R1(A, B) ve R2(B, C) ayrıştırması kayıpsız mı?
     <div class="hint" data-label="Cevabı göster"><p>Hayır. Ortak öznitelik B ve B ne A'yı ne C'yi belirler. Örnek: R = {(1, x, p), (2, x, q)}. Ayrıştırıp B üzerinden birleştirince (1, x, q) ve (2, x, p) sahte satırları da çıkar.</p></div></li>
 </ol>
+<h4>Problem 5: tek tablodan 1NF → 2NF → 3NF → BCNF (Lab 7 tipi)</h4>
+<p>SİPARİŞ(<u>Sipariş_no</u>, <u>Ürün_no</u>, Seri_no, İndirim_kodları, Sipariş_tarihi, Müşteri_no, Müşteri_adı, Şehir, Ürün_adı, Kategori_no, Kategori_adı). Bir satırda birden çok indirim kodu olabiliyor (ör. <code>{YAZ10, KARGO0}</code>). FD'ler: {Sipariş_no, Ürün_no} → Seri_no; Sipariş_no → Sipariş_tarihi, Müşteri_no; Müşteri_no → Müşteri_adı, Şehir; Ürün_no → Ürün_adı, Kategori_no; Kategori_no → Kategori_adı.</p>
+<ol type="a">
+  <li>1NF, 2NF, 3NF ve BCNF'ye adım adım dönüştürün.
+    <div class="hint" data-label="Cevabı göster"><p><strong>1NF:</strong> Çok değerli İndirim_kodları ayrı tabloya çıkar: SİPARİŞ_İNDİRİM(<u>Sipariş_no</u>, <u>Ürün_no</u>, <u>İndirim_kodu</u>); ana tablodan bu sütun silinir.</p>
+    <p><strong>2NF (kısmi bağımlılıklar ayrılır):</strong> SİPARİŞ_KALEM(<u>Sipariş_no</u>, <u>Ürün_no</u>, Seri_no), SİPARİŞ(<u>Sipariş_no</u>, Sipariş_tarihi, Müşteri_no, Müşteri_adı, Şehir), ÜRÜN(<u>Ürün_no</u>, Ürün_adı, Kategori_no, Kategori_adı).</p>
+    <p><strong>3NF (geçişli bağımlılıklar ayrılır):</strong> Müşteri_no → Müşteri_adı, Şehir ile MÜŞTERİ(<u>Müşteri_no</u>, Müşteri_adı, Şehir) ve SİPARİŞ(<u>Sipariş_no</u>, Sipariş_tarihi, Müşteri_no); Kategori_no → Kategori_adı ile KATEGORİ(<u>Kategori_no</u>, Kategori_adı) ve ÜRÜN(<u>Ürün_no</u>, Ürün_adı, Kategori_no).</p>
+    <p><strong>BCNF:</strong> Ortaya çıkan altı tablonun hepsinde her bağımlılığın sol tarafı süper anahtardır; hepsi zaten BCNF'tedir.</p>
+    <button type="button" class="btn small" data-nf-name="SIPARIS" data-nf-attrs="Siparis_no, Urun_no, Seri_no, Tarih, Musteri_no, Musteri_adi, Sehir, Urun_adi, Kat_no, Kat_adi" data-nf-fds="Siparis_no, Urun_no -> Seri_no; Siparis_no -> Tarih, Musteri_no; Musteri_no -> Musteri_adi, Sehir; Urun_no -> Urun_adi, Kat_no; Kat_no -> Kat_adi" data-nf-target="BCNF">2NF–BCNF adımlarını araçta aç</button></div></li>
+</ol>
 
 </div></main>
 </body>

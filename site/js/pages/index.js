@@ -2,7 +2,7 @@ import { NAV } from "../layout.js";
 import { h, $ } from "../lib/ui.js";
 import { schemaCards } from "../lib/schema.js";
 import { drawER } from "../lib/erd.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl, tx } from "../lib/i18n.js";
 
 // ---- part cards
 const parts = $("#parts");

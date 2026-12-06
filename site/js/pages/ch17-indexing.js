@@ -2,11 +2,9 @@
 // and multilevel, B+-tree orders), a step-by-step B+-tree / B-tree insertion player with before/after trees and search
 // paths, and a bitmap index demo.
 import "../layout.js";
-import { $, h, button } from "../lib/ui.js";
+import { $, h, button, field, num } from "../lib/ui.js";
 import { t as tl } from "../lib/i18n.js";
 
-const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
-const field = (label, input) => h("label", { class: "small sim-field" }, label, input);
 
 // ---------------------------------------------------------------- index types on a small file
 const EMP = [["123456789", "Smith", 5], ["333445555", "Wong", 5], ["453453453", "English", 5], ["666884444", "Narayan", 5],

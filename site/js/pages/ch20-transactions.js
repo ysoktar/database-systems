@@ -2,13 +2,10 @@
 // transaction state diagram, a schedule analyzer that builds the precedence graph one conflict at a time (graph
 // before/after) and classifies recoverability, and "you decide" questions with reset and worked solutions.
 import "../layout.js";
-import { $, h, button } from "../lib/ui.js";
+import { $, h, button, field, sv } from "../lib/ui.js";
 import { t as tl } from "../lib/i18n.js";
 import { parseSchedule, conflicts, precedenceGraph, findCycle, serialOrder, recoverability, transactions, opText, BOOK_SCHEDULES } from "../lib/schedule.js";
 
-const field = (label, input) => h("label", { class: "small sim-field" }, label, input);
-const NS = "http://www.w3.org/2000/svg";
-const sv = (tag, a = {}, t) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) if (v != null) e.setAttribute(k, v); if (t != null) e.textContent = t; return e; };
 
 // ---------------------------------------------------------------- the four problems
 // Each step: [transaction, operation text, action(db, loc)]; db holds the database items, loc[T] the local variables.
@@ -233,6 +230,8 @@ function analysisList(ops) {
     const p = parseSchedule(ta.value);
     ops = p.ops; a = analysis(ops); i = 0;
     if (p.errors.length) { body.replaceChildren(h("div", { class: "res-msg warn" }, tl(`Anlaşılamayan işlemler: ${p.errors.join(", ")}. Biçim: r1(X); w2(Y); c1; a2`, `Not understood: ${p.errors.join(", ")}. Format: r1(X); w2(Y); c1; a2`))); prevB.disabled = nextB.disabled = true; return false; }
+    if (!ops.length) { body.replaceChildren(h("p", { class: "small muted" }, tl("Bir çizelge yazın (ör. r1(X); w2(X); c1; c2) ya da yukarıdan bir kitap çizelgesi seçin.", "Enter a schedule (e.g. r1(X); w2(X); c1; c2) or choose a book schedule above."))); prevB.disabled = nextB.disabled = endB.disabled = true; counter.textContent = ""; return false; }
+    endB.disabled = false;
     return true;
   };
   const total = () => a.steps.length + 1;

@@ -237,6 +237,19 @@ SELECT Dnumber, Dlocation FROM DEPT_LOCATIONS ORDER BY Dnumber;
   <li>Özelleştirme overlapping ve partial olsaydı hangi seçenekler uygun olmazdı?
     <div class="hint" data-label="Cevabı göster"><p><strong>8B</strong> uygun olmaz: partial'da alt sınıfı olmayan araçlar hiçbir tabloda yer almaz, overlapping'de ortak öznitelikler iki tabloda tekrar eder. <strong>8C</strong> de olmaz: tek bir tür özniteliği bir aracın iki alt sınıfta birden olduğunu gösteremez. 8A ve 8D uygundur.</p></div></li>
 </ol>
+<h4>Problem 3: özyinelemeli 1:N, aynı iki varlık arasında iki ilişki ve zayıf varlık (Lab 6 tipi)</h4>
+<p>Bir hastane şeması: POLİKLİNİK(<u>Pol_no</u>, Pol_adı), DOKTOR(<u>Doktor_no</u>, Doktor_adı), HASTA(<u>Hasta_no</u>, Hasta_adı, {Telefon}), zayıf REFAKATÇİ(Refakatçi_adı kısmi anahtar, Yakınlık; sahibi HASTA). İlişkiler: ÇALIŞIR (POLİKLİNİK 1 : N DOKTOR, doktor tarafı total), YÖNETİR (POLİKLİNİK 1 : 1 DOKTOR, poliklinik tarafı total), TEDAVİ_EDER (DOKTOR M : N HASTA, Başlangıç_tarihi), ayrıca özyinelemeli BAĞLIDIR (POLİKLİNİK 1 : N POLİKLİNİK, üst poliklinik / alt poliklinik).</p>
+<ol type="a">
+  <li>Tabloları primary key ve foreign key'leriyle yazın.
+    <div class="hint" data-label="Cevabı göster"><ul>
+      <li><strong>POLİKLİNİK</strong>(<u>Pol_no</u>, Pol_adı, <em>Yönetici_doktor_no</em>, <em>Üst_pol_no</em>) — 1:1 YÖNETİR total olan POLİKLİNİK tarafına gider; özyinelemeli 1:N BAĞLIDIR da aynı tabloda <code>Üst_pol_no</code> foreign key'i olur (üst polikliniği olmayanlarda NULL).</li>
+      <li><strong>DOKTOR</strong>(<u>Doktor_no</u>, Doktor_adı, <em>Pol_no</em>) — 1:N ÇALIŞIR'ın foreign key'i N tarafına gider (NOT NULL).</li>
+      <li><strong>HASTA</strong>(<u>Hasta_no</u>, Hasta_adı) ve çok değerli öznitelik için <strong>HASTA_TELEFON</strong>(<u>Hasta_no</u>, <u>Telefon</u>).</li>
+      <li><strong>REFAKATÇİ</strong>(<u>Hasta_no</u>, <u>Refakatçi_adı</u>, Yakınlık) — zayıf varlık; Hasta_no → HASTA (ON DELETE CASCADE).</li>
+      <li><strong>TEDAVİ_EDER</strong>(<u>Doktor_no</u>, <u>Hasta_no</u>, Başlangıç_tarihi) — M:N yeni tablo.</li>
+    </ul>
+    <p>FK'ler: POLİKLİNİK.Yönetici_doktor_no → DOKTOR.Doktor_no; POLİKLİNİK.Üst_pol_no → POLİKLİNİK.Pol_no; DOKTOR.Pol_no → POLİKLİNİK.Pol_no; HASTA_TELEFON.Hasta_no → HASTA.Hasta_no; REFAKATÇİ.Hasta_no → HASTA.Hasta_no; TEDAVİ_EDER.Doktor_no → DOKTOR.Doktor_no; TEDAVİ_EDER.Hasta_no → HASTA.Hasta_no.</p></div></li>
+</ol>
 
 </div></main>
 </body>

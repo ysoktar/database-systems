@@ -3,7 +3,7 @@
 //   resultHash    the notebook's exercise fingerprint (sha256 of the normalized rows), ported from Python
 //   commandTag    mysql-style status text for statements that return no rows
 import { isNumericType } from "./mysql.js";
-import { t as tl, EN } from "./i18n.js";
+import { t as tl } from "./i18n.js";
 
 function stripComments(s) {
   return s.replace(/\/\*[\s\S]*?\*\//g, " ").split("\n").map((l) => l.replace(/(--\s|--$|#).*$/, "")).join("\n");

@@ -3,7 +3,7 @@ import "./er-decide.js";
 import { mountExercise } from "../lib/er-inline.js";
 import { $ } from "../lib/ui.js";
 import { erFigure } from "../lib/erd.js";
-import { t as tl, tx, EN } from "../lib/i18n.js";
+import { t as tl } from "../lib/i18n.js";
 
 const put = (id, fig) => { const host = $(`#${id}`); if (host) host.append(fig); };
 
