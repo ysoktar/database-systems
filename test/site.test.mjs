@@ -193,8 +193,8 @@ test("every page has balanced <details>/<template> tags and non-empty meta descr
       const html = readFileSync(join(site, dir, p), "utf8");
       const name = `${dir ? dir + "/" : ""}${p}`;
       assert.match(html, /<meta name="description" content="[^"]{20,}">/, `${name}: missing or short meta description`);
-      assert.equal((html.match(/<details/g) || []).length, (html.match(/<\/details>/g) || []).length, `${name}: unbalanced <details>`);
-      assert.equal((html.match(/<template/g) || []).length, (html.match(/<\/template>/g) || []).length, `${name}: unbalanced <template>`);
+      assert.equal((html.match(/<details\b/g) || []).length, (html.match(/<\/details>/g) || []).length, `${name}: unbalanced <details>`);
+      assert.equal((html.match(/<template\b/g) || []).length, (html.match(/<\/template>/g) || []).length, `${name}: unbalanced <template>`);
     }
   }
 });
