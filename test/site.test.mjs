@@ -186,3 +186,15 @@ test("no page skips heading levels (WCAG heading hierarchy, TR and EN)", () => {
     }
   }
 });
+
+test("every page has balanced <details>/<template> tags and non-empty meta description (TR and EN)", () => {
+  for (const dir of ["", "en"]) {
+    for (const p of pages) {
+      const html = readFileSync(join(site, dir, p), "utf8");
+      const name = `${dir ? dir + "/" : ""}${p}`;
+      assert.match(html, /<meta name="description" content="[^"]{20,}">/, `${name}: missing or short meta description`);
+      assert.equal((html.match(/<details/g) || []).length, (html.match(/<\/details>/g) || []).length, `${name}: unbalanced <details>`);
+      assert.equal((html.match(/<template/g) || []).length, (html.match(/<\/template>/g) || []).length, `${name}: unbalanced <template>`);
+    }
+  }
+});
