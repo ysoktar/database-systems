@@ -1395,3 +1395,20 @@ table.vz-sched td.bad { background: var(--err-wash); color: var(--critical); fon
   .btn, .quiz-options button, .stepper-steps button { transition: none; }
   .btn:active:not(:disabled), .quiz-options button:active:not(:disabled), .stepper-steps button:active { transform: none; }
 }
+
+/* ---------- typography balance, touch hover gating & focus polish ---------- */
+html { scroll-behavior: smooth; }
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.term:focus-visible, .toc-rail a:focus-visible, .nav-part a:focus-visible,
+.quiz-options button:focus-visible, .raid-disk:focus-visible, .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+pre.algebra, pre.code-block, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (hover: none) {
+  .btn:hover, .icon-btn:hover, .quiz-options button:hover, .nav-part a:hover { background: inherit; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
