@@ -17,8 +17,8 @@ export function decidePlayer(host, questions, { detailLabel = tl("Adım adım ç
     const nextB = button(k === questions.length - 1 ? tl("Sonuç", "Result") : tl("Sonraki ▶", "Next ▶"), () => { k++; k < questions.length ? show() : finish(); }, { kind: "primary" });
     prevB.disabled = k === 0; nextB.disabled = answered[k] == null;
     head.replaceChildren(prevB, nextB, h("span", { class: "pl-count" }, tl(`Soru ${k + 1} / ${questions.length} · ${score()} doğru`, `Question ${k + 1} of ${questions.length} · ${score()} correct`)),
-      h("div", { class: "pl-dots", style: { margin: 0 } }, ...questions.map((q, j) => h("button", { type: "button", class: "pl-dot" + (j === k ? " on" : "") + (answered[j] == null ? "" : q.opts[answered[j]][1] ? " good" : " bad"), onclick: () => { k = j; show(); } }, String(j + 1)))));
-    const opts = h("div", { class: "quiz-options" }), fb = h("div"), detail = h("div");
+      h("div", { class: "pl-dots", style: { margin: 0 } }, ...questions.map((q, j) => h("button", { type: "button", class: "pl-dot" + (j === k ? " on" : "") + (answered[j] == null ? "" : q.opts[answered[j]][1] ? " good" : " bad"), "aria-label": tl(`Soru ${j + 1}`, `Question ${j + 1}`), "aria-current": j === k ? "step" : null, onclick: () => { k = j; show(); } }, String(j + 1)))));
+    const opts = h("div", { class: "quiz-options" }), fb = h("div", { role: "status", "aria-live": "polite" }), detail = h("div");
     const pick = async (j, initial = false) => {
       if (!initial) { answered[k] = j; show(); return; }
       [...opts.children].forEach((b, m) => { b.disabled = true; b.classList.toggle("correct", d.opts[m][1]); b.classList.toggle("wrong", m === j && !d.opts[m][1]); });
@@ -41,7 +41,7 @@ export function decidePlayer(host, questions, { detailLabel = tl("Adım adım ç
     head.replaceChildren(button(tl("Baştan başla", "Start again"), () => { k = 0; answered = []; show(); }, { kind: "primary" }));
     card.replaceChildren(h("p", { class: "decide-q" }, tl(`${questions.length} sorudan ${score()} tanesini doğru cevapladınız.`, `You answered ${score()} of ${questions.length} questions correctly.`)),
       h("p", {}, tl("Bir soruya dönmek için numarasına tıklayın; kırmızılar yanlış cevapladıklarınız.", "Click a number to go back to a question; the red ones are those you missed.")),
-      h("div", { class: "pl-dots" }, ...questions.map((q, j) => h("button", { type: "button", class: "pl-dot " + (q.opts[answered[j]]?.[1] ? "good" : "bad"), onclick: () => { k = j; show(); } }, String(j + 1)))));
+      h("div", { class: "pl-dots" }, ...questions.map((q, j) => h("button", { type: "button", class: "pl-dot " + (q.opts[answered[j]]?.[1] ? "good" : "bad"), "aria-label": tl(`Soru ${j + 1}`, `Question ${j + 1}`), onclick: () => { k = j; show(); } }, String(j + 1)))));
   };
   show();
 }

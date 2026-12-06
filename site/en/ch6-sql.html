@@ -42,6 +42,10 @@
   <dt data-sec="Updates: INSERT, DELETE, UPDATE">INSERT / DELETE / UPDATE</dt><dd>Insert, delete and change rows; DELETE and UPDATE without WHERE apply to the whole table.</dd>
 </dl>
 
+<div class="callout key" data-label="20-second mental model before the exam">
+  <p>Read SQL in the order the DBMS <strong>evaluates</strong> it, not the order you type it: <code>FROM</code> (pick tables) → <code>WHERE</code> (filter rows) → <code>SELECT</code> (project columns) → <code>ORDER BY</code> (sort). Two classic traps: <code>= NULL</code> always yields <em>UNKNOWN</em> (always write <code>IS NULL</code>), and SQL keeps <strong>duplicate rows by default</strong> (add <code>DISTINCT</code> if you need a set).</p>
+</div>
+
 <h2>Data definition (DDL)</h2>
 <ul>
   <li><strong>Schema</strong>: groups the tables, types, constraints and views of one application: <code>CREATE SCHEMA COMPANY AUTHORIZATION 'Jsmith';</code></li>

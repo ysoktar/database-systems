@@ -38,6 +38,10 @@
   <dt data-sec="Categories (union types)">Category (union type)</dt><dd>A subset of the union of superclasses with different keys. <span class="ex">Example: OWNER = PERSON ∪ BANK ∪ COMPANY.</span></dd>
 </dl>
 
+<div class="callout key" data-label="20-second mental model before the exam">
+  <p>Keep the two EER constraint axes independent: <strong>Disjoint (<code>d</code>) vs. Overlapping (<code>o</code>)</strong> asks <em>how many</em> subclasses one entity can belong to at once (at most one vs. multiple), while <strong>Total (double line) vs. Partial (single line)</strong> asks whether every superclass entity <em>must</em> belong to at least one subclass. A <strong>union type (<code>∪</code>)</strong> is not a shared subclass: each member belongs to <em>only one</em> of its superclasses.</p>
+</div>
+
 <h2>Why EER?</h2>
 <p>In COMPANY all employees are of a single type, EMPLOYEE. Now suppose the company also wants to keep: the typing speed of secretaries, the engineering type of engineers, the pay rate of hourly employees; and that only engineers can be technical leads of projects. With ER there are two bad options:</p>
 <ul>

@@ -38,6 +38,10 @@
   <dt data-sec="Kategoriler (union types)">Kategori (union type)</dt><dd>Farklı anahtarlı üst sınıfların birleşiminin bir alt kümesi. <span class="ex">Örnek: OWNER = PERSON ∪ BANK ∪ COMPANY.</span></dd>
 </dl>
 
+<div class="callout key" data-label="Sınavdan önce 20 saniyelik zihin haritası">
+  <p>EER diyagramlarında iki bağımsız soruyu birbirinden ayırın: <strong>Disjoint (<code>d</code>) / Overlapping (<code>o</code>)</strong> bir varlığın <em>aynı anda kaç alt sınıfa</em> üye olabileceğini (en fazla 1 vs. birden fazla), <strong>Total (çift çizgi) / Partial (tek çizgi)</strong> ise üst sınıftaki her varlığın <em>en az bir alt sınıfa ait olma zorunluluğunu</em> söyler. <strong>Union type (<code>∪</code>)</strong> ise ortak alt sınıftan farklıdır: bir varlık üst sınıflardan <em>yalnızca birine</em> aittir.</p>
+</div>
+
 <h2>Neden EER?</h2>
 <p>COMPANY'de bütün çalışanlar tek bir EMPLOYEE tipindedir. Şimdi şirketin şunları da tutmak istediğini düşünün: sekreterlerin yazma hızı, mühendislerin mühendislik türü, saatlik çalışanların saat ücreti; ayrıca yalnızca mühendislerin projelere teknik lider olabildiği. ER ile iki kötü seçenek var:</p>
 <ul>

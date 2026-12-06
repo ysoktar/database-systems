@@ -39,6 +39,10 @@
   <dt data-sec="Güncelleme işlemleri ve kısıt ihlalleri">Restrict / cascade / set null</dt><dd>Referans verilen satır silinince: reddet, referans verenleri de sil ya da onları NULL yap.</dd>
 </dl>
 
+<div class="callout key" data-label="Sınavdan önce 20 saniyelik zihin haritası">
+  <p>Anahtar hiyerarşisini karıştırmayın: <strong>Superkey</strong> benzersizliği sağlar (fazla sütun içerebilir); ondan gereksiz sütunları atınca <strong>candidate key</strong> (minimal superkey) kalır; bunlardan seçtiğiniz biri <strong>primary key</strong> olur. Güncelleme sorularında her işlem için tek tek 4 kısıtı kontrol edin: <em>domain, key, entity integrity</em> (PK <code>NULL</code> olamaz) ve <em>referential integrity</em> (FK ya eşleşen PK değerini taşır ya da <code>NULL</code> olur).</p>
+</div>
+
 <h2>Kavramlar</h2>
 <table class="simple">
   <thead><tr><th>Biçimsel terim</th><th>Gayriresmî (tablo) karşılığı</th><th>Tanım</th></tr></thead>

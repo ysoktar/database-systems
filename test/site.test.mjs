@@ -198,3 +198,9 @@ test("every page has balanced <details>/<template> tags and non-empty meta descr
     }
   }
 });
+
+test("CSS keeps full-bleed rail layout and avoids transition: all", () => {
+  const css = readFileSync(join(site, "css", "style.css"), "utf8");
+  assert.doesNotMatch(css, /transition\s*:\s*all\b/i, "avoid transition: all in style.css");
+  assert.match(css, /\.main\.has-rail\s*\{[^}]*max-width:\s*none/, ".main.has-rail should stay full-bleed so the TOC rail sits flush on the right");
+});

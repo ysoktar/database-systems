@@ -93,7 +93,9 @@ function buildHeader() {
   const paintTheme = () => {
     const t = getTheme();
     themeBtn.innerHTML = THEME_ICONS[t] + `<span class="label">${THEME_NAMES[t]}</span>`;
-    themeBtn.title = tl(`Tema: ${THEME_NAMES[t]} (değiştirmek için tıklayın)`, `Theme: ${THEME_NAMES[t]} (click to change)`);
+    const label = tl(`Tema: ${THEME_NAMES[t]}`, `Theme: ${THEME_NAMES[t]}`);
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.title = tl(`${label} (değiştirmek için tıklayın)`, `${label} (click to change)`);
   };
   themeBtn.addEventListener("click", () => {
     const order = ["auto", "light", "dark"];
@@ -333,7 +335,7 @@ function enhanceTerms(content) {
       return r;
     });
     const list = h("div", { class: "term-list" }, ...rows);
-    const none = h("p", { class: "small muted", hidden: true }, tl("Eşleşen terim yok.", "No matching term."));
+    const none = h("p", { class: "small muted", role: "status", "aria-live": "polite", hidden: true }, tl("Eşleşen terim yok.", "No matching term."));
     const q = h("input", { type: "search", class: "term-filter", placeholder: tl("Terim ara…", "Search terms…"), "aria-label": tl("Terim ara", "Search terms"), oninput: () => {
       const v = q.value.trim().toLocaleLowerCase(); let n = 0;
       for (const r of rows) { const on = !v || r.dataset.q.includes(v); r.hidden = !on; n += on; }
