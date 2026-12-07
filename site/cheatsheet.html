@@ -240,20 +240,20 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
 <table class="simple">
   <thead><tr><th>Büyüklük</th><th>Formül</th></tr></thead>
   <tbody>
-    <tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr>
-    <tr><td>Blok sayısı (unspanned / spanned)</td><td>b = ⌈r / bfr⌉ &nbsp;|&nbsp; b = ⌈r · R / B⌉</td></tr>
-    <tr><td>Bir bloğu okuma süresi</td><td>s + rd + btt; rd = yarım tur (7200 rpm'de ≈ 4,17 ms)</td></tr>
-<tr><td>Arama: heap (ortalama) / sıralı dosyada ikili / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (taşma yoksa)</td></tr>
-<tr><td>Statik hashing</td><td>kova = h(K) = K mod M; dolu kova → taşma zinciri · dinamik: extendible (dizin, global derinlik), linear (kovalar sırayla bölünür)</td></tr>
+    <tr><td>Blocking factor (unspanned)</td><td><span class="math"><var>bfr</var> = <span class="br">⌊</span><span class="frac"><span><var>B</var></span><span><var>R</var></span></span><span class="br">⌋</span></span></td></tr>
+    <tr><td>Blok sayısı (unspanned / spanned)</td><td><span class="math"><var>b</var> = <span class="br">⌈</span><span class="frac"><span><var>r</var></span><span><var>bfr</var></span></span><span class="br">⌉</span></span> &nbsp;|&nbsp; <span class="math"><var>b</var> = <span class="br">⌈</span><span class="frac"><span><var>r</var> · <var>R</var></span><span><var>B</var></span></span><span class="br">⌉</span></span></td></tr>
+    <tr><td>Bir bloğu okuma süresi</td><td><span class="math"><var>s</var> + <var>rd</var> + <var>btt</var></span>; <span class="math"><var>rd</var></span> = yarım tur (7200 rpm'de ≈ 4,17 ms)</td></tr>
+<tr><td>Arama: heap (ortalama) / sıralı dosyada ikili / hash</td><td><span class="math"><span class="frac"><span><var>b</var></span><span>2</span></span></span> &nbsp;|&nbsp; <span class="math"><span class="br">⌈</span>log<sub>2</sub> <var>b</var><span class="br">⌉</span></span> &nbsp;|&nbsp; 1 (taşma yoksa)</td></tr>
+<tr><td>Statik hashing</td><td>kova = <span class="math"><var>h</var>(<var>K</var>) = <var>K</var> mod <var>M</var></span>; dolu kova → taşma zinciri · dinamik: extendible (dizin, global derinlik), linear (kovalar sırayla bölünür)</td></tr>
 <tr><td>RAID</td><td>0 şeritleme (hız) · 1 aynalama (yoğun yazma, güvenlik) · 5 dağıtılmış eşlik (çoğunlukla okuma, 1 disk) · 6 iki eşlik (2 disk)</td></tr>
-    <tr><td>İndeks fan-out</td><td>fo = bfrᵢ = ⌊B / (V + P)⌋</td></tr>
-    <tr><td>Giriş sayısı: birincil (ordering key field, seyrek) / kümeleme (clustering field, seyrek) / ikincil (yoğun)</td><td>b &nbsp;|&nbsp; farklı değer sayısı &nbsp;|&nbsp; r</td></tr>
-    <tr><td>Tek seviyeli indeksle arama</td><td>⌈log₂ bᵢ⌉ + 1</td></tr>
-    <tr><td>Çok seviyeli indeksle arama</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
-    <tr><td>B-ağacı mertebesi (veri işaretçisi her düğümde)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
-    <tr><td>B+-ağacı mertebesi: iç düğüm / yaprak</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
-    <tr><td>Düğüm doluluğu (kök hariç)</td><td>en az ⌈p/2⌉ işaretçi; B+ yaprağında en az ⌈p<sub>leaf</sub>/2⌉ değer · %69 dolulukta ortalama 0,69 · p</td></tr>
-<tr><td>Bloom filtresi (m bit, k hash, n eleman)</td><td>0 varsa kesin yok (FN = 0); hepsi 1 ise muhtemelen var · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup> · en iyi k ≈ (m/n)·ln 2 · silme yok (counting Bloom filter)</td></tr>
+    <tr><td>İndeks fan-out</td><td><span class="math"><var>fo</var> = <var>bfr</var><sub>i</sub> = <span class="br">⌊</span><span class="frac"><span><var>B</var></span><span><var>V</var> + <var>P</var></span></span><span class="br">⌋</span></span></td></tr>
+    <tr><td>Giriş sayısı: birincil (ordering key field, seyrek) / kümeleme (clustering field, seyrek) / ikincil (yoğun)</td><td><span class="math"><var>b</var></span> &nbsp;|&nbsp; farklı değer sayısı &nbsp;|&nbsp; <span class="math"><var>r</var></span></td></tr>
+    <tr><td>Tek seviyeli indeksle arama</td><td><span class="math"><span class="br">⌈</span>log<sub>2</sub> <var>b</var><sub>i</sub><span class="br">⌉</span> + 1</span></td></tr>
+    <tr><td>Çok seviyeli indeksle arama</td><td><span class="math"><var>t</var> + 1, &nbsp; <var>t</var> = <span class="br">⌈</span>log<sub><var>fo</var></sub> <var>r</var><sub>1</sub><span class="br">⌉</span></span></td></tr>
+    <tr><td>B-ağacı mertebesi (veri işaretçisi her düğümde)</td><td><span class="math">(<var>p</var> − 1)(<var>V</var> + <var>P</var><sub>r</sub>) + <var>p</var> · <var>P</var> ≤ <var>B</var></span></td></tr>
+    <tr><td>B+-ağacı mertebesi: iç düğüm / yaprak</td><td><span class="math">(<var>p</var> − 1) · <var>V</var> + <var>p</var> · <var>P</var> ≤ <var>B</var></span> &nbsp;|&nbsp; <span class="math"><var>p</var><sub>leaf</sub>(<var>V</var> + <var>P</var><sub>r</sub>) + <var>P</var> ≤ <var>B</var></span></td></tr>
+    <tr><td>Düğüm doluluğu (kök hariç)</td><td>en az <span class="math"><span class="br">⌈</span><span class="frac"><span><var>p</var></span><span>2</span></span><span class="br">⌉</span></span> işaretçi; B+ yaprağında en az <span class="math"><span class="br">⌈</span><span class="frac"><span><var>p</var><sub>leaf</sub></span><span>2</span></span><span class="br">⌉</span></span> değer · %69 dolulukta ortalama <span class="math">0,69 · <var>p</var></span></td></tr>
+<tr><td>Bloom filtresi (m bit, k hash, n eleman)</td><td>0 varsa kesin yok (FN = 0); hepsi 1 ise muhtemelen var · <span class="math">FP ≈ (1 − <var>e</var><sup>−<span class="frac"><span><var>k</var><var>n</var></span><span><var>m</var></span></span></sup>)<sup><var>k</var></sup></span> · en iyi <span class="math"><var>k</var> ≈ <span class="frac"><span><var>m</var></span><span><var>n</var></span></span> · ln 2</span> · silme yok (counting Bloom filter)</td></tr>
   </tbody>
 </table>
 <p><strong>B+-ağacına ekleme:</strong> yaprak taşarsa ilk ⌈(p<sub>leaf</sub> + 1)/2⌉ değer solda kalır ve soldaki son değer ebeveyne <strong>kopyalanır</strong>; iç düğüm taşarsa ortadaki değer ebeveyne <strong>taşınır</strong>. Arama: K ≤ Kᵢ ise i. işaretçi; arama her zaman yaprakta biter. <strong>B+'dan silme:</strong> yaprak alt sınırın altına düşerse kardeşten ödünç al ve ebeveyndeki ayırıcıyı güncelle; veremiyorsa birleştir ve ayırıcıyı ebeveynden sil (ebeveyn de düşerse yukarı doğru tekrarla).</p>

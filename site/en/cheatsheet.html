@@ -240,20 +240,20 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
 <table class="simple">
   <thead><tr><th>Quantity</th><th>Formula</th></tr></thead>
   <tbody>
-    <tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr>
-    <tr><td>Number of blocks (unspanned / spanned)</td><td>b = ⌈r / bfr⌉ &nbsp;|&nbsp; b = ⌈r · R / B⌉</td></tr>
-    <tr><td>Time to read one block</td><td>s + rd + btt; rd = half a turn (≈ 4.17 ms at 7200 rpm)</td></tr>
-<tr><td>Search: heap (average) / binary on a sorted file / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (without overflow)</td></tr>
-<tr><td>Static hashing</td><td>bucket = h(K) = K mod M; a full bucket → overflow chain · dynamic: extendible (directory, global depth), linear (buckets split in turn)</td></tr>
+    <tr><td>Blocking factor (unspanned)</td><td><span class="math"><var>bfr</var> = <span class="br">⌊</span><span class="frac"><span><var>B</var></span><span><var>R</var></span></span><span class="br">⌋</span></span></td></tr>
+    <tr><td>Number of blocks (unspanned / spanned)</td><td><span class="math"><var>b</var> = <span class="br">⌈</span><span class="frac"><span><var>r</var></span><span><var>bfr</var></span></span><span class="br">⌉</span></span> &nbsp;|&nbsp; <span class="math"><var>b</var> = <span class="br">⌈</span><span class="frac"><span><var>r</var> · <var>R</var></span><span><var>B</var></span></span><span class="br">⌉</span></span></td></tr>
+    <tr><td>Time to read one block</td><td><span class="math"><var>s</var> + <var>rd</var> + <var>btt</var></span>; <span class="math"><var>rd</var></span> = half a turn (≈ 4.17 ms at 7200 rpm)</td></tr>
+<tr><td>Search: heap (average) / binary on a sorted file / hash</td><td><span class="math"><span class="frac"><span><var>b</var></span><span>2</span></span></span> &nbsp;|&nbsp; <span class="math"><span class="br">⌈</span>log<sub>2</sub> <var>b</var><span class="br">⌉</span></span> &nbsp;|&nbsp; 1 (without overflow)</td></tr>
+<tr><td>Static hashing</td><td>bucket = <span class="math"><var>h</var>(<var>K</var>) = <var>K</var> mod <var>M</var></span>; a full bucket → overflow chain · dynamic: extendible (directory, global depth), linear (buckets split in turn)</td></tr>
 <tr><td>RAID</td><td>0 striping (speed) · 1 mirroring (heavy writes, safety) · 5 distributed parity (mostly reads, 1 disk) · 6 two parities (2 disks)</td></tr>
-    <tr><td>Index fan-out</td><td>fo = bfrᵢ = ⌊B / (V + P)⌋</td></tr>
-    <tr><td>Number of entries: primary (ordering key field, sparse) / clustering (clustering field, sparse) / secondary (dense)</td><td>b &nbsp;|&nbsp; number of distinct values &nbsp;|&nbsp; r</td></tr>
-    <tr><td>Search with a single-level index</td><td>⌈log₂ bᵢ⌉ + 1</td></tr>
-    <tr><td>Search with a multilevel index</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
-    <tr><td>B-tree order (data pointers in every node)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
-    <tr><td>B+-tree order: internal node / leaf</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
-    <tr><td>Node occupancy (except the root)</td><td>at least ⌈p/2⌉ pointers; a B+ leaf at least ⌈p<sub>leaf</sub>/2⌉ values · at 69% fill about 0.69 · p</td></tr>
-<tr><td>Bloom filter (m bits, k hashes, n items)</td><td>any 0 ⇒ definitely absent (FN = 0); all 1s ⇒ probably present · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup> · best k ≈ (m/n)·ln 2 · no deletion (counting Bloom filter)</td></tr>
+    <tr><td>Index fan-out</td><td><span class="math"><var>fo</var> = <var>bfr</var><sub>i</sub> = <span class="br">⌊</span><span class="frac"><span><var>B</var></span><span><var>V</var> + <var>P</var></span></span><span class="br">⌋</span></span></td></tr>
+    <tr><td>Number of entries: primary (ordering key field, sparse) / clustering (clustering field, sparse) / secondary (dense)</td><td><span class="math"><var>b</var></span> &nbsp;|&nbsp; number of distinct values &nbsp;|&nbsp; <span class="math"><var>r</var></span></td></tr>
+    <tr><td>Search with a single-level index</td><td><span class="math"><span class="br">⌈</span>log<sub>2</sub> <var>b</var><sub>i</sub><span class="br">⌉</span> + 1</span></td></tr>
+    <tr><td>Search with a multilevel index</td><td><span class="math"><var>t</var> + 1, &nbsp; <var>t</var> = <span class="br">⌈</span>log<sub><var>fo</var></sub> <var>r</var><sub>1</sub><span class="br">⌉</span></span></td></tr>
+    <tr><td>B-tree order (data pointers in every node)</td><td><span class="math">(<var>p</var> − 1)(<var>V</var> + <var>P</var><sub>r</sub>) + <var>p</var> · <var>P</var> ≤ <var>B</var></span></td></tr>
+    <tr><td>B+-tree order: internal node / leaf</td><td><span class="math">(<var>p</var> − 1) · <var>V</var> + <var>p</var> · <var>P</var> ≤ <var>B</var></span> &nbsp;|&nbsp; <span class="math"><var>p</var><sub>leaf</sub>(<var>V</var> + <var>P</var><sub>r</sub>) + <var>P</var> ≤ <var>B</var></span></td></tr>
+    <tr><td>Node occupancy (except the root)</td><td>at least <span class="math"><span class="br">⌈</span><span class="frac"><span><var>p</var></span><span>2</span></span><span class="br">⌉</span></span> pointers; a B+ leaf at least <span class="math"><span class="br">⌈</span><span class="frac"><span><var>p</var><sub>leaf</sub></span><span>2</span></span><span class="br">⌉</span></span> values · at 69% fill about <span class="math">0.69 · <var>p</var></span></td></tr>
+<tr><td>Bloom filter (m bits, k hashes, n items)</td><td>any 0 ⇒ definitely absent (FN = 0); all 1s ⇒ probably present · <span class="math">FP ≈ (1 − <var>e</var><sup>−<span class="frac"><span><var>k</var><var>n</var></span><span><var>m</var></span></span></sup>)<sup><var>k</var></sup></span> · best <span class="math"><var>k</var> ≈ <span class="frac"><span><var>m</var></span><span><var>n</var></span></span> · ln 2</span> · no deletion (counting Bloom filter)</td></tr>
   </tbody>
 </table>
 <p><strong>B+-tree insertion:</strong> if a leaf overflows, the first ⌈(p<sub>leaf</sub> + 1)/2⌉ values stay left and the last left value is <strong>copied</strong> to the parent; if an internal node overflows, its middle value is <strong>moved</strong> to the parent. Search: pointer i if K ≤ Kᵢ; a search always ends in a leaf. <strong>B+ deletion:</strong> if a leaf falls below the minimum, borrow from a sibling and update the parent's separator; if it cannot lend, merge and delete the separator from the parent (repeat upward if the parent underflows too).</p>
