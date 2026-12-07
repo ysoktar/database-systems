@@ -72,9 +72,15 @@ const EMP = [["123456789", "Smith", 5], ["333445555", "Wong", 5], ["453453453", 
         }
       }
     }
+    const recEls = blocks.map((b) => b.map((r) => h("div", { class: "ix-rec" + (raw && (r[T.field] === key) ? " match" : "") }, h("span", { class: T.order === 0 ? "ord" : null }, r[0]), " ", h("span", { class: T.field === 1 ? "ord" : null }, r[1]), " ", h("span", { class: T.order === 2 ? "ord" : null }, String(r[2])))));
     const blockEls = blocks.map((b, i) => h("div", { class: "ix-block" + (read.includes(i) ? " read" : "") },
-      h("div", { class: "ix-bno" }, tl(`Blok ${i + 1}`, `Block ${i + 1}`)),
-      ...b.map((r) => h("div", { class: "ix-rec" + (raw && (r[T.field] === key) ? " match" : "") }, h("span", { class: T.order === 0 ? "ord" : null }, r[0]), " ", h("span", { class: T.field === 1 ? "ord" : null }, r[1]), " ", h("span", { class: T.order === 2 ? "ord" : null }, String(r[2]))))));
+      h("div", { class: "ix-bno" }, tl(`Blok ${i + 1}`, `Block ${i + 1}`)), ...recEls[i]));
+    // the arrow of an entry ends at the record it stands for: the block anchor (primary), the first record with the
+    // value (clustering), or the record itself (secondary, hash)
+    const recOf = (bi, K) => {
+      const j = type === "primary" ? 0 : blocks[bi].findIndex((r) => r[T.field] === K);
+      return recEls[bi][Math.max(0, j)];
+    };
     const links = []; // [dot, target element, highlighted]
     const entryRow = (i, K, P, on, target) => {
       const dot = h("span", { class: "ix-dot" });
@@ -91,22 +97,23 @@ const EMP = [["123456789", "Smith", 5], ["333445555", "Wong", 5], ["453453453", 
       const buckets = [0, 1, 2, 3].map((k) => ({ k, items: entries.map((e, i) => [e, i]).filter(([e]) => hashOf(e[0]) === k) }));
       const els = buckets.map((bk) => h("div", { class: "ix-block ix-iblock" + (hit >= 0 && hashOf(entries[hit][0]) === bk.k ? " read" : "") },
         h("div", { class: "ix-bno" }, tl(`Kova ${bk.k}`, `Bucket ${bk.k}`)),
-        ...bk.items.map(([e, i]) => entryRow("", e[0], tl(`blok ${e[1] + 1}`, `block ${e[1] + 1}`), i === hit, blockEls[e[1]]))));
+        ...bk.items.map(([e, i]) => entryRow("", e[0], tl(`blok ${e[1] + 1}`, `block ${e[1] + 1}`), i === hit, recOf(e[1], e[0])))));
       cols.push(h("div", { class: "ix-col" }, h("div", { class: "ba-label" }, tl("Hash indeks: h(K) = harf sayısı mod 4", "Hash index: h(K) = letters mod 4")), ...els));
     } else {
       // levels: level 1 holds the entries in index blocks of fo; a new level gets one entry per block of the level
       // below (that block's first K), until the top level fits in a single block
-      let lvl = entries.map((e, i) => ({ K: e[0], target: blockEls[e[1]], label: tl(`blok ${e[1] + 1}`, `block ${e[1] + 1}`), on: i === hit }));
+      let lvl = entries.map((e, i) => ({ K: e[0], target: recOf(e[1], e[0]), label: tl(`blok ${e[1] + 1}`, `block ${e[1] + 1}`), on: i === hit }));
       const levels = [];
       for (let n = 1; ; n++) {
         const blks = [];
         for (let i = 0; i < lvl.length; i += fo) blks.push(lvl.slice(i, i + fo));
+        const rowsOf = blks.map((bl, b) => bl.map((x, j) => entryRow(b * fo + j + 1, x.K, x.label, x.on, x.target)));
         const els = blks.map((bl, b) => h("div", { class: "ix-block ix-iblock" + (bl.some((x) => x.on) ? " read" : "") },
-          h("div", { class: "ix-bno" }, tl(`${n}. seviye, blok ${b + 1}`, `Level ${n}, block ${b + 1}`)),
-          ...bl.map((x, j) => entryRow(b * fo + j + 1, x.K, x.label, x.on, x.target))));
+          h("div", { class: "ix-bno" }, tl(`${n}. seviye, blok ${b + 1}`, `Level ${n}, block ${b + 1}`)), ...rowsOf[b]));
         levels.push({ n, els, count: blks.length });
         if (blks.length === 1) break;
-        lvl = blks.map((bl, b) => ({ K: bl[0].K, target: els[b], label: tl(`blok ${b + 1}`, `block ${b + 1}`), on: bl.some((x) => x.on) }));
+        // an upper entry points to a block below; its arrow ends at that block's first entry, whose key it repeats
+        lvl = blks.map((bl, b) => ({ K: bl[0].K, target: rowsOf[b][0], label: tl(`blok ${b + 1}`, `block ${b + 1}`), on: bl.some((x) => x.on) }));
       }
       for (const L of [...levels].reverse()) cols.push(h("div", { class: "ix-col" }, h("div", { class: "ba-label" }, L.n === 1 ? tl("1. seviye (taban)", "Level 1 (base)") : tl(`${L.n}. seviye`, `Level ${L.n}`)), head(), ...L.els));
       const t = levels.length;
@@ -125,13 +132,32 @@ const EMP = [["123456789", "Smith", 5], ["333445555", "Wong", 5], ["453453453", 
     const drawLinks = () => {
       const g = grid.getBoundingClientRect();
       svg.setAttribute("width", g.width); svg.setAttribute("height", g.height); svg.replaceChildren();
-      for (const [dot, target, on] of links) {
+      const NS = "http://www.w3.org/2000/svg";
+      const defs = document.createElementNS(NS, "defs");
+      for (const [id, cls] of [["ixa", "ixa"], ["ixa-on", "ixa on"]]) {
+        const m = document.createElementNS(NS, "marker");
+        for (const [k, v] of Object.entries({ id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" })) m.setAttribute(k, v);
+        const pa = document.createElementNS(NS, "path"); pa.setAttribute("d", "M0,0 L10,5 L0,10 z"); pa.setAttribute("class", cls); m.append(pa); defs.append(m);
+      }
+      svg.append(defs);
+      // geometry of every arrow: from the entry's dot to the left edge of the row it points to
+      const segs = links.map(([dot, target, on]) => {
         const a = dot.getBoundingClientRect(), b = target.getBoundingClientRect();
-        if (b.left <= a.right) continue;
-        const x1 = a.left + a.width / 2 - g.left, y1 = a.top + a.height / 2 - g.top, x2 = b.left - g.left - 2, y2 = b.top + 12 - g.top, mx = (x1 + x2) / 2;
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
-        if (on) path.setAttribute("class", "on");
+        return { x1: a.left + a.width / 2 - g.left, y1: a.top + a.height / 2 - g.top, x2: b.left - g.left - 1, y2: b.top + b.height / 2 - g.top, on };
+      }).filter((sg) => sg.x2 > sg.x1 + 12);
+      // arrows that cross the same gap get separate vertical lanes, ordered so that they do not cross needlessly
+      const gaps = new Map();
+      for (const sg of segs) { const k = Math.round(sg.x2); if (!gaps.has(k)) gaps.set(k, []); gaps.get(k).push(sg); }
+      for (const group of gaps.values()) {
+        group.sort((p, q) => (p.y2 - p.y1) - (q.y2 - q.y1) || p.y1 - q.y1);
+        const left = Math.max(...group.map((sg) => sg.x1)) + 8, right = Math.min(...group.map((sg) => sg.x2)) - 12;
+        group.forEach((sg, k) => { sg.lx = right > left ? left + ((k + 1) * (right - left)) / (group.length + 1) : (sg.x1 + sg.x2) / 2; });
+      }
+      for (const sg of [...segs.filter((x) => !x.on), ...segs.filter((x) => x.on)]) {
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", `M${sg.x1},${sg.y1} H${sg.lx} V${sg.y2} H${sg.x2}`);
+        path.setAttribute("marker-end", `url(#${sg.on ? "ixa-on" : "ixa"})`);
+        if (sg.on) path.setAttribute("class", "on");
         svg.append(path);
       }
     };
