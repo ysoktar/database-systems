@@ -220,7 +220,8 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>1:N</td><td>FK N tarafına; ilişki öznitelikleri de oraya</td></tr>
     <tr><td>M:N, n-li ilişki</td><td>yeni tablo; PK = katılımcıların FK'leri</td></tr>
     <tr><td>Çok değerli öznitelik</td><td>yeni tablo; PK = sahibin PK'sı + değer</td></tr>
-    <tr><td>Özelleştirme</td><td>8A her durumda; 8B yalnızca total; 8C yalnızca disjoint; 8D overlapping de</td></tr>
+    <tr><td>Özelleştirme</td><td>8A her durumda; 8B yalnızca total (overlapping'de üst sınıf öznitelikleri tekrarlanır); 8C yalnızca disjoint; 8D overlapping de</td></tr>
+<tr><td>Kendi kendine 1:N (SUPERVISION)</td><td>aynı tabloya FK: EMPLOYEE.Super_ssn → EMPLOYEE.Ssn</td></tr>
     <tr><td>Kategori</td><td>anahtarlar farklıysa yapay anahtar (surrogate key)</td></tr>
   </tbody>
 </table>
@@ -233,7 +234,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>BCNF</td><td>her X → A için X süper anahtar</td><td>sol tarafı süper anahtar olmayan, sağ tarafı asal bağımlılık</td></tr>
   </tbody>
 </table>
-<p>X⁺ bütün öznitelikleri içeriyorsa X süper anahtardır. Ayrıştırma: X → A ihlalinde X ∪ A ayrılır, eski ilişkiden A çıkarılır. NJB: (R1 ∩ R2) → (R1 − R2) ya da (R1 ∩ R2) → (R2 − R1) ise kayıpsız.</p>
+<ul><li><strong>Kapanış X⁺:</strong> X ile başla, solu kümede olan her okun sağını ekle, büyümeyene kadar tekrarla; X⁺ bütün öznitelikleri içeriyorsa X süper anahtardır.</li><li><strong>Anahtar kısayolu:</strong> hiçbir okun sağında olmayan öznitelik her anahtardadır; yalnız sağda olan hiçbir anahtarda değildir.</li><li><strong>Ayrıştırma:</strong> X → A ihlalinde X ∪ A ayrılır, eski ilişkiden A çıkarılır.</li><li><strong>NJB:</strong> (R1 ∩ R2) → (R1 − R2) ya da (R1 ∩ R2) → (R2 − R1) ise kayıpsız.</li><li><strong>Bağımlılıkların korunması:</strong> her FD bir tablonun içinde kalmalı; 3NF'te hep sağlanabilir, BCNF'te bir FD kaybolabilir (TEACH: {Student, Course} → Instructor).</li></ul>
 
 <h2>Dosyalar ve indeksler</h2>
 <table class="simple">
@@ -241,17 +242,22 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
   <tbody>
     <tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr>
     <tr><td>Blok sayısı (unspanned / spanned)</td><td>b = ⌈r / bfr⌉ &nbsp;|&nbsp; b = ⌈r · R / B⌉</td></tr>
-    <tr><td>Arama: heap (ortalama) / sıralı dosyada ikili / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (taşma yoksa)</td></tr>
+    <tr><td>Bir bloğu okuma süresi</td><td>s + rd + btt; rd = yarım tur (7200 rpm'de ≈ 4,17 ms)</td></tr>
+<tr><td>Arama: heap (ortalama) / sıralı dosyada ikili / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (taşma yoksa)</td></tr>
+<tr><td>Statik hashing</td><td>kova = h(K) = K mod M; dolu kova → taşma zinciri · dinamik: extendible (dizin, global derinlik), linear (kovalar sırayla bölünür)</td></tr>
+<tr><td>RAID</td><td>0 şeritleme (hız) · 1 aynalama (yoğun yazma, güvenlik) · 5 dağıtılmış eşlik (çoğunlukla okuma, 1 disk) · 6 iki eşlik (2 disk)</td></tr>
     <tr><td>İndeks fan-out</td><td>fo = bfrᵢ = ⌊B / (V + P)⌋</td></tr>
-    <tr><td>Giriş sayısı: birincil (seyrek) / yoğun ikincil</td><td>b &nbsp;|&nbsp; r</td></tr>
+    <tr><td>Giriş sayısı: birincil (ordering key field, seyrek) / kümeleme (clustering field, seyrek) / ikincil (yoğun)</td><td>b &nbsp;|&nbsp; farklı değer sayısı &nbsp;|&nbsp; r</td></tr>
     <tr><td>Tek seviyeli indeksle arama</td><td>⌈log₂ bᵢ⌉ + 1</td></tr>
     <tr><td>Çok seviyeli indeksle arama</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
     <tr><td>B-ağacı mertebesi (veri işaretçisi her düğümde)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
     <tr><td>B+-ağacı mertebesi: iç düğüm / yaprak</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
-    <tr><td>Bloom filtresi (m bit, k hash, n eleman)</td><td>0 varsa kesin yok (FN = 0); hepsi 1 ise muhtemelen var · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup></td></tr>
+    <tr><td>Düğüm doluluğu (kök hariç)</td><td>en az ⌈p/2⌉ işaretçi; B+ yaprağında en az ⌈p<sub>leaf</sub>/2⌉ değer · %69 dolulukta ortalama 0,69 · p</td></tr>
+<tr><td>Bloom filtresi (m bit, k hash, n eleman)</td><td>0 varsa kesin yok (FN = 0); hepsi 1 ise muhtemelen var · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup> · en iyi k ≈ (m/n)·ln 2 · silme yok (counting Bloom filter)</td></tr>
   </tbody>
 </table>
-<p>B+-ağacına ekleme: yaprak taşarsa ilk ⌈(p<sub>leaf</sub> + 1)/2⌉ değer solda kalır ve soldaki son değer ebeveyne <strong>kopyalanır</strong>; iç düğüm taşarsa ortadaki değer ebeveyne <strong>taşınır</strong>. Arama: K ≤ Kᵢ ise i. işaretçi; arama her zaman yaprakta biter.</p>
+<p><strong>B+-ağacına ekleme:</strong> yaprak taşarsa ilk ⌈(p<sub>leaf</sub> + 1)/2⌉ değer solda kalır ve soldaki son değer ebeveyne <strong>kopyalanır</strong>; iç düğüm taşarsa ortadaki değer ebeveyne <strong>taşınır</strong>. Arama: K ≤ Kᵢ ise i. işaretçi; arama her zaman yaprakta biter. <strong>B+'dan silme:</strong> yaprak alt sınırın altına düşerse kardeşten ödünç al ve ebeveyndeki ayırıcıyı güncelle; veremiyorsa birleştir ve ayırıcıyı ebeveynden sil (ebeveyn de düşerse yukarı doğru tekrarla).</p>
+<p><strong>B-ağacı:</strong> her değer bir kez, veri işaretçisiyle; bölünmede ortadaki anahtar yukarı <strong>taşınır</strong>. İç düğümden silme: yerine öncel (sol alt ağacın en büyüğü) ya da ardıl konur. Ödünç alma ebeveyn üzerinden yapılır (ayırıcı iner, kardeşin değeri çıkar); birleştirmede ebeveyndeki ayırıcı düğüme <strong>iner</strong>.</p>
 
 <h2>Transaction'lar</h2>
 <table class="simple">
@@ -261,7 +267,9 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>Çakışma</td><td>farklı transaction, aynı öğe, en az biri yazma</td></tr>
     <tr><td>Serileştirilebilir</td><td>öncelik grafında döngü yok; topolojik sıra = eşdeğer seri sıra</td></tr>
     <tr><td>Kurtarılabilir ⊃ cascadeless ⊃ strict</td><td>okuyan yazandan sonra commit · yalnızca commit olmuş değer okunur · yazan bitmeden erişim yok</td></tr>
-    <tr><td>İzolasyon seviyeleri</td><td>READ UNCOMMITTED (kirli okuma) · READ COMMITTED (tekrarlanamayan okuma) · REPEATABLE READ (hayalet) · SERIALIZABLE (hiçbiri)</td></tr>
+    <tr><td>Eşzamanlılık sorunları</td><td>kayıp güncelleme (ikinci yazma birinciyi siler) · kirli okuma (geri alınacak değer okunur) · yanlış özet · tekrarlanamayan okuma</td></tr>
+<tr><td>Log ve kurtarma</td><td>commit olmayanların yazmaları geri alınır (UNDO, eski değer), commit olanlarınki yeniden yapılır (REDO, yeni değer); checkpoint taranacak log'u kısaltır</td></tr>
+<tr><td>İzolasyon seviyesinin <em>izin verdiği</em> sorunlar</td><td>READ UNCOMMITTED: kirli, tekrarlanamayan, hayalet · READ COMMITTED: tekrarlanamayan, hayalet · REPEATABLE READ: hayalet · SERIALIZABLE: hiçbiri</td></tr>
   </tbody>
 </table>
 <p class="muted"><strong>PHP (Ch 11)</strong> <span class="badge offslides">Finalde yok</span> — <code>'…$x…'</code> olduğu gibi, <code>"…$x…"</code> değişkeni yerleştirir, <code>.</code> birleştirir; <code>$_POST['ad']</code> formdaki değer; <code>DB::connect</code>, <code>$d-&gt;query(sql, array(…))</code> placeholder'larla (<code>?</code>), <code>while ($r = $q-&gt;fetchRow())</code>, <code>$d-&gt;getAll(sql)</code>.</p>
