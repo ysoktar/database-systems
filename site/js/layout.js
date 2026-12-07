@@ -380,7 +380,7 @@ function linkTerms(content, pageEntries) {
   // Turkish words take suffixes (DBMS'in, veritabanlarının); English takes plurals.
   const tail = EN ? "(?:'s|s|es)?(?![\\p{L}\\d])" : "(?:['’][\\p{L}]*|[\\p{L}]{0,7})?(?![\\p{L}\\d])";
   const re = new RegExp(`(?<![\\p{L}\\d])(?:${[...byForm.values()].map((x) => esc(x.f)).join("|")})${tail}`, "giu");
-  const SKIP = "pre, code, a, button, label, h1, h2, h3, h4, summary, select, textarea, .term-box, .term, .sqlbox, .stepper, figure, svg, .decide, div[id], table.bcmp, .kicker";
+  const SKIP = "pre, code, a, button, label, h1, h2, h3, h4, summary, select, textarea, .term-box, .term, .sqlbox, .stepper, figure, svg, .decide, div[id], table.bcmp, .kicker, .math, .math-block";
   const OK = "p, li, td, dd, .callout";
   const marked = new WeakMap();
   const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
