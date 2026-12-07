@@ -554,13 +554,35 @@ import { decidePlayer, calcSteps } from "../lib/decide.js";
     const addIn = h("input", { type: "text", size: 10, value: "Wallace", "aria-label": tl("Eklenecek değer", "Value to insert") });
     const qIn = h("input", { type: "text", size: 10, value: "Borg", "aria-label": tl("Sorgulanacak değer", "Value to query") });
     const out = h("div");
+    // The false-positive estimate written as mathematics, one step per line: the formula, the numbers put in,
+    // the exponent, e to that power, the base, and the result.
+    const num = (x, d) => tl(x.toFixed(d).replace(".", ","), x.toFixed(d));
+    const frac = (a, b) => h("span", { class: "frac" }, h("span", {}, a), h("span", {}, b));
+    const v = (x) => h("var", {}, x);
+    const fpMath = (n) => {
+      if (!n) return h("div", { class: "math-block" }, h("div", { class: "math-line" }, h("span", { class: "math-lhs" }, v("p")), " = 0  ", h("span", { class: "math-note" }, tl("(küme boş: hiçbir bit 1 değil)", "(the set is empty: no bit is 1)"))));
+      const x = (K * n) / M, ex = Math.exp(-x), base = 1 - ex, fp = Math.pow(base, K);
+      const line = (lhs, ...rhs) => h("div", { class: "math-line" }, h("span", { class: "math-lhs" }, lhs), ...rhs);
+      return h("div", { class: "math-block", role: "math", "aria-label": tl(`Yanlış pozitif olasılığı yaklaşık yüzde ${num(100 * fp, 1)}`, `False-positive probability about ${num(100 * fp, 1)} percent`) },
+        line(h("span", {}, v("p"), " ≈"), "(1 − ", v("e"), h("sup", {}, "−", frac([v("k"), v("n")], v("m"))), ")", h("sup", {}, v("k")),
+          h("span", { class: "math-note" }, tl("yanlış pozitif olasılığı", "false-positive probability"))),
+        line("=", "(1 − ", v("e"), h("sup", {}, "−", frac(`${K}·${n}`, String(M))), ")", h("sup", {}, String(K)),
+          h("span", { class: "math-note" }, `k = ${K}, n = ${n}, m = ${M}`)),
+        line("=", "(1 − ", v("e"), h("sup", {}, `−${num(x, 4)}`), ")", h("sup", {}, String(K))),
+        line("=", `(1 − ${num(ex, 4)})`, h("sup", {}, String(K)),
+          h("span", { class: "math-note" }, [v("e"), h("sup", {}, `−${num(x, 4)}`), ` ≈ ${num(ex, 4)}`])),
+        line("=", num(base, 4), h("sup", {}, String(K))),
+        line("≈", h("strong", {}, `${num(fp, 4)} ≈ ${tl("%" + num(100 * fp, 1), num(100 * fp, 1) + "%")}`),
+          h("span", { class: "math-note" }, tl("bu kadar eleman varken eklenmemiş bir değerin \"muhtemelen var\" çıkma olasılığı", "the chance that a value never inserted comes out \"probably present\" with this many items"))));
+    };
     const draw = () => {
       const q = qIn.value.trim(), qp = q ? pos(q) : [];
       const all = q && qp.every((p) => bits[p]), inSet = set.includes(q);
-      const n = set.length, fp = Math.pow(1 - Math.exp((-K * n) / M), K);
+      const n = set.length;
       out.replaceChildren(
         h("div", { class: "bloom-bits" }, ...bits.map((b, i) => h("span", { class: "bloom-bit" + (b ? " one" : "") + (qp.includes(i) ? " q" : "") }, h("span", { class: "bloom-i" }, String(i)), String(b)))),
-        h("p", { class: "small" }, tl(`Kümede (${n}): ${set.join(", ")}. m = ${M} bit, k = ${K}. Yanlış pozitif olasılığı ≈ (1 − e^(−${K}·${n}/${M}))^${K} = %${(100 * fp).toFixed(1)}.`, `In the set (${n}): ${set.join(", ")}. m = ${M} bits, k = ${K}. False positive rate ≈ (1 − e^(−${K}·${n}/${M}))^${K} = ${(100 * fp).toFixed(1)}%.`)),
+        h("p", { class: "small" }, tl(`Kümede (${n}): ${set.join(", ") || "—"}. m = ${M} bit, k = ${K} hash fonksiyonu, n = ${n} eleman.`, `In the set (${n}): ${set.join(", ") || "—"}. m = ${M} bits, k = ${K} hash functions, n = ${n} items.`)),
+        fpMath(n),
         q ? h("div", { class: `res-msg ${!all ? "ok" : inSet ? "ok" : "warn"}`, style: { fontFamily: "inherit" } },
           tl(`h(${q}) → bitler ${qp.join(", ")}: ${qp.map((p) => bits[p]).join(", ")}. `, `h(${q}) → bits ${qp.join(", ")}: ${qp.map((p) => bits[p]).join(", ")}. `),
           !all ? tl("En az bir bit 0: kesinlikle yok; disk okunmaz.", "At least one bit is 0: definitely not there; the disk is not read.")
