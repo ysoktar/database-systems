@@ -1033,7 +1033,7 @@ table.anomaly td.cell-warn { background: var(--warn-wash); }
 .ix-block.hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
 .ix-block.read { border-color: var(--good); background: var(--ok-wash); }
 .ix-bno { font-family: var(--font); font-size: 0.72rem; font-weight: 700; color: var(--text-2); }
-.ix-rec { padding: 1px 0; }
+.ix-rec { padding: 1px 0 1px 8px; }
 .ix-rec .ord { font-weight: 700; color: var(--pk); }
 .ix-rec.match { background: var(--accent-wash); border-radius: 3px; }
 .bt-wrap { overflow-x: auto; margin: 4px 0 8px; }
@@ -1219,7 +1219,7 @@ dl.term-glance dd { margin: 0 0 4px 0; }
 h2.term-flash, h3.term-flash { background: var(--accent-wash, rgba(255, 200, 0, .25)); transition: background .4s; }
 
 /* Ch 17: index entries as <K(i), P(i)> with arrows to the blocks they point to */
-.ix-grid { position: relative; column-gap: 46px; }
+.ix-grid { position: relative; column-gap: 64px; }
 @media (max-width: 700px) { .ix-grid { grid-template-columns: minmax(0, 1fr) !important; } }
 .ix-entry { display: grid; grid-template-columns: 1.6em 1fr auto; gap: 6px; align-items: center; }
 .ix-entry.ix-head { background: none; border-color: transparent; font-weight: 700; color: var(--text-2); padding-top: 0; padding-bottom: 0; }
@@ -1230,7 +1230,10 @@ h2.term-flash, h3.term-flash { background: var(--accent-wash, rgba(255, 200, 0, 
 .ix-iblock { padding: 4px 6px; margin-bottom: 6px; }
 .ix-iblock .ix-entry { margin-bottom: 3px; }
 svg.ix-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
-svg.ix-links path { fill: none; stroke: var(--text-2); stroke-width: 1.2; opacity: .55; }
+svg.ix-links path { fill: none; stroke: var(--text-2); stroke-width: 1.2; opacity: .6; stroke-linejoin: round; }
+svg.ix-links marker path { opacity: 1; stroke: none; }
+svg.ix-links .ixa { fill: var(--text-2); }
+svg.ix-links .ixa.on { fill: var(--accent); }
 svg.ix-links path.on { stroke: var(--accent); stroke-width: 2.2; opacity: 1; }
 
 /* Ch 17: node structures */
