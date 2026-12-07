@@ -1417,3 +1417,16 @@ pre.algebra, pre.code-block, .table-wrap { overflow-x: auto; -webkit-overflow-sc
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* ---------- zero to final: progress ---------- */
+.z-progress { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; margin: 1rem 0 1.25rem; }
+.z-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.z-label { margin: 0; color: var(--text-2); }
+.z-bar { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; margin: 8px 0; }
+.z-bar span { display: block; height: 100%; width: 0; background: var(--good); transition: width .3s ease; }
+@media (prefers-reduced-motion: reduce) { .z-bar span { transition: none; } }
+.z-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.z-steps li a { display: inline-block; font-size: 0.8rem; padding: 2px 9px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-2); text-decoration: none; }
+.z-steps li.done a { border-color: var(--good); background: var(--ok-wash); color: var(--good-text); }
+.z-check { display: flex; gap: 8px; align-items: center; margin: 1.25rem 0 2rem; padding: 10px 12px; border: 1px dashed var(--border-strong); border-radius: var(--radius); font-weight: 600; cursor: pointer; }
+.z-check input { width: 18px; height: 18px; accent-color: var(--good); }

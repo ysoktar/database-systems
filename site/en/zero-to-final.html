@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero to final · Database Systems</title>
+<meta name="description" content="Every final-exam topic for someone starting from zero: in each module a plain explanation, a small example, step-by-step solved exam questions and interactive check questions right after (relational algebra, mapping, normalization, files, indexes, B+-trees, the Bloom filter, transactions and SQL).">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/theme-init.js"></script>
+<script type="module" src="../js/pages/zero-to-final.js"></script>
+</head>
+<body data-page="zero-to-final">
+<main><div class="content">
+
+<h1>Zero to final</h1>
+<p class="lead">One page that assumes you know nothing and teaches every final-exam topic in order. Each module explains the topic in plain words, then solves exam-style questions step by step, and finally tests you with short questions.</p>
+
+<div id="z-progress"></div>
+
+<div class="callout note" data-label="Scope: where to spend your time"><ul><li><strong>Highest yield (post-midterm, 100% in scope):</strong> relational algebra (Ch 8), ER/EER-to-relational mapping (Ch 9), normalization (Ch 14), files and hashing (Ch 16), indexes, B/B+-trees and the Bloom filter (Ch 17), transactions (Ch 20).</li><li><strong>Targeted (pre-midterm):</strong> ER/EER (Ch 3–4), constraints (Ch 5) and a few SQL questions (Ch 6–7).</li><li><strong>Low priority:</strong> Ch 1–2 (one paragraph in Module 0).</li><li><strong>Out of scope:</strong> Ch 11 (PHP) is not in the final and is not on this page.</li></ul></div>
+
+<div class="callout key"><p><strong>How to use it:</strong> in each module first read the plain explanation, then try the <em>Solved question</em> yourself before opening it and comparing with the step-by-step solution; finally answer the <em>Check yourself</em> questions. When you understand a module, tick <em>I understand</em> at its end; the bar at the top shows your progress. The SQL boxes run on a real MySQL: press ▶ Run.</p></div>
+
+<h2 id="m0">Module 0 · Basics: tables, keys, NULL, constraints</h2>
+
+<p>A <strong>database</strong> is an organized collection of related data; the software that manages it is a <strong>DBMS</strong> (MySQL, PostgreSQL, Oracle). In the relational model data lives in <strong>tables</strong>. In the book's words a table is a <em>relation</em>, a row a <em>tuple</em>, a column an <em>attribute</em>, and the set of values a column may take its <em>domain</em>. A table's structure (name, columns, types) is its <strong>schema</strong> and rarely changes; its current rows are its <strong>state</strong> and change with every INSERT/DELETE/UPDATE.</p>
+
+<p>The one idea you need from Ch 1–2: in a DBMS programs do not know <em>how data is stored</em> (data independence). Adding an index does not change programs (physical independence); adding a column to a table does not change programs that do not use it (logical independence).</p>
+
+<table class="simple"><thead><tr><th>Concept</th><th>In plain words</th><th>COMPANY example</th></tr></thead><tbody><tr><td>Superkey</td><td>A set of columns that identifies a row on its own</td><td>{Ssn}, {Ssn, Lname}</td></tr><tr><td>Candidate key</td><td>A minimal superkey: drop any column and it stops being a key</td><td>{Ssn}</td></tr><tr><td>Primary key</td><td>The chosen candidate key; underlined, never NULL</td><td>EMPLOYEE.Ssn</td></tr><tr><td>Foreign key</td><td>A column that refers to another table's primary key</td><td>EMPLOYEE.Dno → DEPARTMENT.Dnumber</td></tr><tr><td>NULL</td><td>Unknown or not applicable; not 0 and not an empty string</td><td>Borg's Super_ssn</td></tr></tbody></table>
+
+<p>There are four integrity constraints, and the exam asks "which one does this operation violate?":</p>
+
+<ul><li><strong>Domain:</strong> a value must fit the column's type (no 'abc' in Salary).</li><li><strong>Key:</strong> no two rows may have the same key value.</li><li><strong>Entity integrity:</strong> no part of the primary key may be NULL.</li><li><strong>Referential integrity:</strong> a foreign key is either NULL or a value that really exists in the table it refers to.</li></ul>
+
+<p>INSERT can violate all four. DELETE can only violate referential integrity (when other rows refer to the deleted one); the DBMS rejects the deletion (RESTRICT), deletes the referring rows too (CASCADE) or sets their foreign key to NULL (SET NULL). UPDATE can violate key or referential integrity, depending on the column changed.</p>
+
+<details class="disclosure"><summary>Solved question · Find the keys</summary><div class="disclosure-body"><p><strong>Question:</strong> in COURSE_OFFER(Course_no, Section, Semester, Instructor, Room, Time) each section of a course is offered once a semester; a room is given to one section at a given time in a semester; an instructor is in one place at a given time in a semester. What are the candidate keys?</p><ol><li>"A section is offered once a semester" → {Course_no, Section, Semester} identifies a row.</li><li>"A room goes to one section at a time" → {Semester, Room, Time} does too.</li><li>"An instructor is in one place at a time" → {Semester, Instructor, Time} does too.</li><li>Minimal? {Room, Time} is not enough (the room is used at the same time in other semesters); every column is needed.</li></ol><p><strong>Answer:</strong> three candidate keys. {Course_no, Section, Semester} is chosen as the primary key; the other two are protected with UNIQUE. {Course_no, Section, Semester, Room} is a superkey but not a candidate key (not minimal).</p></div></details>
+
+<details class="disclosure"><summary>Solved question · Which constraint is violated?</summary><div class="disclosure-body"><p><strong>Question:</strong> which constraint does each of these operations on COMPANY violate? Run the boxes to see the DBMS's answer.</p><p>1) Inserting a new employee with an existing Ssn → <strong>key constraint</strong>.</p><pre class="sql run" data-expect-error data-title="Key constraint">INSERT INTO EMPLOYEE VALUES ('Ali','K','Demir','123456789','1990-01-01','Ankara','M',30000,NULL,5);</pre><p>2) Inserting a WORKS_ON row for the non-existent project 50 → <strong>referential integrity</strong>.</p><pre class="sql run" data-expect-error data-title="Referential integrity (insert)">INSERT INTO WORKS_ON VALUES ('999887777', 50, 10);</pre><p>3) Deleting department 4, which has employees → <strong>referential integrity</strong>; MySQL's default is to reject it (RESTRICT).</p><pre class="sql run" data-expect-error data-title="Referential integrity (delete)">DELETE FROM DEPARTMENT WHERE Dnumber = 4;</pre></div></details>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="1">
+  <p>Which is always true?</p>
+  <ol><li data-why="Right: a candidate key is a superkey that is minimal.">Every candidate key is a superkey.</li><li data-why="No: {Ssn, Lname} is a superkey but not minimal.">Every superkey is a candidate key.</li><li data-why="No: COURSE_OFFER has three candidate keys.">A table can have only one candidate key.</li><li data-why="No: a foreign key may be NULL (Borg&#x27;s Super_ssn); a primary key may not.">A foreign key can never be NULL.</li></ol>
+  <div class="explain">A superkey identifies a row; a candidate key is a minimal such set. So every candidate key is a superkey, not the other way round.</div>
+</div>
+
+<div class="quiz" data-answer="3">
+  <p>Which constraint does <code>INSERT INTO DEPENDENT VALUES (NULL, 'Ayse', 'F', '2010-05-05', 'Daughter')</code> violate? (DEPENDENT's primary key is (Essn, Dependent_name))</p>
+  <ol><li data-why="No other row has this key; the problem is the NULL.">Key constraint</li><li data-why="A NULL foreign key does not break referential integrity; but Essn is also part of the primary key.">Referential integrity</li><li data-why="Right: Essn is part of the primary key and cannot be NULL.">Entity integrity</li><li data-why="The values have the right types.">Domain constraint</li></ol>
+  <div class="explain">No part of a primary key may be NULL: that is entity integrity. In weak-entity tables the foreign key is also part of the primary key, which is why this question comes up often.</div>
+</div>
+
+<h2 id="m1">Module 1 · ER and EER diagrams and mapping them to tables</h2>
+
+<p>An ER diagram turns a requirements text into a picture: <strong>entities</strong> (things: EMPLOYEE, DEPARTMENT), their <strong>attributes</strong> and the <strong>relationships</strong> between them. The picture is then turned into tables by a fixed algorithm (Ch 9). Learn the symbols first:</p>
+
+<table class="simple"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>Rectangle</td><td>Entity type</td></tr><tr><td>Double rectangle</td><td>Weak entity: no key of its own, depends on an owner</td></tr><tr><td>Diamond / double diamond</td><td>Relationship / identifying relationship (ties a weak entity to its owner)</td></tr><tr><td>Oval · double oval · dashed oval</td><td>Attribute · multivalued · derived (e.g. Age)</td></tr><tr><td>Underlined · dashed underline</td><td>Key · partial key of a weak entity</td></tr><tr><td>1, N, M labels</td><td>Cardinality: 1:1, 1:N, M:N</td></tr><tr><td>Single line · double line</td><td>Partial participation · total participation: every entity must take part</td></tr><tr><td>Circle with d / o</td><td>EER specialization: disjoint / overlapping subclasses</td></tr><tr><td>Circle with ∪</td><td>Category (union type): a subset of the union of different superclasses</td></tr></tbody></table>
+
+<p>The four marks of a weak entity: a double rectangle, a double diamond (identifying relationship), a double line from the weak side (total participation) and a partial key with a dashed underline. What identifies a weak entity is its owner's key + the partial key.</p>
+
+<p>The <strong>mapping algorithm</strong> (Ch 9) turns each construct into tables by a fixed rule:</p>
+
+<table class="simple"><thead><tr><th>Step</th><th>Construct</th><th>What happens?</th></tr></thead><tbody><tr><td>1</td><td>Strong entity</td><td>Its own table; simple attributes become columns, its key the primary key. Composite attributes are split; derived ones are not stored.</td></tr><tr><td>2</td><td>Weak entity</td><td>Its own table + the owner's key (foreign key); primary key = owner's key + partial key.</td></tr><tr><td>3</td><td>1:1</td><td>One side's key goes into the other as a foreign key; prefer the side that participates totally.</td></tr><tr><td>4</td><td>1:N</td><td>The 1 side's key goes into the N side's table. A recursive 1:N (SUPERVISION) adds a foreign key to the same table: EMPLOYEE.Super_ssn.</td></tr><tr><td>5</td><td>M:N</td><td>A new table: both sides' keys (together the primary key) + the relationship's attributes.</td></tr><tr><td>6</td><td>Multivalued attribute</td><td>A new table: the owner's key + the value, both together the primary key.</td></tr><tr><td>7</td><td>n-ary relationship (n > 2)</td><td>A new table: all participants' keys + attributes.</td></tr><tr><td>8A–8D</td><td>Specialization</td><td>8A: a table for the superclass and each subclass. 8B: subclasses only (only for disjoint and total). 8C: one table + a type column (disjoint only). 8D: one table + a flag per subclass (fits overlapping too).</td></tr><tr><td>9</td><td>Category</td><td>A new surrogate key for the category; added to each superclass as a foreign key.</td></tr></tbody></table>
+
+<details class="disclosure"><summary>Solved question · From requirements to tables (Steps 1–6)</summary><div class="disclosure-body"><p><strong>Question:</strong> A car rental company: each <em>branch</em> has a number, an address and several phones. Each <em>car</em> is identified by its plate; its model and year are kept; it is registered at one branch. For <em>customers</em> the licence number, name and birth date are kept; age is computed from the birth date. A customer rents a car between given dates. Each car's <em>services</em> are numbered (1st, 2nd, …) with a date and cost. Build the ER and map it to tables.</p><p><strong>1. ER:</strong> BRANCH(<u>Branch_no</u>, Address, Phones multivalued), CAR(<u>Plate</u>, Model, Year), CUSTOMER(<u>License_no</u>, Name, Birth_date, Age derived), weak SERVICE(partial key Service_no, Date, Cost). Relationships: CAR N:1 BRANCH (CAR total), CUSTOMER M:N CAR (RENTS: Start_date, End_date), CAR 1:N SERVICE (identifying, SERVICE total).</p><p><strong>2. Mapping:</strong></p><ul><li>Step 1: BRANCH(<u>Branch_no</u>, Address), CAR(<u>Plate</u>, Model, Year), CUSTOMER(<u>License_no</u>, Name, Birth_date). Age is not stored.</li><li>Step 2: SERVICE(<u>Plate</u>, <u>Service_no</u>, Date, Cost); Plate → CAR.</li><li>Step 4: Branch_no goes into CAR (→ BRANCH), NOT NULL because of total participation.</li><li>Step 5: RENTS(<u>License_no</u>, <u>Plate</u>, <u>Start_date</u>, End_date). Start_date joins the key, since the same customer can rent the same car again.</li><li>Step 6: BRANCH_PHONE(<u>Branch_no</u>, <u>Phone</u>).</li></ul></div></details>
+
+<details class="disclosure"><summary>Solved question · EER specialization: 8A–8D and a recursive relationship</summary><div class="disclosure-body"><p><strong>Question:</strong> VEHICLE(<u>Vehicle_id</u>, Price) → {CAR(Max_speed), TRUCK(Tonnage)}, disjoint and total. Map it with the four options. Also, how is SUPERVISION on EMPLOYEE (one supervisor, N employees) mapped?</p><ul><li><strong>8A:</strong> VEHICLE(<u>Vehicle_id</u>, Price), CAR(<u>Vehicle_id</u>, Max_speed), TRUCK(<u>Vehicle_id</u>, Tonnage); the subclass tables' Vehicle_id is a foreign key to VEHICLE.</li><li><strong>8B:</strong> CAR(<u>Vehicle_id</u>, Price, Max_speed), TRUCK(<u>Vehicle_id</u>, Price, Tonnage). Fits only because it is total and disjoint.</li><li><strong>8C:</strong> VEHICLE(<u>Vehicle_id</u>, Price, Max_speed, Tonnage, Vehicle_type); the columns of the other subclass stay NULL.</li><li><strong>8D:</strong> VEHICLE(<u>Vehicle_id</u>, Price, Max_speed, Tonnage, Car_flag, Truck_flag).</li></ul><p>If the specialization were overlapping, 8C (one type column cannot show two types) and 8B (shared attributes repeat) would not fit.</p><p><strong>SUPERVISION:</strong> a recursive 1:N; by Step 4 Super_ssn is added to EMPLOYEE as a foreign key to EMPLOYEE.Ssn. Borg has no supervisor, so his Super_ssn is NULL.</p></div></details>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="3">
+  <p>Where does an attribute of an M:N relationship (Hours on WORKS_ON) go?</p>
+  <ol><li data-why="An employee has separate hours on each project; EMPLOYEE can hold one value.">Into EMPLOYEE</li><li data-why="The same problem holds on the other side.">Into PROJECT</li><li data-why="Right: Hours belongs to an (employee, project) pair: WORKS_ON(Essn, Pno, Hours).">Into the new table made for the relationship</li><li data-why="Mapping puts every attribute into some table.">Nowhere; it is not stored</li></ol>
+  <div class="explain">An M:N always becomes a new table and the relationship's attributes go there (Step 5).</div>
+</div>
+
+<div class="quiz" data-answer="3">
+  <p>If a specialization is <em>overlapping and partial</em>, which option fits?</p>
+  <ol><li data-why="With partial, entities without a subclass end up in no table.">8B</li><li data-why="A single type column cannot show an entity in two subclasses.">8C</li><li data-why="Right: a separate flag per subclass lets one entity be in several subclasses.">8D</li><li data-why="8A and 8D fit.">None</li></ol>
+  <div class="explain">8B fits only disjoint and total, 8C only disjoint. 8A and 8D always work.</div>
+</div>
+
+<h2 id="m2">Module 2 · The SQL you need for the final</h2>
+
+<p>A SELECT is evaluated not in the order it is written but in this order: <strong>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</strong>. This order explains many traps: WHERE looks at single rows before grouping, so conditions on aggregates (COUNT, SUM, AVG) go into HAVING; an alias given in SELECT does not exist yet in WHERE.</p>
+
+<p><strong>NULL and three-valued logic:</strong> every comparison with NULL (<code>=</code>, <code>&lt;&gt;</code>, <code>&gt;</code>) gives UNKNOWN, and WHERE keeps only TRUE rows. So <code>= NULL</code> returns no row; the right form is <code>IS NULL</code>.</p>
+
+<pre class="sql run" data-title="Comparing with NULL: = NULL is empty, IS NULL finds Borg">SELECT Fname, Lname FROM EMPLOYEE WHERE Super_ssn = NULL;
+SELECT Fname, Lname FROM EMPLOYEE WHERE Super_ssn IS NULL;</pre>
+
+<p><strong>INNER and LEFT JOIN:</strong> INNER JOIN keeps only matching rows. LEFT JOIN keeps every row on the left; without a match the right side's columns are NULL. So "each employee's number of dependents, with 0 for those who have none" needs LEFT JOIN and <code>COUNT(column)</code>: <code>COUNT(*)</code> also counts the row of NULLs and gives 1 instead of 0.</p>
+
+<p><strong>EXISTS and "all" questions:</strong> <code>EXISTS (subquery)</code> is TRUE if the subquery returns at least one row. If the subquery uses a column of the outer query it is <em>correlated</em> and runs again for every outer row. Questions like "those who work on <em>all</em> of X's projects" are written with a double NOT EXISTS: "there is no project of X's that this person does not work on."</p>
+
+<p><strong>Views and triggers:</strong> a view is a stored query, queried like a virtual table; a view with an aggregate or GROUP BY cannot be updated. A trigger is an event–condition–action rule: when an INSERT/UPDATE/DELETE happens and the condition holds, the action runs.</p>
+
+<details class="disclosure"><summary>Solved question · The LEFT JOIN and COUNT trap</summary><div class="disclosure-body"><p><strong>Question:</strong> Each employee's name and number of dependents; employees without dependents should show 0.</p><ol><li>Employees without dependents are needed too, so <strong>LEFT JOIN</strong>, not INNER.</li><li>Group by employee: <code>GROUP BY E.Ssn, …</code>.</li><li>Count with <code>COUNT(D.Essn)</code>, which skips NULLs. The box shows both counts side by side: for employees without dependents COUNT(*) is 1 and COUNT(D.Essn) is 0.</li></ol><pre class="sql run" data-title="Answer: LEFT JOIN and two counts">SELECT E.Fname, E.Lname, COUNT(D.Essn) AS Deps, COUNT(*) AS Rows_counted
+FROM   EMPLOYEE E LEFT JOIN DEPENDENT D ON D.Essn = E.Ssn
+GROUP BY E.Ssn, E.Fname, E.Lname;</pre></div></details>
+
+<details class="disclosure"><summary>Solved question · "All" with NOT EXISTS</summary><div class="disclosure-body"><p><strong>Question:</strong> The Ssns of employees who work on <em>every</em> project John Smith (Ssn 123456789) works on.</p><ol><li>Rephrase it: "there is <em>no</em> project of Smith's that this person does not work on."</li><li>The outer NOT EXISTS scans Smith's projects (S). The inner NOT EXISTS checks whether the person (W) works on that project.</li><li>Smith works on 1 and 2; the people on both are Smith himself and Joyce English.</li></ol><pre class="sql run" data-title="Answer: double NOT EXISTS">SELECT DISTINCT W.Essn
+FROM   WORKS_ON W
+WHERE  NOT EXISTS (SELECT S.Pno FROM WORKS_ON S
+                   WHERE S.Essn = '123456789'
+                     AND NOT EXISTS (SELECT * FROM WORKS_ON X
+                                     WHERE X.Essn = W.Essn AND X.Pno = S.Pno));</pre></div></details>
+
+<pre class="sql run" data-title="Try it: departments with at least 3 employees (GROUP BY + HAVING)">SELECT Dno, COUNT(*) AS Emps, AVG(Salary) AS Avg_salary
+FROM   EMPLOYEE
+GROUP BY Dno
+HAVING COUNT(*) &gt;= 3;</pre>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="2">
+  <p>COMPANY has 8 employees and only Borg's Super_ssn is NULL. What does <code>SELECT COUNT(Super_ssn) FROM EMPLOYEE;</code> return?</p>
+  <ol><li data-why="COUNT(*) counts rows; COUNT(column) counts non-NULL values.">8</li><li data-why="Right: COUNT(column) skips NULLs: 8 − 1 = 7.">7</li><li data-why="Only one value is NULL; the others are counted.">1</li><li data-why="NULLs cause no error; they are skipped.">An error</li></ol>
+  <div class="explain">Aggregate functions skip NULLs; only COUNT(*) counts every row.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>Where does the condition "departments whose average salary is above 32 000" go?</p>
+  <ol><li data-why="WHERE runs before grouping; aggregates cannot be used there.">WHERE AVG(Salary) > 32000</li><li data-why="Right: conditions on groups go into HAVING.">HAVING AVG(Salary) > 32000</li><li data-why="ORDER BY only sorts; it drops no rows.">ORDER BY AVG(Salary) > 32000</li><li data-why="That just produces a TRUE/FALSE column; it filters nothing.">SELECT AVG(Salary) > 32000</li></ol>
+  <div class="explain">In the order FROM → WHERE → GROUP BY → HAVING → SELECT, aggregate values exist only after grouping, i.e. in HAVING.</div>
+</div>
+
+<h2 id="m3">Module 3 · Relational algebra</h2>
+
+<p>Relational algebra is the mathematical language behind SQL: each operation takes one or two tables and produces <strong>a new table</strong>, so operations can be nested. Algebra has no duplicate rows (π removes duplicates by itself).</p>
+
+<table class="simple"><thead><tr><th>Operation</th><th>In plain words</th><th>SQL equivalent</th></tr></thead><tbody><tr><td>σ<sub>koşul</sub>(R)</td><td>Filter rows</td><td>WHERE</td></tr><tr><td>π<sub>sütunlar</sub>(R)</td><td>Pick columns, drop duplicates</td><td>SELECT DISTINCT</td></tr><tr><td>ρ<sub>S(A,B)</sub>(R)</td><td>Rename the table or its columns</td><td>AS</td></tr><tr><td>R ∪ S, R ∩ S, R − S</td><td>Union, intersection, difference; the tables must be <em>union-compatible</em> (same number of columns, same domains)</td><td>UNION, INTERSECT, EXCEPT</td></tr><tr><td>R × S</td><td>Pair every row with every row (Cartesian product)</td><td>FROM R, S</td></tr><tr><td>R ⋈<sub>koşul</sub> S</td><td>× + σ: only pairs meeting the condition (θ-join; equijoin if only =; * natural join matches same-named columns)</td><td>JOIN … ON</td></tr><tr><td>R ÷ S</td><td>"For all": values that appear in R together with <em>every</em> row of S</td><td>double NOT EXISTS</td></tr><tr><td><sub>G</sub>ℑ<sub>F</sub>(R)</td><td>Group by G, compute the aggregates F</td><td>GROUP BY</td></tr><tr><td>⟕, ⟖, ⟗</td><td>Left, right, full outer join: unmatched rows stay with NULLs</td><td>LEFT/RIGHT/FULL JOIN</td></tr></tbody></table>
+
+<p><strong>Query tree:</strong> an expression is drawn as a tree whose leaves are tables and whose internal nodes are operations. The basic optimization rule: push σ and π as far down (close to the tables) as possible, so fewer rows enter the joins.</p>
+
+<details class="disclosure"><summary>Solved question · "Both A and B": intersection</summary><div class="disclosure-body"><p><strong>Question:</strong> The Ssns of employees who work on both project 1 and project 2.</p><pre class="algebra">P1  ← π<sub>Essn</sub>(σ<sub>Pno=1</sub>(WORKS_ON))
+P2  ← π<sub>Essn</sub>(σ<sub>Pno=2</sub>(WORKS_ON))
+RESULT ← P1 ∩ P2</pre><p>Why not σ<sub>Pno=1 AND Pno=2</sub>? A single row cannot have Pno 1 and 2 at once; the condition keeps no row. "Both" spans different rows, so filter separately and intersect. Result: 123456789 (Smith) and 453453453 (English).</p><pre class="sql run" data-title="Equivalent SQL">SELECT Essn FROM WORKS_ON WHERE Pno = 1
+  AND Essn IN (SELECT Essn FROM WORKS_ON WHERE Pno = 2);</pre></div></details>
+
+<details class="disclosure"><summary>Solved question · Pairs of employees in the same department: self-join and &lt;</summary><div class="disclosure-body"><p><strong>Question:</strong> Every pair of employees who work in the same department, each pair once.</p><pre class="algebra">E1 ← ρ<sub>E1</sub>(EMPLOYEE)
+E2 ← ρ<sub>E2</sub>(EMPLOYEE)
+RESULT ← π<sub>E1.Fname, E2.Fname</sub>(E1 ⋈<sub>E1.Dno=E2.Dno AND E1.Ssn &lt; E2.Ssn</sub> E2)</pre><p>The table is joined with itself, so it is used under two names (ρ). <code>&lt;</code> blocks two things at once: a person paired with themself (Smith–Smith) and the same pair twice (Smith–Wong and Wong–Smith). With <code>&lt;&gt;</code> every pair would appear twice. Department 5 has 4 people → 6 pairs, department 4 has 3 → 3 pairs: 9 rows.</p><pre class="sql run" data-title="Equivalent SQL">SELECT E1.Fname AS First, E2.Fname AS Second, E1.Dno
+FROM   EMPLOYEE E1, EMPLOYEE E2
+WHERE  E1.Dno = E2.Dno AND E1.Ssn &lt; E2.Ssn;</pre></div></details>
+
+<details class="disclosure"><summary>Solved question · "For all": division</summary><div class="disclosure-body"><p><strong>Question:</strong> The Ssns of employees who work on all the projects Smith works on (in algebra).</p><pre class="algebra">SMITH_PNOS ← π<sub>Pno</sub>(σ<sub>Essn='123456789'</sub>(WORKS_ON))
+SSN_PNOS   ← π<sub>Essn, Pno</sub>(WORKS_ON)
+RESULT     ← SSN_PNOS ÷ SMITH_PNOS</pre><p>SMITH_PNOS = {1, 2}. Division gives every x that has both an (x, 1) and an (x, 2) row in SSN_PNOS: 123456789 and 453453453. The dividend's (SSN_PNOS) columns must include the divisor's (SMITH_PNOS); the result is the remaining columns (Essn). The double NOT EXISTS query of Module 2 is this division in SQL.</p></div></details>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="2">
+  <p>How many rows does π<sub>Dno</sub>(EMPLOYEE) return on COMPANY? (8 employees; departments 1, 4, 5)</p>
+  <ol><li data-why="Algebra has no duplicates: π keeps each Dno once. 8 is what SQL gives without DISTINCT.">8</li><li data-why="Right: there are three distinct Dno values; π drops duplicates.">3</li><li data-why="π neither groups nor counts.">1</li><li data-why="The column is not empty.">0</li></ol>
+  <div class="explain">In relational algebra a relation is a set, so there are no duplicate rows. In SQL, DISTINCT gives the same result.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>What is needed to write R ∪ S?</p>
+  <ol><li data-why="The number of rows does not matter.">R and S must have the same number of rows</li><li data-why="Right: ∪, ∩ and − need union compatibility; use π and ρ first if needed.">R and S must be union-compatible: the same number of columns with the same domains in order</li><li data-why="That matters for joins, not for union.">R and S must share a key</li><li data-why="Incompatible tables cannot be united.">No condition is needed</li></ol>
+  <div class="explain">Set operations stack rows on top of each other; for that to make sense the columns of the two tables must correspond.</div>
+</div>
+
+<h2 id="m4">Module 4 · Functional dependencies and normalization</h2>
+
+<p>A badly designed table stores the same fact again and again and causes three <strong>anomalies</strong>. Example: in EMP_DEPT(Ssn, Ename, Dnumber, Dname) the department name is repeated for every employee. <em>Update anomaly:</em> when the name changes all rows must change, and a forgotten one leaves the data contradictory. <em>Insertion anomaly:</em> a new department without employees cannot be added. <em>Deletion anomaly:</em> deleting a department's last employee loses the department itself. Normalization finds the repetition and removes it by splitting the table.</p>
+
+<p>A <strong>functional dependency</strong> X → Y: "the value of X determines the value of Y"; two rows with the same X have the same Y. Example: Dnumber → Dname.</p>
+
+<p>The <strong>closure X⁺</strong> is every attribute that follows from X. Algorithm: start with X; add the right side of every arrow whose left side is inside the set; repeat until the set stops growing. If X⁺ contains all attributes X is a superkey; if it is minimal it is a candidate key.</p>
+
+<p><strong>Shortcut for keys (Left / Middle / Right):</strong> attributes that appear on the right of no arrow (only on the left, or in no arrow) are in <em>every</em> key. Those that appear only on the right are in <em>no</em> key. Those on both sides you add to the starting set one by one, if needed, and check the closure.</p>
+
+<p>An attribute that is part of some key is called <strong>prime</strong> (nothing to do with prime numbers). The normal forms all ask the same question: <em>is there an arrow whose left side is not a key?</em></p>
+
+<table class="simple"><thead><tr><th>Normal form</th><th>Condition</th><th>Violating example</th></tr></thead><tbody><tr><td>1NF</td><td>One atomic value per cell</td><td>Locations = {Houston, Stafford}</td></tr><tr><td>2NF</td><td>1NF + no nonprime attribute depends on <em>part</em> of a key (no partial dependency)</td><td>Ssn → Ename when the key is {Ssn, Pnumber}</td></tr><tr><td>3NF</td><td>For every X → A, X is a superkey <em>or</em> A is prime (no transitive dependency)</td><td>Ssn → Dnumber → Dname</td></tr><tr><td>BCNF</td><td>For every X → A, X is a superkey; no exceptions</td><td>Instructor → Course (Course is prime)</td></tr></tbody></table>
+
+<p><strong>The two conditions of a split:</strong> (1) <em>Lossless join</em>: a table split into R1 and R2 must be rebuilt by a join without spurious rows. Test (NJB): if the common attributes (R1 ∩ R2) determine all of R1 or all of R2, it is lossless. That is why splitting R on a violating X → A into (X ∪ A) and (R − A) is always lossless. (2) <em>Dependency preservation</em>: every FD should stay inside one table so the DBMS can check it. A 3NF decomposition can always have both; a BCNF one is lossless but may lose an FD.</p>
+
+<details class="disclosure"><summary>Solved question · Step by step from 1NF to BCNF</summary><div class="disclosure-body"><p><strong>Question:</strong> ENROLLMENT(StudentID, Name, CourseID, CourseName, Instructor, Office, Grade) with F = { StudentID → Name; CourseID → CourseName, Instructor; Instructor → Office; {StudentID, CourseID} → Grade }. Find the key and normalize up to BCNF.</p><ol><li><strong>Key:</strong> StudentID and CourseID are on the right of no arrow → in every key. {StudentID, CourseID}⁺ = Name, CourseName, Instructor, Grade first, then Office: all attributes. The key is <strong>{StudentID, CourseID}</strong>.</li><li><strong>2NF:</strong> Name depends only on StudentID, CourseName and Instructor only on CourseID: partial dependencies, 2NF is broken. Split: STUDENT(<u>StudentID</u>, Name), COURSE(<u>CourseID</u>, CourseName, Instructor, Office), ENROLL(<u>StudentID</u>, <u>CourseID</u>, Grade).</li><li><strong>3NF:</strong> in COURSE, CourseID → Instructor → Office: transitive; Instructor is not a key and Office is not prime. Split: COURSE(<u>CourseID</u>, CourseName, Instructor), INSTRUCTOR(<u>Instructor</u>, Office).</li><li><strong>BCNF:</strong> in all four tables the left side of every arrow is that table's key. Every split was made where the common attribute is one table's key, so it is lossless; each of the four FDs lies inside one table, so they are preserved.</li></ol></div></details>
+
+<details class="disclosure"><summary>Solved question · In 3NF but not BCNF: TEACH</summary><div class="disclosure-body"><p><strong>Question:</strong> TEACH(Student, Course, Instructor), F = { {Student, Course} → Instructor; Instructor → Course }. Which normal form is it in? Split it into BCNF; is it lossless, are the dependencies preserved?</p><ol><li><strong>Keys:</strong> Student is on the right of no arrow → in every key. {Student, Course}⁺ = all; {Student, Instructor}⁺ = Course first: all. Two candidate keys; all three attributes are prime.</li><li><strong>3NF:</strong> in Instructor → Course, Instructor is not a key, but Course is prime: the 3NF exception applies, so it is <strong>in 3NF</strong>.</li><li><strong>BCNF:</strong> Instructor is not a superkey: <strong>not in BCNF</strong>.</li><li><strong>Split:</strong> R1(<u>Instructor</u>, Course) and R2(<u>Student</u>, <u>Instructor</u>). The common attribute Instructor is R1's key: <strong>lossless</strong>. But {Student, Course} → Instructor lies in no table: <strong>this dependency is lost</strong>. That is the price of BCNF; staying in 3NF is a valid design choice too.</li></ol></div></details>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="3">
+  <p>R(A, B, C, D), F = { A → B, B → C }. What is A⁺?</p>
+  <ol><li data-why="A → B adds B; the closure grows.">{A}</li><li data-why="Once B is in, B → C fires too.">{A, B}</li><li data-why="Right: A → B, then B → C. No arrow gives D.">{A, B, C}</li><li data-why="D is on the right of no arrow; it does not follow from A. So A is not a key; the key is AD.">{A, B, C, D}</li></ol>
+  <div class="explain">The closure grows until no arrow adds anything new. D only comes from itself, so it must be in every key.</div>
+</div>
+
+<div class="quiz" data-answer="1">
+  <p>If a table with key {Ssn, Pnumber} has Ssn → Ename, what is its highest normal form?</p>
+  <ol><li data-why="Right: Ename depends on part of the key (partial dependency), which breaks 2NF.">1NF</li><li data-why="2NF forbids exactly this partial dependency.">2NF</li><li data-why="3NF requires 2NF too.">3NF</li><li data-why="Ssn alone is not a superkey.">BCNF</li></ol>
+  <div class="explain">A nonprime attribute depending on part of a composite key = partial dependency = a 2NF violation.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>R(A, B, C), F = { A → B }. Which split is lossless?</p>
+  <ol><li data-why="The common attribute B determines neither A nor C: the join can create spurious rows.">R1(A, B), R2(B, C)</li><li data-why="Right: the common attribute is A and A → B, so A determines all of R1 (NJB).">R1(A, B), R2(A, C)</li><li data-why="No common attribute: the join becomes a Cartesian product.">R1(A), R2(B, C)</li><li data-why="R1(A, B), R2(A, C) is lossless.">None</li></ol>
+  <div class="explain">The NJB test: if (R1 ∩ R2) → (R1 − R2) or (R1 ∩ R2) → (R2 − R1) follows from F, the split is lossless.</div>
+</div>
+
+<h2 id="m5">Module 5 · Disks, blocks, file organizations and hashing</h2>
+
+<p>A database lives on disk, and data always moves between disk and memory in <strong>blocks</strong>. Reading a block costs: moving the arm to the track (<strong>seek time</strong> s, ~5–10 ms), turning the block under the head (<strong>rotational delay</strong> rd, half a turn on average) and the transfer (<strong>btt</strong>, very short). Seek and rotation dominate, so cost is measured in "blocks read", and consecutive blocks read much faster.</p>
+
+<table class="simple"><thead><tr><th>Quantity</th><th>Formula</th></tr></thead><tbody><tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr><tr><td>Number of blocks</td><td>b = ⌈r / bfr⌉</td></tr><tr><td>Blocks with spanned records</td><td>b = ⌈r · R / B⌉</td></tr><tr><td>Search in a heap (unordered) file</td><td>b/2 on average, b in the worst case</td></tr><tr><td>Search in a sorted file on its ordering field</td><td>binary search: ⌈log₂ b⌉ blocks</td></tr><tr><td>Static hashing</td><td>h(K) = K mod M gives the bucket; usually 1 block (+ overflow chain)</td></tr></tbody></table>
+
+<p>In <strong>unspanned</strong> organization a record is never split across blocks, so space can be left at a block's end; in <strong>spanned</strong> a record may cross blocks. Insertion into a <strong>heap</strong> file is cheap (append) but search is linear; a <strong>sorted</strong> file searches fast but inserts expensively. <strong>Hashing</strong> does an equality search in one block but does not support range queries; when a bucket overflows, records go to an overflow chain. <strong>Dynamic hashing</strong> grows the number of buckets: extendible hashing uses a directory and a global depth, linear hashing splits buckets in turn.</p>
+
+<p><strong>RAID:</strong> RAID 0 striping (fast, no redundancy); RAID 1 mirroring (every write to two disks, safe); RAID 5 block-level striping + distributed parity (survives one disk failure, fast reads, a penalty on small writes); RAID 6 two parities (survives two disk failures).</p>
+
+<details class="disclosure"><summary>Solved question · Blocking factor and search cost</summary><div class="disclosure-body"><p><strong>Question:</strong> r = 20 000 records, R = 150 bytes, B = 2048 bytes. (a) Unspanned bfr and b? How much space is left in each block? (b) Spanned b? (c) How many blocks does an average search in a heap file and a binary search in a sorted file read?</p><ol><li>bfr = ⌊2048 / 150⌋ = <strong>13</strong> records; b = ⌈20 000 / 13⌉ = <strong>1539</strong> blocks. Each block leaves 2048 − 13 · 150 = 98 bytes unused.</li><li>Spanned: b = ⌈20 000 · 150 / 2048⌉ = ⌈1464.8⌉ = <strong>1465</strong> blocks.</li><li>Heap: b/2 ≈ <strong>770</strong> blocks on average (1539 worst). Sorted: ⌈log₂ 1539⌉ = <strong>11</strong> blocks (2¹⁰ = 1024 &lt; 1539 ≤ 2048 = 2¹¹).</li></ol></div></details>
+
+<details class="disclosure"><summary>Solved question · Bucket placement with static hashing</summary><div class="disclosure-body"><p><strong>Question:</strong> M = 7 buckets, h(K) = K mod 7, 2 records fit in a bucket, overflow goes to an overflow area by chaining. 3, 10, 17, 24, 5, 12, 19 are inserted in order. The buckets? How many blocks does searching for 24 read?</p><ol><li>3 mod 7 = 3, 10 mod 7 = 3, 17 mod 7 = 3, 24 mod 7 = 3 → bucket 3: [3, 10], overflow chain 17 → 24.</li><li>5, 12, 19 mod 7 = 5 → bucket 5: [5, 12], 19 in the chain. The other five buckets are empty.</li><li>24: bucket 3 + the overflow area = at least <strong>2</strong> blocks. The problem: the keys differ by multiples of 7, so h(K) fills two buckets and leaves five empty. A better hash function or dynamic hashing is needed.</li></ol></div></details>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="2">
+  <p>B = 1024 bytes, R = 100 bytes, r = 10 000. How many blocks does the file take with unspanned records?</p>
+  <ol><li data-why="That is the spanned figure: ⌈10 000 · 100 / 1024⌉ = 977.">977</li><li data-why="Right: bfr = ⌊1024 / 100⌋ = 10, b = ⌈10 000 / 10⌉ = 1000.">1000</li><li data-why="The block size is not the number of blocks.">1024</li><li data-why="10 is the bfr (records per block).">10</li></ol>
+  <div class="explain">First bfr = ⌊B / R⌋, then b = ⌈r / bfr⌉. With unspanned records 1024 − 10 · 100 = 24 bytes stay unused in every block.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>Which RAID level suits a frequently written transaction log best?</p>
+  <ol><li data-why="No redundancy: a disk failure loses the log.">RAID 0</li><li data-why="Right: mirroring writes everything to two disks with no parity to compute.">RAID 1</li><li data-why="Safe, but every small write also updates parity (a write penalty).">RAID 5</li><li data-why="The log must be on stable disk for recovery.">None; the log is not written to disk</li></ol>
+  <div class="explain">Heavy writes + safety → RAID 1. Large, mostly read data + cost → RAID 5. Speed only → RAID 0.</div>
+</div>
+
+<h2 id="m6">Module 6 · Indexes, B-trees, B+-trees and the Bloom filter</h2>
+
+<p>An <strong>index</strong> is like the index at the back of a book: a small, sorted file of (key, block address) pairs. Because it is small, a binary search on it reads few blocks; one more block then reaches the record. Which index you can build depends on the field's role in the file:</p>
+
+<table class="simple"><thead><tr><th>Index</th><th>Field</th><th>Entries</th><th>Dense / sparse</th></tr></thead><tbody><tr><td>Primary</td><td>The key field the file is sorted on (ordering key field)</td><td>Number of data blocks (each block's first record)</td><td>Sparse</td></tr><tr><td>Clustering</td><td>The non-key field the file is sorted on (clustering field)</td><td>Number of distinct values</td><td>Sparse</td></tr><tr><td>Secondary</td><td>Any field the file is not sorted on</td><td>Number of records (on a key field)</td><td>Dense</td></tr></tbody></table>
+
+<p>An index entry is V + P bytes, and an index block holds <strong>fo = ⌊B / (V + P)⌋</strong> entries (fan-out). A search with a single-level index reads <strong>⌈log₂ bᵢ⌉ + 1</strong> blocks. A <strong>multilevel index</strong> is an index on the index: each level divides the previous one by fo and it stops when the top level fits in one block; with t levels a search reads <strong>t + 1</strong> blocks.</p>
+
+<p><strong>B-trees and B+-trees</strong> are the dynamic, always balanced form of a multilevel index: all leaves are on the same level and every node except the root is at least half full. The difference: in a B-tree each value sits with its data pointer in the node where it appears; <strong>in a B+-tree data pointers are only in the leaves</strong>, internal nodes only show the way and the leaves are linked (range search is easy). Orders: an internal node holds p pointers and p − 1 keys (p · P + (p − 1) · V ≤ B); a leaf holds p<sub>leaf</sub> (key, data pointer) pairs and a next-leaf pointer (p<sub>leaf</sub> · (V + P<sub>r</sub>) + P ≤ B).</p>
+
+<p><strong>Insertion into a B+-tree:</strong> the value goes into its leaf. If the leaf overflows it splits: the first ⌈(p<sub>leaf</sub> + 1) / 2⌉ values stay left and the left leaf's last value is <em>copied</em> up to the parent. If an internal node overflows, its middle value <em>moves</em> up (it is not copied). If the root splits the tree grows a level. <strong>Deletion:</strong> the value is removed from its leaf; if the leaf falls below half full (underflow) it first <em>borrows</em> from a sibling and the parent's separator is updated; if the sibling cannot lend, the two nodes are <em>merged</em> and the separator is removed from the parent.</p>
+
+<p>A <strong>Bloom filter</strong> answers "is this value in the set?" in very little space: an array of m bits and k hash functions. <em>Insert:</em> set to 1 the bits that the value's k hashes point to. <em>Query:</em> if any of the k bits is 0 the value is <strong>definitely absent</strong>; if all are 1 it is <strong>probably present</strong> (other values may have set those bits: a false positive). <strong>There are never false negatives.</strong> After n insertions the false-positive probability is about <strong>p ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup></strong>.</p>
+
+<details class="disclosure"><summary>Solved question · Index cost</summary><div class="disclosure-body"><p><strong>Question:</strong> r = 40 000 records, R = 110 bytes, B = 1024 bytes, key V = 9 bytes, block pointer P = 6 bytes. (a) A primary index on Ssn while the file is sorted on Ssn; (b) a dense secondary index while it is not: how many blocks do single-level and multilevel searches read?</p><ol><li>Data: bfr = ⌊1024 / 110⌋ = 9, b = ⌈40 000 / 9⌉ = 4445 blocks. An index entry is 15 bytes, fo = ⌊1024 / 15⌋ = 68.</li><li>(a) Primary: 4445 entries (one per block), ⌈4445 / 68⌉ = 66 blocks. Single-level: ⌈log₂ 66⌉ + 1 = 7 + 1 = <strong>8</strong>. Multilevel: 66 → 1, t = 2, <strong>3</strong> blocks.</li><li>(b) Secondary: 40 000 entries, ⌈40 000 / 68⌉ = 589 blocks. Single-level: ⌈log₂ 589⌉ + 1 = 10 + 1 = <strong>11</strong>. Multilevel: 589 → 9 → 1, t = 3, <strong>4</strong> blocks. Without an index, b/2 ≈ 2223 blocks on average.</li></ol></div></details>
+
+<details class="disclosure"><summary>Solved question · B+-tree insertion and deletion</summary><div class="disclosure-body"><p><strong>Question:</strong> 8, 5, 1, 7, 3, 12, 9, 6 are inserted into an empty B+-tree with p = 3, p<sub>leaf</sub> = 2 (the book's Figure 17.12). Then 5, 9 and 12 are deleted. Write each step.</p><ol><li>8, 5 → leaf [5, 8].</li><li>1 → [1, 5, 8] overflows: [1, 5] and [8]; 5 is copied up, new root [5].</li><li>7 → [7, 8].</li><li>3 → [1, 3, 5] overflows: [1, 3] and [5]; 3 goes into the root: root [3, 5].</li><li>12 → [7, 8, 12] overflows: [7, 8] and [12]; 8 is copied up, the root [3, 5, 8] overflows: the middle 5 <em>moves</em> up, new root [5] over [3] and [8].</li><li>9 → [9, 12]. 6 → [6, 7, 8] overflows: [6, 7] and [8]; 7 goes into node [8]: [7, 8].</li></ol><p>Tree: root [5]; internal nodes [3] and [7, 8]; leaves [1, 3] → [5] → [6, 7] → [8] → [9, 12]. A leaf needs at least ⌈2/2⌉ = 1 value and an internal node at least ⌈3/2⌉ = 2 pointers.</p><ol><li><strong>Delete 5:</strong> [5] becomes empty (underflow). The left sibling under the same parent, [1, 3], has 2 values: <em>borrow</em>, 3 moves right. Leaves [1] and [3]; the parent's separator becomes the left leaf's new last value: [1].</li><li><strong>Delete 9:</strong> [12] remains, at least 1 value: no underflow.</li><li><strong>Delete 12:</strong> the leaf becomes empty. The left sibling [8] has only one value and cannot lend: the two leaves <em>merge</em> ([8]) and separator 8 is removed from the parent [7, 8]: [7] (2 pointers, valid).</li></ol><p>Result: root [5]; internal nodes [1] and [7]; leaves [1] → [3] → [6, 7] → [8]. You can watch the insertions step by step in <a href="ch17-indexing.html#bptree">the Ch 17 player</a>.</p></div></details>
+
+<details class="disclosure"><summary>Solved question · Bloom filter: insertion and a false positive</summary><div class="disclosure-body"><p><strong>Question:</strong> m = 10 bits (0–9), k = 2: h₁(x) = x mod 10, h₂(x) = (3x + 1) mod 10. 12 and 25 are inserted. Then 17 and 30 are queried.</p><ol><li>12: h₁ = 2, h₂ = 37 mod 10 = 7 → bits 2 and 7 = 1.</li><li>25: h₁ = 5, h₂ = 76 mod 10 = 6 → bits 5 and 6 = 1. The array: 0010011100 (bits 2, 5, 6, 7).</li><li>Query 30: h₁ = 0 → bit 0 = 0: <strong>definitely absent</strong>, no disk read.</li><li>Query 17: h₁ = 7, h₂ = 52 mod 10 = 2 → bits 7 and 2 are both 1: "probably present". But 17 was never inserted: a <strong>false positive</strong>. 12 had set those bits.</li><li>Probability: p ≈ (1 − e<sup>−2·2/10</sup>)² = (1 − 0.670)² ≈ 0.11, about 11%.</li></ol></div></details>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="2">
+  <p>When a <em>leaf</em> of a B+-tree splits, what happens to the left leaf's last value?</p>
+  <ol><li data-why="That is an internal-node split; the value must stay in the leaf, where its data pointer is.">It moves to the parent and leaves the leaf</li><li data-why="Right: in a B+-tree every value stays in the leaves; the copy in the internal node only shows the way.">It is copied to the parent and stays in the leaf</li><li data-why="Insertion deletes no value.">It is deleted</li><li data-why="In a split the values are shared between two leaves and a separator goes to the parent.">It moves to the sibling leaf</li></ol>
+  <div class="explain">Leaf split: copy. Internal-node split: move. This difference is a frequent exam question.</div>
+</div>
+
+<div class="quiz" data-answer="1">
+  <p>If a Bloom filter says a value is "absent":</p>
+  <ol><li data-why="Right: had it been inserted all k of its bits would be 1; a 0 bit means it was not. There are no false negatives.">The value is definitely not in the set</li><li data-why="&quot;Absent&quot; is certain; it is &quot;present&quot; that is uncertain.">The value is probably absent, but the disk must be read to be sure</li><li data-why="The opposite: false positives happen on &quot;present&quot;.">The value is probably present</li><li data-why="Fullness raises false positives; it does not change an &quot;absent&quot; answer.">The filter is full</li></ol>
+  <div class="explain">Bloom filter: "absent" is certain, "present" is maybe. That is why it is used to skip needless disk reads.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>In a file of 10 000 records <em>not</em> sorted on Lname, how many entries does a secondary index on Lname (a key) have?</p>
+  <ol><li data-why="That is a primary index; the file is not sorted on Lname.">As many as the data blocks</li><li data-why="Right: the records are scattered with respect to Lname, so every record needs an entry (dense).">10 000</li><li data-why="That is the count for a clustering index on Dno.">As many as the departments</li><li data-why="An entry points to a single value.">1</li></ol>
+  <div class="explain">Primary and clustering indexes are sparse (on the field the file is sorted on); a secondary index is dense.</div>
+</div>
+
+<h2 id="m7">Module 7 · Transactions, recoverability and serializability</h2>
+
+<p>A <strong>transaction</strong> is a sequence of operations that must be applied all or nothing (a money transfer: subtract from one account, add to the other). When many transactions run at once their operations interleave, and without control these problems arise: the <strong>lost update</strong> (two transactions read and write the same value, one wipes out the other), the <strong>dirty read</strong> (reading a value that was never committed and is later rolled back), the <strong>incorrect summary</strong> (a total read partly before and partly after a change), the <strong>unrepeatable read</strong> (the same value read twice, changed by another transaction in between).</p>
+
+<p><strong>ACID:</strong> Atomicity (all or nothing), Consistency (from a consistent state to a consistent state), Isolation (as if alone), Durability (committed changes persist). States: active → partially committed → committed, or failed → terminated. The <strong>log</strong> keeps each write's old and new value: after a crash, the writes of uncommitted transactions are undone (UNDO, with the old value) and those of committed ones redone (REDO, with the new value); a <strong>checkpoint</strong> marks that changes so far are on disk, so recovery does not scan the whole log.</p>
+
+<p>A <strong>schedule</strong> is the order in which operations run: r<sub>i</sub>(X) read, w<sub>i</sub>(X) write, c<sub>i</sub> commit, a<sub>i</sub> abort. By recoverability there are three classes, each inside the previous one:</p>
+
+<ul><li><strong>Recoverable:</strong> if T read what T′ wrote, T does not commit before T′ commits.</li><li><strong>Cascadeless (ACA):</strong> only committed values are read, so there is no cascading rollback.</li><li><strong>Strict:</strong> X is neither read nor written until its last writer ends; undo is just restoring the old value.</li></ul>
+
+<p><strong>Conflict serializability:</strong> two operations conflict if they belong to <em>different transactions</em>, access <em>the same item</em> and <em>at least one is a write</em> (r–w, w–r, w–w; r–r do not conflict). For each conflicting pair draw an edge from the earlier one's transaction to the later one's: the <strong>precedence graph</strong>. If the graph is acyclic the schedule is conflict serializable and a topological order of the graph is an equivalent serial order; if it has a cycle it is not.</p>
+
+<table class="simple"><thead><tr><th>Isolation level</th><th>Dirty read</th><th>Unrepeatable read</th><th>Phantom</th></tr></thead><tbody><tr><td>READ UNCOMMITTED</td><td>possible</td><td>possible</td><td>possible</td></tr><tr><td>READ COMMITTED</td><td>no</td><td>possible</td><td>possible</td></tr><tr><td>REPEATABLE READ</td><td>no</td><td>no</td><td>possible</td></tr><tr><td>SERIALIZABLE</td><td>no</td><td>no</td><td>no</td></tr></tbody></table>
+
+<details class="disclosure"><summary>Solved question · Precedence graph and serial order</summary><div class="disclosure-body"><p><strong>Question:</strong> S: r1(X); r2(Y); w1(X); r3(X); w2(Y); r3(Y); w3(Y); c1; c2; c3. Is it conflict serializable? If so, an equivalent serial order?</p><ol><li>Conflicts on X: w1(X) → r3(X): <strong>T1 → T3</strong>. (r1(X) and r3(X) are two reads and do not conflict.)</li><li>Conflicts on Y: r2(Y) → w3(Y), w2(Y) → r3(Y), w2(Y) → w3(Y): all <strong>T2 → T3</strong>.</li><li>Graph: T1 → T3 ← T2. No cycle: <strong>serializable</strong>. Topological order: T1, T2, T3 (or T2, T1, T3).</li><li>Bonus: in r1(X); r2(X); w1(X); w2(X), r1(X)–w2(X) gives T1 → T2 and r2(X)–w1(X) gives T2 → T1: a cycle, not serializable. That is the lost update pattern.</li></ol><p>You can build the graph step by step in <a href="ch20-transactions.html#schedule-tool">the Ch 20 schedule analyzer</a>.</p></div></details>
+
+<details class="disclosure"><summary>Solved question · Recoverable, ACA or strict?</summary><div class="disclosure-body"><p><strong>Question:</strong> Classify four schedules.</p><ol><li><code>r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1</code>: T2 reads the X that T1 wrote and commits <em>before</em> T1, then T1 aborts: <strong>not recoverable</strong>.</li><li><code>r1(X); w1(X); r2(X); r1(Y); w2(X); w1(Y); c1; c2</code>: T2 reads an uncommitted X but commits after T1: <strong>recoverable, not ACA</strong>.</li><li><code>r1(X); w1(X); w2(X); c1; c2</code>: nobody reads an uncommitted value: <strong>ACA</strong>; but T2 writes X before T1 ends: <strong>not strict</strong>.</li><li><code>r1(X); w1(X); c1; r2(X); w2(X); c2</code>: T2 touches X only after T1 commits: <strong>strict</strong> (hence ACA and recoverable).</li></ol></div></details>
+
+<h3>Check yourself</h3>
+
+<div class="quiz" data-answer="3">
+  <p>Which pair of operations does <em>not</em> conflict?</p>
+  <ol><li data-why="Different transactions, same item, one write: they conflict.">r1(X) and w2(X)</li><li data-why="Two writes on the same item: they conflict.">w1(X) and w2(X)</li><li data-why="Right: two reads; swapping them changes nothing.">r1(X) and r2(X)</li><li data-why="A write and a read on the same item: they conflict.">w1(X) and r2(X)</li></ol>
+  <div class="explain">Three conditions for a conflict: different transactions, the same item, at least one write.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>A schedule's precedence graph has the cycle T1 → T2 → T3 → T1. Which is true?</p>
+  <ol><li data-why="With a cycle no serial order respects every edge.">The schedule is equivalent to T1, T2, T3</li><li data-why="Right: a cyclic graph = not conflict serializable.">The schedule is not conflict serializable</li><li data-why="Serializability and recoverability are separate properties.">The schedule is not recoverable</li><li data-why="A cycle is possible; when there is one the answer is &quot;not serializable&quot;.">The graph is drawn wrong</li></ol>
+  <div class="explain">Acyclic → serializable, topological order = serial order. Cyclic → not serializable.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>Which isolation level prevents dirty reads but allows unrepeatable reads?</p>
+  <ol><li data-why="It allows dirty reads too.">READ UNCOMMITTED</li><li data-why="Right: only committed values are read, but a row can change between two reads.">READ COMMITTED</li><li data-why="It prevents unrepeatable reads too.">REPEATABLE READ</li><li data-why="It prevents all three problems.">SERIALIZABLE</li></ol>
+  <div class="explain">As the level rises more problems are prevented: dirty → unrepeatable → phantom.</div>
+</div>
+
+<h2 id="m8">Module 8 · Final rehearsal: one scenario end to end</h2>
+
+<p>In the final, topics are often combined in one scenario. Solve the five parts below in order; each part's answer is in a collapsible box.</p>
+
+<div class="callout note"><p><strong>Scenario (a cargo company):</strong> The company has <em>branches</em> (Bno, City). Each <em>courier</em> (Cid, Name) works at one branch. Each <em>package</em> (Pid, Weight, Dest_city) has one courier; a courier carries many packages. <em>Customers</em> (Cust_id, Name) send packages; each package has one sender.</p></div>
+
+<details class="disclosure"><summary>Solved question · Part 1: ER and mapping</summary><div class="disclosure-body"><p>Entities BRANCH, COURIER, PACKAGE, CUSTOMER; relationships COURIER N:1 BRANCH, PACKAGE N:1 COURIER, PACKAGE N:1 CUSTOMER (sender), total on every N side. All are 1:N, so by Step 4 the foreign keys go to the N side: BRANCH(<u>Bno</u>, City), COURIER(<u>Cid</u>, Name, Bno → BRANCH), CUSTOMER(<u>Cust_id</u>, Name), PACKAGE(<u>Pid</u>, Weight, Dest_city, Cid → COURIER, Cust_id → CUSTOMER).</p></div></details>
+
+<details class="disclosure"><summary>Solved question · Part 2: normalization</summary><div class="disclosure-body"><p>Someone kept everything in one table: SHIP(Pid, Weight, Cid, Courier_name, Bno, City), F = { Pid → Weight, Cid; Cid → Courier_name, Bno; Bno → City }. The key is Pid (on the right of no arrow, its closure is everything). No partial dependency (a one-column key): 2NF. But Pid → Cid → Courier_name, Bno and Bno → City are transitive: <strong>not 3NF</strong>. Split: PACKAGE(<u>Pid</u>, Weight, Cid), COURIER(<u>Cid</u>, Courier_name, Bno), BRANCH(<u>Bno</u>, City). In each split the common attribute is one table's key: lossless; each FD lies in one table: preserved; all three are in BCNF. We reached the tables of Part 1: a good ER already gives normalized tables.</p></div></details>
+
+<details class="disclosure"><summary>Solved question · Part 3: SQL and relational algebra</summary><div class="disclosure-body"><p><strong>The names of couriers who have carried no package.</strong></p><pre class="sql">SELECT C.Name FROM COURIER C
+WHERE NOT EXISTS (SELECT * FROM PACKAGE P WHERE P.Cid = C.Cid);</pre><pre class="algebra">IDLE   ← π<sub>Cid</sub>(COURIER) − π<sub>Cid</sub>(PACKAGE)
+RESULT ← π<sub>Name</sub>(IDLE * COURIER)</pre><p>For the difference both sides are reduced to the Cid column (union compatibility). In SQL the same result also comes from LEFT JOIN + <code>WHERE P.Pid IS NULL</code>.</p></div></details>
+
+<details class="disclosure"><summary>Solved question · Part 4: indexing</summary><div class="disclosure-body"><p>PACKAGE has r = 50 000 rows, R = 100 bytes, B = 4096 bytes; the file is sorted on Pid. The query "a courier's packages" is very frequent. Which index, how many blocks? (V = 4, P = 6)</p><p>Cid is not the ordering field, so a <strong>secondary index</strong> on Cid (a B+-tree in practice). bfr = ⌊4096 / 100⌋ = 40, b = 1250 blocks. fo = ⌊4096 / 10⌋ = 409. Dense index: ⌈50 000 / 409⌉ = 123 blocks; its multilevel form is 123 → 1, t = 2. A courier's first package is reached in 2 + 1 = <strong>3</strong> blocks, each further package at most one more block. Without an index, since Cid is not a key, the whole file, 1250 blocks, would be scanned.</p></div></details>
+
+<details class="disclosure"><summary>Solved question · Part 5: transactions</summary><div class="disclosure-body"><p>Two clerks at the same time increase a courier's daily package count (X) by one: r1(X); r2(X); w1(X); w2(X); c1; c2. What is the problem, and is the schedule serializable?</p><p>Both read the same old value; T2's write wipes out T1's: a <strong>lost update</strong>, the count rises by 1 instead of 2. Graph: r1(X)–w2(X) gives T1 → T2, r2(X)–w1(X) gives T2 → T1: a cycle, <strong>not serializable</strong>. Fix: concurrency control (locks) or SERIALIZABLE isolation; a single <code>UPDATE … SET X = X + 1</code> also makes the read–write one atomic operation.</p></div></details>
+
+<div class="callout key"><p>If you got this far you have seen every question type of the final. Now practise with the mixed bank in the <a href="exam-final.html">final study guide</a> and use the <a href="cheatsheet.html">cheat sheet</a> for the last review. If you got stuck on a module, the chapter page on that topic explains it in more detail with interactive tools.</p></div>
+
+</div></main>
+</body>
+</html>
