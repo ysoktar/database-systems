@@ -220,7 +220,8 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>1:N</td><td>FK on the N side; relationship attributes go there too</td></tr>
     <tr><td>M:N, n-ary relationship</td><td>new table; PK = the participants' FKs</td></tr>
     <tr><td>Multivalued attribute</td><td>new table; PK = owner's PK + the value</td></tr>
-    <tr><td>Specialization</td><td>8A always; 8B only total; 8C only disjoint; 8D also overlapping</td></tr>
+    <tr><td>Specialization</td><td>8A always; 8B only total (overlapping repeats the superclass attributes); 8C only disjoint; 8D also overlapping</td></tr>
+<tr><td>Recursive 1:N (SUPERVISION)</td><td>an FK in the same table: EMPLOYEE.Super_ssn → EMPLOYEE.Ssn</td></tr>
     <tr><td>Category</td><td>a surrogate key if the keys differ</td></tr>
   </tbody>
 </table>
@@ -233,7 +234,7 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>BCNF</td><td>for every X → A, X is a superkey</td><td>a dependency whose left side is not a superkey and right side is prime</td></tr>
   </tbody>
 </table>
-<p>If X⁺ contains every attribute, X is a superkey. Decomposition: for a violation X → A, split off X ∪ A and remove A from the old relation. NJB: lossless if (R1 ∩ R2) → (R1 − R2) or (R1 ∩ R2) → (R2 − R1).</p>
+<ul><li><strong>Closure X⁺:</strong> start with X, add the right side of every arrow whose left side is in the set, repeat until it stops growing; if X⁺ contains every attribute, X is a superkey.</li><li><strong>Key shortcut:</strong> an attribute on the right of no arrow is in every key; one only on the right is in no key.</li><li><strong>Decomposition:</strong> for a violation X → A, split off X ∪ A and remove A from the old relation.</li><li><strong>NJB:</strong> lossless if (R1 ∩ R2) → (R1 − R2) or (R1 ∩ R2) → (R2 − R1).</li><li><strong>Dependency preservation:</strong> every FD should stay inside one table; always possible in 3NF, while BCNF may lose an FD (TEACH: {Student, Course} → Instructor).</li></ul>
 
 <h2>Files and indexes</h2>
 <table class="simple">
@@ -241,17 +242,22 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
   <tbody>
     <tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr>
     <tr><td>Number of blocks (unspanned / spanned)</td><td>b = ⌈r / bfr⌉ &nbsp;|&nbsp; b = ⌈r · R / B⌉</td></tr>
-    <tr><td>Search: heap (average) / binary on a sorted file / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (without overflow)</td></tr>
+    <tr><td>Time to read one block</td><td>s + rd + btt; rd = half a turn (≈ 4.17 ms at 7200 rpm)</td></tr>
+<tr><td>Search: heap (average) / binary on a sorted file / hash</td><td>b/2 &nbsp;|&nbsp; ⌈log₂ b⌉ &nbsp;|&nbsp; 1 (without overflow)</td></tr>
+<tr><td>Static hashing</td><td>bucket = h(K) = K mod M; a full bucket → overflow chain · dynamic: extendible (directory, global depth), linear (buckets split in turn)</td></tr>
+<tr><td>RAID</td><td>0 striping (speed) · 1 mirroring (heavy writes, safety) · 5 distributed parity (mostly reads, 1 disk) · 6 two parities (2 disks)</td></tr>
     <tr><td>Index fan-out</td><td>fo = bfrᵢ = ⌊B / (V + P)⌋</td></tr>
-    <tr><td>Number of entries: primary (sparse) / dense secondary</td><td>b &nbsp;|&nbsp; r</td></tr>
+    <tr><td>Number of entries: primary (ordering key field, sparse) / clustering (clustering field, sparse) / secondary (dense)</td><td>b &nbsp;|&nbsp; number of distinct values &nbsp;|&nbsp; r</td></tr>
     <tr><td>Search with a single-level index</td><td>⌈log₂ bᵢ⌉ + 1</td></tr>
     <tr><td>Search with a multilevel index</td><td>t + 1, t = ⌈log<sub>fo</sub> r₁⌉</td></tr>
     <tr><td>B-tree order (data pointers in every node)</td><td>(p − 1)·(V + P<sub>r</sub>) + p·P ≤ B</td></tr>
     <tr><td>B+-tree order: internal node / leaf</td><td>(p − 1)·V + p·P ≤ B &nbsp;|&nbsp; p<sub>leaf</sub>·(V + P<sub>r</sub>) + P ≤ B</td></tr>
-    <tr><td>Bloom filter (m bits, k hashes, n items)</td><td>any 0 ⇒ definitely absent (FN = 0); all 1s ⇒ probably present · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup></td></tr>
+    <tr><td>Node occupancy (except the root)</td><td>at least ⌈p/2⌉ pointers; a B+ leaf at least ⌈p<sub>leaf</sub>/2⌉ values · at 69% fill about 0.69 · p</td></tr>
+<tr><td>Bloom filter (m bits, k hashes, n items)</td><td>any 0 ⇒ definitely absent (FN = 0); all 1s ⇒ probably present · FP ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup> · best k ≈ (m/n)·ln 2 · no deletion (counting Bloom filter)</td></tr>
   </tbody>
 </table>
-<p>B+-tree insertion: if a leaf overflows, the first ⌈(p<sub>leaf</sub> + 1)/2⌉ values stay left and the last left value is <strong>copied</strong> to the parent; if an internal node overflows, its middle value is <strong>moved</strong> to the parent. Search: pointer i if K ≤ Kᵢ; a search always ends in a leaf.</p>
+<p><strong>B+-tree insertion:</strong> if a leaf overflows, the first ⌈(p<sub>leaf</sub> + 1)/2⌉ values stay left and the last left value is <strong>copied</strong> to the parent; if an internal node overflows, its middle value is <strong>moved</strong> to the parent. Search: pointer i if K ≤ Kᵢ; a search always ends in a leaf. <strong>B+ deletion:</strong> if a leaf falls below the minimum, borrow from a sibling and update the parent's separator; if it cannot lend, merge and delete the separator from the parent (repeat upward if the parent underflows too).</p>
+<p><strong>B-tree:</strong> each value appears once, with its data pointer; on a split the middle key <strong>moves</strong> up. Deleting from an internal node: replace it with its predecessor (largest of the left subtree) or successor. Borrowing goes through the parent (the separator comes down, the sibling's value goes up); in a merge the parent's separator <strong>comes down</strong> into the node.</p>
 
 <h2>Transactions</h2>
 <table class="simple">
@@ -261,7 +267,9 @@ CREATE TRIGGER N {BEFORE | AFTER} {INSERT | UPDATE [OF cols] | DELETE} ON T
     <tr><td>Conflict</td><td>different transactions, the same item, at least one write</td></tr>
     <tr><td>Serializable</td><td>no cycle in the precedence graph; a topological sort = an equivalent serial order</td></tr>
     <tr><td>Recoverable ⊃ cascadeless ⊃ strict</td><td>the reader commits after the writer · only committed values are read · no access before the writer ends</td></tr>
-    <tr><td>Isolation levels</td><td>READ UNCOMMITTED (dirty read) · READ COMMITTED (nonrepeatable read) · REPEATABLE READ (phantom) · SERIALIZABLE (none)</td></tr>
+    <tr><td>Concurrency problems</td><td>lost update (the second write erases the first) · dirty read (a value later rolled back is read) · incorrect summary · unrepeatable read</td></tr>
+<tr><td>Log and recovery</td><td>writes of uncommitted transactions are undone (UNDO, old value), those of committed ones redone (REDO, new value); a checkpoint shortens the log to scan</td></tr>
+<tr><td>Problems an isolation level <em>allows</em></td><td>READ UNCOMMITTED: dirty, unrepeatable, phantom · READ COMMITTED: unrepeatable, phantom · REPEATABLE READ: phantom · SERIALIZABLE: none</td></tr>
   </tbody>
 </table>
 <p class="muted"><strong>PHP (Ch 11)</strong> <span class="badge offslides">Not in final</span> — <code>'…$x…'</code> is literal, <code>"…$x…"</code> interpolates the variable, <code>.</code> concatenates; <code>$_POST['name']</code> is the form value; <code>DB::connect</code>, <code>$d-&gt;query(sql, array(…))</code> with placeholders (<code>?</code>), <code>while ($r = $q-&gt;fetchRow())</code>, <code>$d-&gt;getAll(sql)</code>.</p>
