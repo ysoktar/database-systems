@@ -36,6 +36,7 @@ Bir bölümün müfredatta yalnızca bir kısmı varsa, sayfanın başında hang
 
 ## Diğer sayfalar
 
+- **Baştan sona kurs sayfası:** hiç bilmeyen biri için bütün sınav konularını dokuz modülde sırayla anlatır; her modülde soruları adım adım çözer, kısa sorularla sınar ve ilerlemenizi gösterir.
 - **Çalışma rehberleri:** Ch 1–7 ve bütün ders için; bölüm bölüm bilinmesi gerekenler, soru tiplerine yaklaşım, çözümlü problemler ve deneme setleri.
 - **Notebook alıştırmaları:** ders notebook'undaki 10 SQL alıştırması, notebook'takiyle aynı kontrolcüyle.
 - **ER stüdyosu:** ER/EER diyagramı çizme, tablolara dönüştürme ve tablolardan diyagrama geri dönme.

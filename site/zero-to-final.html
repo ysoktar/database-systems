@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sıfırdan finale · Veritabanı Sistemleri</title>
+<meta name="description" content="Hiç bilmeyen biri için final konularının tamamı: her modülde sade anlatım, küçük bir örnek, adım adım çözümlü sınav soruları ve hemen ardından etkileşimli kontrol soruları (ilişkisel cebir, eşleme, normalizasyon, dosyalar, indeksler, B+-ağacı, Bloom filtresi, transaction&#x27;lar ve SQL).">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme-init.js"></script>
+<script type="module" src="js/pages/zero-to-final.js"></script>
+</head>
+<body data-page="zero-to-final">
+<main><div class="content">
+
+<h1>Sıfırdan finale</h1>
+<p class="lead">Hiçbir şey bilmediğinizi varsayan, finalin bütün konularını sırayla öğreten tek sayfa. Her modül önce konuyu sade bir dille anlatır, sonra sınav tarzı soruları adım adım çözer, en sonda da sizi kısa sorularla sınar.</p>
+
+<div id="z-progress"></div>
+
+<div class="callout note" data-label="Kapsam: neye ne kadar zaman"><ul><li><strong>En çok puan getirenler (vize sonrası, %100 kapsamda):</strong> ilişkisel cebir (Ch 8), ER/EER'den tablolara eşleme (Ch 9), normalizasyon (Ch 14), dosyalar ve hashing (Ch 16), indeksler, B/B+-ağacı ve Bloom filtresi (Ch 17), transaction'lar (Ch 20).</li><li><strong>Hedefli (vize öncesi):</strong> ER/EER (Ch 3–4), kısıtlar (Ch 5) ve birkaç SQL sorusu (Ch 6–7).</li><li><strong>Düşük öncelik:</strong> Ch 1–2 (Modül 0'da tek paragraf).</li><li><strong>Kapsam dışı:</strong> Ch 11 (PHP) finalde yok; bu sayfada yer almaz.</li></ul></div>
+
+<div class="callout key"><p><strong>Nasıl kullanılır:</strong> her modülde önce sade anlatımı okuyun, sonra <em>Çözümlü soru</em> kutularında soruyu önce kendiniz deneyin ve kutuyu açıp adım adım çözümle karşılaştırın; en sonda <em>Kendinizi kontrol edin</em> sorularını cevaplayın. Modülü anladıysanız sonundaki <em>Anladım</em> kutusunu işaretleyin; üstteki çubuk ilerlemenizi gösterir. SQL kutuları gerçek bir MySQL'de çalışır: ▶ Çalıştır'a basın.</p></div>
+
+<h2 id="m0">Modül 0 · Temeller: tablo, anahtar, NULL, kısıtlar</h2>
+
+<p>Bir <strong>veritabanı</strong>, birbiriyle ilişkili verilerin düzenli bir koleksiyonudur; onu yöneten yazılıma <strong>DBMS</strong> denir (MySQL, PostgreSQL, Oracle). İlişkisel modelde veri <strong>tablolarda</strong> durur. Kitabın dilinde tablo bir <em>ilişki</em> (relation), satır bir <em>tuple</em>, sütun bir <em>öznitelik</em> (attribute), bir sütunun alabileceği değerler kümesi de <em>domain</em>'dir. Tablonun yapısı (adı, sütunları, tipleri) <strong>şema</strong>dır ve nadiren değişir; o anki satırlar <strong>durum</strong>dur (state) ve her INSERT/DELETE/UPDATE ile değişir.</p>
+
+<p>Ch 1–2'den bilmeniz yeten tek fikir: DBMS'te programlar verinin <em>nasıl saklandığını</em> bilmez (veri bağımsızlığı). Bir indeks eklemek programları değiştirmez (fiziksel bağımsızlık); bir tabloya sütun eklemek onu kullanmayan programları değiştirmez (mantıksal bağımsızlık).</p>
+
+<table class="simple"><thead><tr><th>Kavram</th><th>Sade anlamı</th><th>COMPANY örneği</th></tr></thead><tbody><tr><td>Süper anahtar</td><td>Bir satırı tek başına belirleyen sütun kümesi</td><td>{Ssn}, {Ssn, Lname}</td></tr><tr><td>Aday anahtar</td><td>Minimal süper anahtar: bir sütunu atınca artık anahtar değil</td><td>{Ssn}</td></tr><tr><td>Primary key</td><td>Aday anahtarlardan seçilen; altı çizilir, NULL olamaz</td><td>EMPLOYEE.Ssn</td></tr><tr><td>Foreign key</td><td>Başka bir tablonun primary key'ini gösteren sütun</td><td>EMPLOYEE.Dno → DEPARTMENT.Dnumber</td></tr><tr><td>NULL</td><td>Bilinmiyor ya da yok; 0 ya da boş metin değil</td><td>Borg'un Super_ssn'i</td></tr></tbody></table>
+
+<p>Dört bütünlük kısıtı vardır ve sınavda "bu işlem hangisini ihlal eder?" diye sorulur:</p>
+
+<ul><li><strong>Domain:</strong> değer, sütunun tipine uymalı (Salary'ye 'abc' yazılamaz).</li><li><strong>Anahtar:</strong> iki satır aynı anahtar değerini taşıyamaz.</li><li><strong>Varlık bütünlüğü:</strong> primary key'in hiçbir parçası NULL olamaz.</li><li><strong>Referans bütünlüğü:</strong> bir foreign key ya NULL'dır ya da gösterdiği tabloda gerçekten var olan bir değerdir.</li></ul>
+
+<p>INSERT dördünü de ihlal edebilir. DELETE yalnızca referans bütünlüğünü ihlal eder (silinen satıra başka satırlar bağlıysa); DBMS silmeyi reddeder (RESTRICT), bağlı satırları da siler (CASCADE) ya da onların foreign key'ini NULL yapar (SET NULL). UPDATE, değiştirilen sütuna göre anahtar ya da referans bütünlüğünü ihlal edebilir.</p>
+
+<details class="disclosure"><summary>Çözümlü soru · Anahtarları bulun</summary><div class="disclosure-body"><p><strong>Soru:</strong> COURSE_OFFER(Course_no, Section, Semester, Instructor, Room, Time) ilişkisinde bir dersin bir dönemde her şubesi bir kez açılır; bir oda aynı dönemde aynı saatte tek şubeye verilir; bir hoca aynı dönemde aynı saatte tek yerdedir. Aday anahtarlar nelerdir?</p><ol><li>"Bir şube bir dönemde bir kez açılır" → {Course_no, Section, Semester} bir satırı belirler.</li><li>"Bir oda aynı saatte tek şubeye verilir" → {Semester, Room, Time} de belirler.</li><li>"Bir hoca aynı saatte tek yerde" → {Semester, Instructor, Time} de belirler.</li><li>Minimal mi? {Room, Time} yetmez (oda başka dönemlerde de aynı saatte kullanılır); her sütun gerekli.</li></ol><p><strong>Cevap:</strong> üç aday anahtar var. {Course_no, Section, Semester} primary key seçilir; diğer ikisi UNIQUE ile korunur. {Course_no, Section, Semester, Room} süper anahtardır ama aday anahtar değildir (minimal değil).</p></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Hangi kısıt ihlal ediliyor?</summary><div class="disclosure-body"><p><strong>Soru:</strong> COMPANY'de şu üç işlem hangi kısıtı ihlal eder? Kutuları çalıştırıp DBMS'in cevabını görün.</p><p>1) Var olan bir Ssn ile yeni çalışan eklemek → <strong>anahtar kısıtı</strong>.</p><pre class="sql run" data-expect-error data-title="Anahtar kısıtı">INSERT INTO EMPLOYEE VALUES ('Ali','K','Demir','123456789','1990-01-01','Ankara','M',30000,NULL,5);</pre><p>2) Var olmayan proje 50 için WORKS_ON satırı eklemek → <strong>referans bütünlüğü</strong>.</p><pre class="sql run" data-expect-error data-title="Referans bütünlüğü (ekleme)">INSERT INTO WORKS_ON VALUES ('999887777', 50, 10);</pre><p>3) Çalışanları olan departman 4'ü silmek → <strong>referans bütünlüğü</strong>; MySQL'in varsayılanı silmeyi reddetmektir (RESTRICT).</p><pre class="sql run" data-expect-error data-title="Referans bütünlüğü (silme)">DELETE FROM DEPARTMENT WHERE Dnumber = 4;</pre></div></details>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="1">
+  <p>Hangisi her zaman doğrudur?</p>
+  <ol><li data-why="Doğru: aday anahtar, minimal olan süper anahtardır.">Her aday anahtar bir süper anahtardır.</li><li data-why="Hayır: {Ssn, Lname} süper anahtardır ama minimal değildir.">Her süper anahtar bir aday anahtardır.</li><li data-why="Hayır: COURSE_OFFER&#x27;ın üç aday anahtarı var.">Bir tablonun tek bir aday anahtarı olabilir.</li><li data-why="Hayır: foreign key NULL olabilir (Borg&#x27;un Super_ssn&#x27;i), primary key olamaz.">Foreign key NULL olamaz.</li></ol>
+  <div class="explain">Süper anahtar satırı belirler; aday anahtar bunu yapan minimal kümedir. Bu yüzden her aday anahtar süper anahtardır, tersi değil.</div>
+</div>
+
+<div class="quiz" data-answer="3">
+  <p><code>INSERT INTO DEPENDENT VALUES (NULL, 'Ayse', 'F', '2010-05-05', 'Daughter')</code> hangi kısıtı ihlal eder? (DEPENDENT'ın primary key'i (Essn, Dependent_name))</p>
+  <ol><li data-why="Aynı anahtar başka satırda yok; sorun NULL olması.">Anahtar kısıtı</li><li data-why="NULL bir foreign key referans bütünlüğünü bozmaz; ama Essn aynı zamanda primary key&#x27;in parçası.">Referans bütünlüğü</li><li data-why="Doğru: primary key&#x27;in parçası olan Essn NULL olamaz.">Varlık bütünlüğü</li><li data-why="Değerlerin tipleri doğru.">Domain kısıtı</li></ol>
+  <div class="explain">Primary key'in hiçbir parçası NULL olamaz: bu varlık bütünlüğüdür. Zayıf varlık tablolarında foreign key aynı zamanda primary key'in parçası olduğu için bu soru sık gelir.</div>
+</div>
+
+<h2 id="m1">Modül 1 · ER ve EER diyagramları ve tablolara eşleme</h2>
+
+<p>ER diyagramı, bir gereksinim metnini resme çevirir: <strong>varlıklar</strong> (şeyler: ÇALIŞAN, DEPARTMAN), onların <strong>öznitelikleri</strong> ve aralarındaki <strong>ilişkiler</strong>. Sonra bu resim, kurallı bir algoritmayla tablolara çevrilir (Ch 9). Önce sembolleri öğrenin:</p>
+
+<table class="simple"><thead><tr><th>Sembol</th><th>Anlamı</th></tr></thead><tbody><tr><td>Dikdörtgen</td><td>Varlık tipi</td></tr><tr><td>Çift dikdörtgen</td><td>Zayıf varlık: kendi anahtarı yok, bir sahibe bağlı</td></tr><tr><td>Eşkenar dörtgen / çift eşkenar dörtgen</td><td>İlişki / tanımlayıcı ilişki (zayıf varlığı sahibine bağlar)</td></tr><tr><td>Oval · çift oval · kesik oval</td><td>Öznitelik · çok değerli · türetilmiş (ör. Age)</td></tr><tr><td>Altı çizili · kesik altı çizili</td><td>Anahtar · zayıf varlığın kısmi anahtarı</td></tr><tr><td>1, N, M etiketleri</td><td>Kardinalite: 1:1, 1:N, M:N</td></tr><tr><td>Tek çizgi · çift çizgi</td><td>Kısmi katılım · tam (total) katılım: her varlık ilişkiye katılmak zorunda</td></tr><tr><td>Daire içinde d / o</td><td>EER özelleştirme: ayrık (disjoint) / örtüşen (overlapping) alt sınıflar</td></tr><tr><td>Daire içinde ∪</td><td>Kategori (union type): farklı üst sınıfların birleşiminin alt kümesi</td></tr></tbody></table>
+
+<p>Zayıf varlığın dört işareti: çift dikdörtgen, çift eşkenar dörtgen (tanımlayıcı ilişki), zayıf taraftan çift çizgi (total katılım) ve kesik altı çizili kısmi anahtar. Bir zayıf varlığı tam olarak belirleyen, sahibinin anahtarı + kısmi anahtardır.</p>
+
+<p><strong>Eşleme algoritması</strong> (Ch 9) her yapıyı sabit bir kurala göre tabloya çevirir:</p>
+
+<table class="simple"><thead><tr><th>Adım</th><th>Yapı</th><th>Ne olur?</th></tr></thead><tbody><tr><td>1</td><td>Güçlü varlık</td><td>Kendi tablosu; basit öznitelikleri sütun, anahtarı primary key. Bileşik öznitelik parçalarına ayrılır, türetilmiş öznitelik saklanmaz.</td></tr><tr><td>2</td><td>Zayıf varlık</td><td>Kendi tablosu + sahibinin anahtarı (foreign key); primary key = sahibin anahtarı + kısmi anahtar.</td></tr><tr><td>3</td><td>1:1</td><td>Bir tarafın anahtarı öbürüne foreign key olur; total katılan taraf tercih edilir.</td></tr><tr><td>4</td><td>1:N</td><td>1 tarafın anahtarı N tarafının tablosuna foreign key olur. Kendi kendine 1:N (SUPERVISION) aynı tabloya foreign key ekler: EMPLOYEE.Super_ssn.</td></tr><tr><td>5</td><td>M:N</td><td>Yeni tablo: iki tarafın anahtarları (birlikte primary key) + ilişkinin öznitelikleri.</td></tr><tr><td>6</td><td>Çok değerli öznitelik</td><td>Yeni tablo: sahibin anahtarı + değer, ikisi birlikte primary key.</td></tr><tr><td>7</td><td>n-li ilişki (n > 2)</td><td>Yeni tablo: bütün katılımcıların anahtarları + öznitelikler.</td></tr><tr><td>8A–8D</td><td>Özelleştirme</td><td>8A: üst + her alt sınıfa tablo. 8B: yalnız alt sınıflar (yalnız disjoint ve total için). 8C: tek tablo + tür sütunu (yalnız disjoint). 8D: tek tablo + her alt sınıf için bayrak (overlapping'e de uyar).</td></tr><tr><td>9</td><td>Kategori</td><td>Kategori için yeni bir vekil anahtar (surrogate key); her üst sınıfa foreign key olarak eklenir.</td></tr></tbody></table>
+
+<details class="disclosure"><summary>Çözümlü soru · Gereksinimden tablolara (Adım 1–6)</summary><div class="disclosure-body"><p><strong>Soru:</strong> Bir araç kiralama şirketi: her <em>şubenin</em> numarası, adresi ve birden çok telefonu var. Her <em>araç</em> plakasıyla tanınır, modeli ve yılı tutulur, tek bir şubeye kayıtlıdır. <em>Müşterilerin</em> ehliyet numarası, adı ve doğum tarihi tutulur; yaş doğum tarihinden hesaplanır. Bir müşteri bir aracı belirli tarihler arasında kiralar. Her aracın <em>bakımları</em> numaralanır (1., 2., …) ve tarihi ile tutarı tutulur. ER'i kurun ve tablolara eşleyin.</p><p><strong>1. ER:</strong> BRANCH(<u>Branch_no</u>, Address, Phones çok değerli), CAR(<u>Plate</u>, Model, Year), CUSTOMER(<u>License_no</u>, Name, Birth_date, Age türetilmiş), zayıf SERVICE(kısmi anahtar Service_no, Date, Cost). İlişkiler: CAR N:1 BRANCH (CAR total), CUSTOMER M:N CAR (RENTS: Start_date, End_date), CAR 1:N SERVICE (tanımlayıcı, SERVICE total).</p><p><strong>2. Eşleme:</strong></p><ul><li>Adım 1: BRANCH(<u>Branch_no</u>, Address), CAR(<u>Plate</u>, Model, Year), CUSTOMER(<u>License_no</u>, Name, Birth_date). Age saklanmaz.</li><li>Adım 2: SERVICE(<u>Plate</u>, <u>Service_no</u>, Date, Cost); Plate → CAR.</li><li>Adım 4: CAR'a Branch_no eklenir (→ BRANCH), total olduğu için NOT NULL.</li><li>Adım 5: RENTS(<u>License_no</u>, <u>Plate</u>, <u>Start_date</u>, End_date). Start_date anahtara girer, çünkü aynı müşteri aynı aracı tekrar kiralayabilir.</li><li>Adım 6: BRANCH_PHONE(<u>Branch_no</u>, <u>Phone</u>).</li></ul></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · EER özelleştirmesi: 8A–8D ve kendi kendine ilişki</summary><div class="disclosure-body"><p><strong>Soru:</strong> VEHICLE(<u>Vehicle_id</u>, Price) → {CAR(Max_speed), TRUCK(Tonnage)}, disjoint ve total. Dört seçenekle eşleyin. Ayrıca EMPLOYEE'deki SUPERVISION (bir yönetici N çalışan) nasıl eşlenir?</p><ul><li><strong>8A:</strong> VEHICLE(<u>Vehicle_id</u>, Price), CAR(<u>Vehicle_id</u>, Max_speed), TRUCK(<u>Vehicle_id</u>, Tonnage); alt tabloların Vehicle_id'si VEHICLE'a foreign key.</li><li><strong>8B:</strong> CAR(<u>Vehicle_id</u>, Price, Max_speed), TRUCK(<u>Vehicle_id</u>, Price, Tonnage). Yalnızca total ve disjoint olduğu için uygun.</li><li><strong>8C:</strong> VEHICLE(<u>Vehicle_id</u>, Price, Max_speed, Tonnage, Vehicle_type); alt sınıfa ait olmayan sütunlar NULL kalır.</li><li><strong>8D:</strong> VEHICLE(<u>Vehicle_id</u>, Price, Max_speed, Tonnage, Car_flag, Truck_flag).</li></ul><p>Özelleştirme overlapping olsaydı 8C (tek tür sütunu iki türü gösteremez) ve 8B (ortak öznitelikler tekrarlanır) uymazdı.</p><p><strong>SUPERVISION:</strong> kendi kendine 1:N, Adım 4 ile EMPLOYEE'ye Super_ssn eklenir ve EMPLOYEE.Ssn'e foreign key olur. Borg'un yöneticisi olmadığı için onun Super_ssn'i NULL.</p></div></details>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="3">
+  <p>Bir M:N ilişkinin özniteliği (WORKS_ON'daki Hours) hangi tabloya gider?</p>
+  <ol><li data-why="Bir çalışanın her projede ayrı saati var; EMPLOYEE&#x27;de tek değer tutulabilir.">EMPLOYEE tablosuna</li><li data-why="Aynı sorun öbür taraf için de geçerli.">PROJECT tablosuna</li><li data-why="Doğru: Hours bir (çalışan, proje) çiftine aittir: WORKS_ON(Essn, Pno, Hours).">İlişki için açılan yeni tabloya</li><li data-why="Eşleme her özniteliği bir tabloya koyar.">Hiçbir yere; saklanmaz</li></ol>
+  <div class="explain">M:N her zaman yeni bir tablo olur ve ilişkinin öznitelikleri oraya gider (Adım 5).</div>
+</div>
+
+<div class="quiz" data-answer="3">
+  <p>Özelleştirme <em>overlapping ve partial</em> ise hangi seçenek uygundur?</p>
+  <ol><li data-why="Partial&#x27;da alt sınıfı olmayan varlıklar hiçbir tabloda yer almaz.">8B</li><li data-why="Tek bir tür sütunu, bir varlığın iki alt sınıfta birden olduğunu gösteremez.">8C</li><li data-why="Doğru: her alt sınıf için ayrı bir bayrak, aynı varlığın birkaç alt sınıfta olmasına izin verir.">8D</li><li data-why="8A ve 8D uygundur.">Hiçbiri</li></ol>
+  <div class="explain">8B yalnız disjoint ve total, 8C yalnız disjoint için uygundur. 8A ve 8D her durumda çalışır.</div>
+</div>
+
+<h2 id="m2">Modül 2 · Finalde bilmeniz gereken SQL</h2>
+
+<p>Bir SELECT, yazıldığı sırayla değil şu sırayla değerlendirilir: <strong>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</strong>. Bu sıra birçok tuzağı açıklar: WHERE gruplamadan önce tek tek satırlara bakar, bu yüzden aggregate (COUNT, SUM, AVG) koşulları HAVING'e yazılır; SELECT'te verilen takma ad WHERE'de henüz yoktur.</p>
+
+<p><strong>NULL ve üç değerli mantık:</strong> NULL ile yapılan her karşılaştırma (<code>=</code>, <code>&lt;&gt;</code>, <code>&gt;</code>) UNKNOWN verir ve WHERE yalnızca TRUE olan satırları tutar. Bu yüzden <code>= NULL</code> hiçbir satır döndürmez; doğrusu <code>IS NULL</code>.</p>
+
+<pre class="sql run" data-title="NULL ile karşılaştırma: = NULL boş döner, IS NULL Borg'u bulur">SELECT Fname, Lname FROM EMPLOYEE WHERE Super_ssn = NULL;
+SELECT Fname, Lname FROM EMPLOYEE WHERE Super_ssn IS NULL;</pre>
+
+<p><strong>INNER ve LEFT JOIN:</strong> INNER JOIN yalnızca eşleşen satırları tutar. LEFT JOIN soldaki her satırı tutar; eşi yoksa sağ tarafın sütunları NULL olur. Bu yüzden "her çalışanın bağımlı sayısı, hiç bağımlısı olmayanlar 0 ile" sorusunda LEFT JOIN ve <code>COUNT(sütun)</code> gerekir: <code>COUNT(*)</code> NULL'lu satırı da sayar ve 0 yerine 1 verir.</p>
+
+<p><strong>EXISTS ve "hepsi" soruları:</strong> <code>EXISTS (alt sorgu)</code> alt sorgu en az bir satır döndürürse TRUE'dur. Alt sorgu dış sorgunun bir sütununu kullanıyorsa <em>correlated</em>'dır ve her dış satır için yeniden çalışır. "X'in <em>bütün</em> projelerinde çalışanlar" gibi sorular çift NOT EXISTS ile yazılır: "X'in projeleri arasında bu kişinin çalışmadığı bir proje yok."</p>
+
+<p><strong>View ve trigger:</strong> view kayıtlı bir sorgudur, sanal bir tablo gibi sorgulanır; aggregate ya da GROUP BY içeren view güncellenemez. Trigger bir olay–koşul–eylem kuralıdır: bir INSERT/UPDATE/DELETE olduğunda koşul doğruysa eylem çalışır.</p>
+
+<details class="disclosure"><summary>Çözümlü soru · LEFT JOIN ve COUNT tuzağı</summary><div class="disclosure-body"><p><strong>Soru:</strong> Her çalışanın adı ve bağımlı sayısı; bağımlısı olmayanlar 0 ile görünsün.</p><ol><li>Bağımlısı olmayan çalışanlar da gerektiği için INNER değil <strong>LEFT JOIN</strong>.</li><li>Gruplama çalışana göre: <code>GROUP BY E.Ssn, …</code>.</li><li>Saymak için <code>COUNT(D.Essn)</code>: NULL'ları saymaz. Kutuda iki sayımı yan yana görün: bağımlısı olmayanlarda COUNT(*) 1, COUNT(D.Essn) 0.</li></ol><pre class="sql run" data-title="Cevap: LEFT JOIN ve iki sayım">SELECT E.Fname, E.Lname, COUNT(D.Essn) AS Deps, COUNT(*) AS Rows_counted
+FROM   EMPLOYEE E LEFT JOIN DEPENDENT D ON D.Essn = E.Ssn
+GROUP BY E.Ssn, E.Fname, E.Lname;</pre></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · NOT EXISTS ile "hepsi"</summary><div class="disclosure-body"><p><strong>Soru:</strong> John Smith'in (Ssn 123456789) çalıştığı <em>bütün</em> projelerde çalışan çalışanların Ssn'leri.</p><ol><li>Cümleyi çevirin: "Smith'in projelerinden, bu kişinin çalışmadığı bir proje <em>yoktur</em>."</li><li>Dış NOT EXISTS: Smith'in projelerini (S) tarar. İç NOT EXISTS: kişinin (W) o projede çalışıp çalışmadığına bakar.</li><li>Smith 1 ve 2'de çalışıyor; ikisinde de çalışanlar Smith'in kendisi ve Joyce English.</li></ol><pre class="sql run" data-title="Cevap: çift NOT EXISTS">SELECT DISTINCT W.Essn
+FROM   WORKS_ON W
+WHERE  NOT EXISTS (SELECT S.Pno FROM WORKS_ON S
+                   WHERE S.Essn = '123456789'
+                     AND NOT EXISTS (SELECT * FROM WORKS_ON X
+                                     WHERE X.Essn = W.Essn AND X.Pno = S.Pno));</pre></div></details>
+
+<pre class="sql run" data-title="Deneyin: en az 3 çalışanı olan departmanlar (GROUP BY + HAVING)">SELECT Dno, COUNT(*) AS Emps, AVG(Salary) AS Avg_salary
+FROM   EMPLOYEE
+GROUP BY Dno
+HAVING COUNT(*) &gt;= 3;</pre>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="2">
+  <p>COMPANY'de 8 çalışan var ve yalnızca Borg'un Super_ssn'i NULL. <code>SELECT COUNT(Super_ssn) FROM EMPLOYEE;</code> ne döndürür?</p>
+  <ol><li data-why="COUNT(*) satırları sayar; COUNT(sütun) NULL olmayan değerleri sayar.">8</li><li data-why="Doğru: COUNT(sütun) NULL&#x27;ları atlar: 8 − 1 = 7.">7</li><li data-why="Yalnızca bir değer NULL; diğerleri sayılır.">1</li><li data-why="NULL&#x27;lar hataya yol açmaz, atlanır.">Hata</li></ol>
+  <div class="explain">Aggregate fonksiyonlar NULL'ları atlar; yalnızca COUNT(*) bütün satırları sayar.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>"Ortalama maaşı 32 000'den yüksek departmanlar" koşulu nereye yazılır?</p>
+  <ol><li data-why="WHERE gruplamadan önce çalışır; aggregate orada kullanılamaz.">WHERE AVG(Salary) > 32000</li><li data-why="Doğru: grup üzerindeki koşullar HAVING&#x27;e yazılır.">HAVING AVG(Salary) > 32000</li><li data-why="ORDER BY yalnızca sıralar, satır atmaz.">ORDER BY AVG(Salary) > 32000</li><li data-why="Bu yalnızca bir TRUE/FALSE sütunu üretir, satırları süzmez.">SELECT AVG(Salary) > 32000</li></ol>
+  <div class="explain">FROM → WHERE → GROUP BY → HAVING → SELECT sırası: aggregate değerler ancak gruplamadan sonra, yani HAVING'de vardır.</div>
+</div>
+
+<h2 id="m3">Modül 3 · İlişkisel cebir</h2>
+
+<p>İlişkisel cebir, SQL'in arkasındaki matematiksel dildir: her işlem bir ya da iki tablo alır ve <strong>yeni bir tablo</strong> üretir, bu yüzden işlemler iç içe yazılabilir. Cebirde tekrar eden satır yoktur (π tekrarları kendiliğinden atar).</p>
+
+<table class="simple"><thead><tr><th>İşlem</th><th>Sade anlamı</th><th>SQL karşılığı</th></tr></thead><tbody><tr><td>σ<sub>koşul</sub>(R)</td><td>Satırları süz</td><td>WHERE</td></tr><tr><td>π<sub>sütunlar</sub>(R)</td><td>Sütunları seç, tekrarları at</td><td>SELECT DISTINCT</td></tr><tr><td>ρ<sub>S(A,B)</sub>(R)</td><td>Tabloyu ya da sütunları yeniden adlandır</td><td>AS</td></tr><tr><td>R ∪ S, R ∩ S, R − S</td><td>Birleşim, kesişim, fark; iki tablo <em>uyumlu</em> olmalı (aynı sayıda sütun, aynı domain'ler)</td><td>UNION, INTERSECT, EXCEPT</td></tr><tr><td>R × S</td><td>Her satırı her satırla eşle (kartezyen çarpım)</td><td>FROM R, S</td></tr><tr><td>R ⋈<sub>koşul</sub> S</td><td>× + σ: yalnızca koşulu sağlayan çiftler (θ-join; yalnız = ise equijoin; * natural join aynı adlı sütunda eşler)</td><td>JOIN … ON</td></tr><tr><td>R ÷ S</td><td>"Hepsi için": S'nin <em>bütün</em> satırlarıyla R'de birlikte görünen değerler</td><td>çift NOT EXISTS</td></tr><tr><td><sub>G</sub>ℑ<sub>F</sub>(R)</td><td>G'ye göre grupla, F aggregate'lerini hesapla</td><td>GROUP BY</td></tr><tr><td>⟕, ⟖, ⟗</td><td>Sol, sağ, tam outer join: eşi olmayanlar NULL'larla kalır</td><td>LEFT/RIGHT/FULL JOIN</td></tr></tbody></table>
+
+<p><strong>Sorgu ağacı:</strong> bir ifade, yaprakları tablolar ve iç düğümleri işlemler olan bir ağaç olarak çizilir. İyileştirmenin temel kuralı: σ ve π'yi olabildiğince aşağı (tablolara yakın) itmek, böylece join'e daha az satır girer.</p>
+
+<details class="disclosure"><summary>Çözümlü soru · "Hem A hem B": kesişim</summary><div class="disclosure-body"><p><strong>Soru:</strong> Hem proje 1'de hem proje 2'de çalışan çalışanların Ssn'leri.</p><pre class="algebra">P1  ← π<sub>Essn</sub>(σ<sub>Pno=1</sub>(WORKS_ON))
+P2  ← π<sub>Essn</sub>(σ<sub>Pno=2</sub>(WORKS_ON))
+RESULT ← P1 ∩ P2</pre><p>Neden σ<sub>Pno=1 AND Pno=2</sub> değil? Tek bir satırın Pno'su aynı anda 1 ve 2 olamaz; koşul hiçbir satırı tutmaz. "Hem … hem" farklı satırlarda olduğu için ayrı ayrı süzülüp kesişim alınır. Sonuç: 123456789 (Smith) ve 453453453 (English).</p><pre class="sql run" data-title="Eşdeğer SQL">SELECT Essn FROM WORKS_ON WHERE Pno = 1
+  AND Essn IN (SELECT Essn FROM WORKS_ON WHERE Pno = 2);</pre></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Aynı departmandaki çalışan çiftleri: self-join ve &lt;</summary><div class="disclosure-body"><p><strong>Soru:</strong> Aynı departmanda çalışan her çalışan çifti, her çift bir kez.</p><pre class="algebra">E1 ← ρ<sub>E1</sub>(EMPLOYEE)
+E2 ← ρ<sub>E2</sub>(EMPLOYEE)
+RESULT ← π<sub>E1.Fname, E2.Fname</sub>(E1 ⋈<sub>E1.Dno=E2.Dno AND E1.Ssn &lt; E2.Ssn</sub> E2)</pre><p>Tablo kendisiyle birleştirilir, bu yüzden iki farklı adla (ρ) kullanılır. <code>&lt;</code> iki şeyi birden engeller: kişinin kendisiyle eşleşmesini (Smith–Smith) ve aynı çiftin iki kez çıkmasını (Smith–Wong ve Wong–Smith). <code>&lt;&gt;</code> yazılsaydı her çift iki kez çıkardı. Departman 5'te 4 kişi → 6 çift, departman 4'te 3 kişi → 3 çift: 9 satır.</p><pre class="sql run" data-title="Eşdeğer SQL">SELECT E1.Fname AS First, E2.Fname AS Second, E1.Dno
+FROM   EMPLOYEE E1, EMPLOYEE E2
+WHERE  E1.Dno = E2.Dno AND E1.Ssn &lt; E2.Ssn;</pre></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · "Hepsi için": bölme</summary><div class="disclosure-body"><p><strong>Soru:</strong> Smith'in çalıştığı bütün projelerde çalışan çalışanların Ssn'leri (cebirle).</p><pre class="algebra">SMITH_PNOS ← π<sub>Pno</sub>(σ<sub>Essn='123456789'</sub>(WORKS_ON))
+SSN_PNOS   ← π<sub>Essn, Pno</sub>(WORKS_ON)
+RESULT     ← SSN_PNOS ÷ SMITH_PNOS</pre><p>SMITH_PNOS = {1, 2}. Bölme, SSN_PNOS'ta hem (x, 1) hem (x, 2) satırı olan her x'i verir: 123456789 ve 453453453. Bölünenin (SSN_PNOS) sütunları, bölenin (SMITH_PNOS) sütunlarını içermeli; sonuç kalan sütunlardır (Essn). Modül 2'deki çift NOT EXISTS sorgusu bu bölmenin SQL hâlidir.</p></div></details>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="2">
+  <p>π<sub>Dno</sub>(EMPLOYEE) COMPANY'de kaç satır döndürür? (8 çalışan; departmanlar 1, 4, 5)</p>
+  <ol><li data-why="Cebirde tekrar yok: π aynı Dno&#x27;ları bir kez tutar. 8, SQL&#x27;de DISTINCT&#x27;siz SELECT&#x27;in sonucudur.">8</li><li data-why="Doğru: üç farklı Dno değeri var; π tekrarları atar.">3</li><li data-why="π gruplamaz ya da saymaz.">1</li><li data-why="Sütun boş değil.">0</li></ol>
+  <div class="explain">İlişkisel cebirde ilişki bir kümedir, tekrarlı satır olmaz. SQL'de aynı sonucu DISTINCT verir.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>R ∪ S yazabilmek için hangisi gerekir?</p>
+  <ol><li data-why="Satır sayısı önemsizdir.">R ve S'nin aynı sayıda satırı olmalı</li><li data-why="Doğru: ∪, ∩ ve − için uyumluluk şarttır; gerekirse önce π ve ρ ile uyumlu hâle getirilir.">R ve S uyumlu olmalı: aynı sayıda sütun ve sırayla aynı domain'ler</li><li data-why="Bu join için önemlidir, birleşim için değil.">R ve S'nin ortak bir anahtarı olmalı</li><li data-why="Uyumsuz tablolar birleştirilemez.">Hiçbir koşul gerekmez</li></ol>
+  <div class="explain">Küme işlemleri satırları üst üste koyar; bunun anlamlı olması için iki tablonun sütunları birbirine karşılık gelmelidir.</div>
+</div>
+
+<h2 id="m4">Modül 4 · Fonksiyonel bağımlılık ve normalizasyon</h2>
+
+<p>Kötü tasarlanmış bir tablo aynı bilgiyi tekrar tekrar saklar ve üç <strong>anomali</strong> doğurur. Örnek: EMP_DEPT(Ssn, Ename, Dnumber, Dname) tablosunda departman adı her çalışan için tekrar yazılır. <em>Güncelleme anomalisi:</em> departmanın adı değişince bütün satırları değiştirmek gerekir, biri unutulursa veri çelişir. <em>Ekleme anomalisi:</em> çalışanı olmayan yeni bir departman eklenemez. <em>Silme anomalisi:</em> bir departmanın son çalışanı silinince departmanın kendisi de kaybolur. Normalizasyon bu tekrarı bulup tabloyu bölerek giderir.</p>
+
+<p><strong>Fonksiyonel bağımlılık</strong> X → Y: "X'in değeri Y'nin değerini belirler"; X'i aynı olan iki satırın Y'si de aynıdır. Örnek: Dnumber → Dname.</p>
+
+<p><strong>Kapanış X⁺</strong>, X'ten çıkarılabilen bütün özniteliklerdir. Algoritma: X ile başla; solu kümenin içinde olan her okun sağını ekle; küme büyümeyene kadar tekrarla. X⁺ bütün öznitelikleri içeriyorsa X bir süper anahtardır; minimalse aday anahtardır.</p>
+
+<p><strong>Anahtar bulmanın kısayolu (Sol / Orta / Sağ):</strong> hiçbir okun sağında görünmeyen öznitelikler (yalnız solda ya da hiçbir okta) <em>her</em> anahtardadır. Yalnız sağda görünenler <em>hiçbir</em> anahtarda değildir. Hem solda hem sağda olanları, gerekirse, ilk kümeye tek tek ekleyip kapanışa bakarsınız.</p>
+
+<p>Bir anahtarın parçası olan özniteliğe <strong>asal</strong> (prime) denir (asal sayılarla ilgisi yok). Normal formlar hep aynı soruyu sorar: <em>solu anahtar olmayan bir ok var mı?</em></p>
+
+<table class="simple"><thead><tr><th>Normal form</th><th>Koşul</th><th>Bozan örnek</th></tr></thead><tbody><tr><td>1NF</td><td>Her hücrede tek, bölünmez değer</td><td>Locations = {Houston, Stafford}</td></tr><tr><td>2NF</td><td>1NF + asal olmayan hiçbir öznitelik bir anahtarın <em>parçasına</em> bağlı değil (kısmi bağımlılık yok)</td><td>{Ssn, Pnumber} anahtarken Ssn → Ename</td></tr><tr><td>3NF</td><td>Her X → A için X süper anahtar <em>ya da</em> A asal (geçişli bağımlılık yok)</td><td>Ssn → Dnumber → Dname</td></tr><tr><td>BCNF</td><td>Her X → A için X süper anahtar; istisna yok</td><td>Instructor → Course (Course asal)</td></tr></tbody></table>
+
+<p><strong>Bölmenin iki şartı:</strong> (1) <em>Kayıpsız join</em>: R1 ve R2'ye bölünen bir tablo, join ile sahte satır üretmeden geri kurulabilmeli. Test (NJB): ortak öznitelikler (R1 ∩ R2) R1'in ya da R2'nin bütün özniteliklerini belirliyorsa kayıpsızdır. Bozan X → A için R'yi (X ∪ A) ve (R − A) olarak bölmek bu yüzden hep kayıpsızdır. (2) <em>Bağımlılıkların korunması</em>: her FD tek bir tablonun içinde kalmalı ki DBMS onu denetleyebilsin. 3NF'e bölmede ikisi de her zaman sağlanabilir; BCNF'te kayıpsızlık sağlanır ama bir FD kaybolabilir.</p>
+
+<details class="disclosure"><summary>Çözümlü soru · 1NF'ten BCNF'e adım adım</summary><div class="disclosure-body"><p><strong>Soru:</strong> ENROLLMENT(StudentID, Name, CourseID, CourseName, Instructor, Office, Grade) ve F = { StudentID → Name; CourseID → CourseName, Instructor; Instructor → Office; {StudentID, CourseID} → Grade }. Anahtarı bulun ve BCNF'e kadar normalleştirin.</p><ol><li><strong>Anahtar:</strong> StudentID ve CourseID hiçbir okun sağında yok → her anahtarda. {StudentID, CourseID}⁺ = önce Name, CourseName, Instructor, Grade, sonra Office: bütün öznitelikler. Anahtar <strong>{StudentID, CourseID}</strong>.</li><li><strong>2NF:</strong> Name yalnızca StudentID'ye, CourseName ve Instructor yalnızca CourseID'ye bağlı: kısmi bağımlılık, 2NF bozuk. Böl: STUDENT(<u>StudentID</u>, Name), COURSE(<u>CourseID</u>, CourseName, Instructor, Office), ENROLL(<u>StudentID</u>, <u>CourseID</u>, Grade).</li><li><strong>3NF:</strong> COURSE'ta CourseID → Instructor → Office: geçişli, Instructor anahtar değil ve Office asal değil. Böl: COURSE(<u>CourseID</u>, CourseName, Instructor), INSTRUCTOR(<u>Instructor</u>, Office).</li><li><strong>BCNF:</strong> dört tablonun hepsinde her okun solu o tablonun anahtarı. Bütün bölmeler ortak özniteliğin bir tablonun anahtarı olduğu yerden yapıldı, yani kayıpsız; dört FD'nin her biri bir tablonun içinde, yani korunuyor.</li></ol></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · 3NF ama BCNF değil: TEACH</summary><div class="disclosure-body"><p><strong>Soru:</strong> TEACH(Student, Course, Instructor), F = { {Student, Course} → Instructor; Instructor → Course }. Hangi normal formda? BCNF'e bölün; kayıpsız mı, bağımlılıklar korunuyor mu?</p><ol><li><strong>Anahtarlar:</strong> Student hiçbir okun sağında yok → her anahtarda. {Student, Course}⁺ = hepsi; {Student, Instructor}⁺ = önce Course: hepsi. İki aday anahtar; üç öznitelik de asal.</li><li><strong>3NF:</strong> Instructor → Course'ta Instructor anahtar değil, ama Course asal: 3NF'in istisnası geçerli, <strong>3NF'te</strong>.</li><li><strong>BCNF:</strong> Instructor süper anahtar değil: <strong>BCNF'te değil</strong>.</li><li><strong>Bölme:</strong> R1(<u>Instructor</u>, Course) ve R2(<u>Student</u>, <u>Instructor</u>). Ortak öznitelik Instructor, R1'in anahtarı: <strong>kayıpsız</strong>. Ama {Student, Course} → Instructor hiçbir tablonun içinde değil: <strong>bu bağımlılık kaybolur</strong>. BCNF'in bedeli budur; 3NF'te kalmak da geçerli bir tasarım kararıdır.</li></ol></div></details>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="3">
+  <p>R(A, B, C, D), F = { A → B, B → C }. A⁺ nedir?</p>
+  <ol><li data-why="A → B ile B eklenir; kapanış büyür.">{A}</li><li data-why="B kümeye girince B → C de çalışır.">{A, B}</li><li data-why="Doğru: A → B, sonra B → C. D&#x27;yi veren bir ok yok.">{A, B, C}</li><li data-why="D hiçbir okun sağında değil; A&#x27;dan çıkarılamaz. Bu yüzden A anahtar değil, anahtar AD.">{A, B, C, D}</li></ol>
+  <div class="explain">Kapanış, oklar artık yeni öznitelik eklemeyene kadar büyür. D yalnızca kendisiyle gelir, bu yüzden her anahtarda olmalı.</div>
+</div>
+
+<div class="quiz" data-answer="1">
+  <p>Anahtarı {Ssn, Pnumber} olan bir tabloda Ssn → Ename varsa tablo en yüksek hangi normal formdadır?</p>
+  <ol><li data-why="Doğru: Ename anahtarın bir parçasına bağlı (kısmi bağımlılık), bu 2NF&#x27;i bozar.">1NF</li><li data-why="2NF tam olarak kısmi bağımlılığı yasaklar.">2NF</li><li data-why="3NF, 2NF&#x27;i de gerektirir.">3NF</li><li data-why="Ssn tek başına süper anahtar değil.">BCNF</li></ol>
+  <div class="explain">Bileşik anahtarın bir parçasına bağlı, asal olmayan bir öznitelik = kısmi bağımlılık = 2NF ihlali.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>R(A, B, C), F = { A → B }. Hangi bölme kayıpsızdır?</p>
+  <ol><li data-why="Ortak öznitelik B, ne A&#x27;yı ne C&#x27;yi belirler: join sahte satırlar üretebilir.">R1(A, B), R2(B, C)</li><li data-why="Doğru: ortak öznitelik A ve A → B, yani A, R1&#x27;in bütün özniteliklerini belirler (NJB).">R1(A, B), R2(A, C)</li><li data-why="Ortak öznitelik yok: join kartezyen çarpım olur.">R1(A), R2(B, C)</li><li data-why="R1(A, B), R2(A, C) kayıpsızdır.">Hiçbiri</li></ol>
+  <div class="explain">NJB testi: (R1 ∩ R2) → (R1 − R2) ya da (R1 ∩ R2) → (R2 − R1) F'ten çıkıyorsa bölme kayıpsızdır.</div>
+</div>
+
+<h2 id="m5">Modül 5 · Disk, bloklar, dosya düzenleri ve hashing</h2>
+
+<p>Veritabanı diskte durur ve disk ile bellek arasında veri her zaman <strong>blok</strong> birimiyle taşınır. Bir bloğu okumanın bedeli: kolun doğru ize gitmesi (<strong>arama süresi</strong> s, ~5–10 ms), bloğun kafanın altına dönmesi (<strong>dönme gecikmesi</strong> rd, ortalama yarım tur) ve aktarım (<strong>btt</strong>, çok kısa). Arama ve dönme baskın olduğu için maliyet "kaç blok okundu" ile ölçülür ve ardışık bloklar çok daha hızlı okunur.</p>
+
+<table class="simple"><thead><tr><th>Büyüklük</th><th>Formül</th></tr></thead><tbody><tr><td>Blocking factor (unspanned)</td><td>bfr = ⌊B / R⌋</td></tr><tr><td>Blok sayısı</td><td>b = ⌈r / bfr⌉</td></tr><tr><td>Spanned yerleşimde blok sayısı</td><td>b = ⌈r · R / B⌉</td></tr><tr><td>Heap (sırasız) dosyada arama</td><td>ortalama b/2, en kötü b blok</td></tr><tr><td>Sıralı dosyada sıralama alanıyla arama</td><td>ikili arama: ⌈log₂ b⌉ blok</td></tr><tr><td>Statik hashing</td><td>h(K) = K mod M kovayı verir; genellikle 1 blok (+ taşma zinciri)</td></tr></tbody></table>
+
+<p><strong>Unspanned</strong> yerleşimde bir kayıt iki bloğa bölünmez, blok sonunda boşluk kalabilir; <strong>spanned</strong>'da kayıt bloklar arasında bölünebilir. <strong>Heap</strong> dosyaya ekleme ucuzdur (sona eklenir) ama arama doğrusaldır; <strong>sıralı</strong> dosyada arama hızlıdır ama ekleme pahalıdır. <strong>Hashing</strong> eşitlik aramasını tek blokta yapar ama aralık sorgusunu desteklemez; kova taşarsa kayıtlar taşma zincirine gider. <strong>Dinamik hashing</strong> kova sayısını büyütür: extendible hashing bir dizin ve global derinlik kullanır, linear hashing kovaları sırayla böler.</p>
+
+<p><strong>RAID:</strong> RAID 0 şeritleme (hızlı, artıklık yok); RAID 1 aynalama (her yazma iki diske, güvenli); RAID 5 blok düzeyinde şeritleme + dağıtılmış eşlik (bir disk bozulmasına dayanır, okuması hızlı, küçük yazmalarda ceza); RAID 6 iki eşlik (iki disk bozulmasına dayanır).</p>
+
+<details class="disclosure"><summary>Çözümlü soru · Blocking factor ve arama maliyeti</summary><div class="disclosure-body"><p><strong>Soru:</strong> r = 20 000 kayıt, R = 150 byte, B = 2048 byte. (a) Unspanned bfr ve b? Her blokta ne kadar boşluk kalır? (b) Spanned b? (c) Heap dosyada ortalama arama ve sıralı dosyada ikili arama kaç blok okur?</p><ol><li>bfr = ⌊2048 / 150⌋ = <strong>13</strong> kayıt; b = ⌈20 000 / 13⌉ = <strong>1539</strong> blok. Her blokta 2048 − 13 · 150 = 98 byte boş.</li><li>Spanned: b = ⌈20 000 · 150 / 2048⌉ = ⌈1464,8⌉ = <strong>1465</strong> blok.</li><li>Heap: ortalama b/2 ≈ <strong>770</strong> blok (en kötü 1539). Sıralı: ⌈log₂ 1539⌉ = <strong>11</strong> blok (2¹⁰ = 1024 &lt; 1539 ≤ 2048 = 2¹¹).</li></ol></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Statik hashing ile kova yerleşimi</summary><div class="disclosure-body"><p><strong>Soru:</strong> M = 7 kova, h(K) = K mod 7, kovaya 2 kayıt sığar, taşanlar zincirle taşma alanına gider. 3, 10, 17, 24, 5, 12, 19 sırayla eklenir. Kovalar? 24'ü aramak kaç blok okur?</p><ol><li>3 mod 7 = 3, 10 mod 7 = 3, 17 mod 7 = 3, 24 mod 7 = 3 → kova 3: [3, 10], taşma zinciri 17 → 24.</li><li>5, 12, 19 mod 7 = 5 → kova 5: [5, 12], zincirde 19. Diğer beş kova boş.</li><li>24: kova 3 + taşma alanı = en az <strong>2</strong> blok. Sorun: anahtarlar 7'nin katı farkla geliyor, h(K) iki kovayı doldurup beşini boş bırakıyor. Daha iyi bir hash fonksiyonu ya da dinamik hashing gerekir.</li></ol></div></details>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="2">
+  <p>B = 1024 byte, R = 100 byte, r = 10 000. Unspanned yerleşimde dosya kaç blok tutar?</p>
+  <ol><li data-why="Bu spanned hesabıdır: ⌈10 000 · 100 / 1024⌉ = 977.">977</li><li data-why="Doğru: bfr = ⌊1024 / 100⌋ = 10, b = ⌈10 000 / 10⌉ = 1000.">1000</li><li data-why="Blok boyutu blok sayısı değildir.">1024</li><li data-why="10, bfr&#x27;dir (bir bloğa sığan kayıt).">10</li></ol>
+  <div class="explain">Önce bfr = ⌊B / R⌋, sonra b = ⌈r / bfr⌉. Unspanned'da 1024 − 10 · 100 = 24 byte her blokta boş kalır.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>Sık yazılan bir transaction log'u için hangi RAID seviyesi en uygundur?</p>
+  <ol><li data-why="Artıklık yok: bir disk bozulursa log kaybolur.">RAID 0</li><li data-why="Doğru: aynalama her yazmayı iki diske yazar, eşlik hesabı yoktur.">RAID 1</li><li data-why="Güvenli ama her küçük yazma eşliği de günceller (yazma cezası).">RAID 5</li><li data-why="Log kurtarma için kalıcı diskte olmalıdır.">Hiçbiri; log diske yazılmaz</li></ol>
+  <div class="explain">Yoğun yazma + güvenlik → RAID 1. Çoğunlukla okunan büyük veri + maliyet → RAID 5. Yalnızca hız → RAID 0.</div>
+</div>
+
+<h2 id="m6">Modül 6 · İndeksler, B-ağacı, B+-ağacı ve Bloom filtresi</h2>
+
+<p>Bir <strong>indeks</strong>, kitabın arkasındaki dizin gibidir: (anahtar, blok adresi) çiftlerinden oluşan küçük, sıralı bir dosya. İndeks küçük olduğu için üzerinde ikili arama az blok okur; sonra bir blok daha okunarak kayda gidilir. Hangi indeksin kurulacağı alanın dosyadaki rolüne bağlıdır:</p>
+
+<table class="simple"><thead><tr><th>İndeks</th><th>Alan</th><th>Giriş sayısı</th><th>Yoğun / seyrek</th></tr></thead><tbody><tr><td>Birincil</td><td>Dosyanın sıralandığı anahtar alan (ordering key field)</td><td>Veri bloğu sayısı (her bloğun ilk kaydı)</td><td>Seyrek</td></tr><tr><td>Kümeleme</td><td>Dosyanın sıralandığı ama anahtar olmayan alan (clustering field)</td><td>Farklı değer sayısı</td><td>Seyrek</td></tr><tr><td>İkincil</td><td>Dosyanın sıralı olmadığı herhangi bir alan</td><td>Kayıt sayısı (anahtar alanda)</td><td>Yoğun</td></tr></tbody></table>
+
+<p>İndeks girişi V + P byte'tır, bir indeks bloğuna <strong>fo = ⌊B / (V + P)⌋</strong> giriş sığar (fan-out). Tek seviyeli indeksle arama <strong>⌈log₂ bᵢ⌉ + 1</strong> blok okur. <strong>Çok seviyeli indeks</strong>, indeksin indeksidir: her seviye bir öncekini fo'ya böler, en üst seviye tek bloğa sığınca durulur; t seviye varsa arama <strong>t + 1</strong> blok okur.</p>
+
+<p><strong>B-ağacı ve B+-ağacı</strong> çok seviyeli indeksin dinamik, her zaman dengeli hâlidir: bütün yapraklar aynı seviyededir ve kök dışındaki her düğüm en az yarı doludur. Fark: B-ağacında her değer kendi veri işaretçisiyle bulunduğu düğümde durur; <strong>B+-ağacında veri işaretçileri yalnızca yapraklardadır</strong>, iç düğümler yalnızca yön gösterir ve yapraklar birbirine bağlıdır (aralık araması kolay). Mertebeler: iç düğüm p işaretçi ve p − 1 anahtar tutar (p · P + (p − 1) · V ≤ B); yaprak p<sub>leaf</sub> (anahtar, veri işaretçisi) çifti ve bir sonraki yaprak işaretçisi tutar (p<sub>leaf</sub> · (V + P<sub>r</sub>) + P ≤ B).</p>
+
+<p><strong>B+-ağacına ekleme:</strong> değer yaprağa yerleşir. Yaprak taşarsa ikiye bölünür: ilk ⌈(p<sub>leaf</sub> + 1) / 2⌉ değer solda kalır, sol yaprağın son değeri ebeveyne <em>kopyalanır</em>. İç düğüm taşarsa ortadaki değer ebeveyne <em>taşınır</em> (kopyalanmaz). Kök bölünürse ağaç bir seviye uzar. <strong>Silme:</strong> değer yapraktan çıkarılır; yaprak yarı doluluğun altına düşerse (underflow) önce kardeşten <em>ödünç alınır</em> ve ebeveyndeki ayırıcı güncellenir; kardeş veremiyorsa iki düğüm <em>birleştirilir</em> ve ebeveynden ayırıcı silinir.</p>
+
+<p><strong>Bloom filtresi</strong> "bu değer kümede var mı?" sorusunu çok az yerle cevaplar: m bitlik bir dizi ve k hash fonksiyonu. <em>Ekleme:</em> değerin k hash'inin gösterdiği bitler 1 yapılır. <em>Sorgu:</em> k bitten biri 0 ise değer <strong>kesinlikle yok</strong>; hepsi 1 ise <strong>muhtemelen var</strong> (bitleri başka değerler de 1 yapmış olabilir: yanlış pozitif). <strong>Yanlış negatif hiç olmaz.</strong> n değer eklendikten sonra yanlış pozitif olasılığı yaklaşık <strong>p ≈ (1 − e<sup>−kn/m</sup>)<sup>k</sup></strong>.</p>
+
+<details class="disclosure"><summary>Çözümlü soru · İndeks maliyeti</summary><div class="disclosure-body"><p><strong>Soru:</strong> r = 40 000 kayıt, R = 110 byte, B = 1024 byte, anahtar V = 9 byte, blok işaretçisi P = 6 byte. (a) Dosya Ssn'e göre sıralıyken Ssn üzerindeki birincil indeks; (b) sıralı değilken yoğun ikincil indeks: tek seviyeli ve çok seviyeli arama kaç blok okur?</p><ol><li>Veri: bfr = ⌊1024 / 110⌋ = 9, b = ⌈40 000 / 9⌉ = 4445 blok. İndeks girişi 15 byte, fo = ⌊1024 / 15⌋ = 68.</li><li>(a) Birincil: 4445 giriş (her blok için bir), ⌈4445 / 68⌉ = 66 blok. Tek seviyeli: ⌈log₂ 66⌉ + 1 = 7 + 1 = <strong>8</strong>. Çok seviyeli: 66 → 1, t = 2, <strong>3</strong> blok.</li><li>(b) İkincil: 40 000 giriş, ⌈40 000 / 68⌉ = 589 blok. Tek seviyeli: ⌈log₂ 589⌉ + 1 = 10 + 1 = <strong>11</strong>. Çok seviyeli: 589 → 9 → 1, t = 3, <strong>4</strong> blok. İndekssiz ortalama b/2 ≈ 2223 blok.</li></ol></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · B+-ağacına ekleme ve silme</summary><div class="disclosure-body"><p><strong>Soru:</strong> p = 3, p<sub>leaf</sub> = 2 olan boş bir B+-ağacına 8, 5, 1, 7, 3, 12, 9, 6 eklenir (kitabın Figure 17.12'si). Sonra 5, 9 ve 12 silinir. Her adımı yazın.</p><ol><li>8, 5 → yaprak [5, 8].</li><li>1 → [1, 5, 8] taşar: [1, 5] ve [8]; 5 ebeveyne kopyalanır, yeni kök [5].</li><li>7 → [7, 8].</li><li>3 → [1, 3, 5] taşar: [1, 3] ve [5]; 3 köke eklenir: kök [3, 5].</li><li>12 → [7, 8, 12] taşar: [7, 8] ve [12]; 8 yukarı kopyalanır, kök [3, 5, 8] taşar: ortadaki 5 <em>taşınır</em>, yeni kök [5], altında [3] ve [8].</li><li>9 → [9, 12]. 6 → [6, 7, 8] taşar: [6, 7] ve [8]; 7, [8] düğümüne eklenir: [7, 8].</li></ol><p>Ağaç: kök [5]; iç düğümler [3] ve [7, 8]; yapraklar [1, 3] → [5] → [6, 7] → [8] → [9, 12]. Yaprakta en az ⌈2/2⌉ = 1 değer, iç düğümde en az ⌈3/2⌉ = 2 işaretçi olmalı.</p><ol><li><strong>5 silinir:</strong> [5] boşalır (underflow). Aynı ebeveynin altındaki sol kardeş [1, 3]'te 2 değer var: <em>ödünç alınır</em>, 3 sağa geçer. Yapraklar [1] ve [3]; ebeveynin ayırıcısı sol yaprağın yeni son değeri olur: [1].</li><li><strong>9 silinir:</strong> [12] kalır, en az 1 değer: underflow yok.</li><li><strong>12 silinir:</strong> yaprak boşalır. Sol kardeş [8]'de tek değer var, ödünç veremez: iki yaprak <em>birleşir</em> ([8]) ve ebeveyn [7, 8]'den 8 ayırıcısı silinir: [7] (2 işaretçi, geçerli).</li></ol><p>Sonuç: kök [5]; iç düğümler [1] ve [7]; yapraklar [1] → [3] → [6, 7] → [8]. <a href="ch17-indexing.html#bptree">Ch 17'deki oynatıcıda</a> eklemeleri adım adım görebilirsiniz.</p></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Bloom filtresi: ekleme ve yanlış pozitif</summary><div class="disclosure-body"><p><strong>Soru:</strong> m = 10 bit (0–9), k = 2: h₁(x) = x mod 10, h₂(x) = (3x + 1) mod 10. 12 ve 25 eklenir. Sonra 17 ve 30 sorgulanır.</p><ol><li>12: h₁ = 2, h₂ = 37 mod 10 = 7 → bit 2 ve 7 = 1.</li><li>25: h₁ = 5, h₂ = 76 mod 10 = 6 → bit 5 ve 6 = 1. Dizi: 0010011100 (bit 2, 5, 6, 7).</li><li>Sorgu 30: h₁ = 0 → bit 0 = 0: <strong>kesinlikle yok</strong>, disk okunmaz.</li><li>Sorgu 17: h₁ = 7, h₂ = 52 mod 10 = 2 → bit 7 ve 2 ikisi de 1: "muhtemelen var". Ama 17 hiç eklenmedi: <strong>yanlış pozitif</strong>. Bitleri 12 açmıştı.</li><li>Olasılık: p ≈ (1 − e<sup>−2·2/10</sup>)² = (1 − 0,670)² ≈ 0,11, yani yaklaşık %11.</li></ol></div></details>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="2">
+  <p>B+-ağacında bir <em>yaprak</em> bölününce sol yaprağın son değeri ne olur?</p>
+  <ol><li data-why="Bu iç düğüm bölünmesidir; yaprakta değer kalmalı çünkü veri işaretçisi orada.">Ebeveyne taşınır ve yapraktan silinir</li><li data-why="Doğru: B+-ağacında bütün değerler yapraklarda kalır; iç düğümdeki kopya yalnızca yön gösterir.">Ebeveyne kopyalanır, yaprakta da kalır</li><li data-why="Ekleme değer silmez.">Silinir</li><li data-why="Bölünmede değerler iki yaprağa paylaştırılır, ayırıcı ebeveyne gider.">Kardeş yaprağa geçer</li></ol>
+  <div class="explain">Yaprak bölünmesi: kopyala. İç düğüm bölünmesi: taşı. Bu fark sınavda sık sorulur.</div>
+</div>
+
+<div class="quiz" data-answer="1">
+  <p>Bir Bloom filtresi bir değer için "yok" diyorsa:</p>
+  <ol><li data-why="Doğru: değer eklenseydi k bitinin hepsi 1 olurdu; bir bit 0 ise eklenmemiştir. Yanlış negatif olmaz.">Değer kesinlikle kümede yoktur</li><li data-why="&quot;Yok&quot; cevabı kesindir; belirsiz olan &quot;var&quot; cevabıdır.">Değer muhtemelen yoktur, ama emin olmak için disk okunmalı</li><li data-why="Tersi: yanlış pozitif &quot;var&quot; cevabında olur.">Değer muhtemelen vardır</li><li data-why="Doluluk yanlış pozitifleri artırır, &quot;yok&quot; cevabını değiştirmez.">Filtre doludur</li></ol>
+  <div class="explain">Bloom filtresi: "yok" kesin, "var" belki. Bu yüzden diske gitmeden önce gereksiz okumaları elemek için kullanılır.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>10 000 kayıtlık, Lname'e göre sıralı <em>olmayan</em> bir dosyada Lname (anahtar) üzerindeki ikincil indeksin kaç girişi vardır?</p>
+  <ol><li data-why="Bu birincil indekstir; dosya Lname&#x27;e göre sıralı değil.">Veri bloğu sayısı kadar</li><li data-why="Doğru: kayıtlar Lname&#x27;e göre dağınık olduğu için her kayıt için bir giriş gerekir (yoğun).">10 000</li><li data-why="Bu Dno üzerindeki kümeleme indeksinin hesabıdır.">Farklı departman sayısı kadar</li><li data-why="Bir giriş tek bir değeri gösterir.">1</li></ol>
+  <div class="explain">Birincil ve kümeleme indeksi seyrektir (dosyanın sıralandığı alan); ikincil indeks yoğundur.</div>
+</div>
+
+<h2 id="m7">Modül 7 · Transaction'lar, kurtarılabilirlik ve serileştirilebilirlik</h2>
+
+<p>Bir <strong>transaction</strong>, ya tamamen ya hiç uygulanması gereken bir işlem dizisidir (para transferi: bir hesaptan düş, öbürüne ekle). Birçok transaction aynı anda çalışınca işlemleri iç içe geçer ve kontrol edilmezse şu sorunlar çıkar: <strong>kayıp güncelleme</strong> (iki transaction aynı değeri okuyup yazar, biri diğerini siler), <strong>kirli okuma</strong> (commit olmamış, sonra geri alınan bir değer okunur), <strong>yanlış özet</strong> (toplam, değişikliğin bir kısmından önce bir kısmından sonra okunur), <strong>tekrarlanamayan okuma</strong> (aynı değer iki kez okunur, arada başka transaction değiştirir).</p>
+
+<p><strong>ACID:</strong> Atomicity (ya hep ya hiç), Consistency (tutarlı durumdan tutarlı duruma), Isolation (diğerlerinden yalıtılmış gibi), Durability (commit edilen kalıcıdır). Durumlar: aktif → kısmen commit → committed, ya da başarısız → sonlandı. <strong>Log</strong>, her yazmanın eski ve yeni değerini tutar: çökmeden sonra commit olmamışların yazmaları geri alınır (UNDO, eski değerle), commit olanlarınki yeniden yapılır (REDO, yeni değerle); <strong>checkpoint</strong>, o ana kadarki değişikliklerin diske yazıldığını işaretler, böylece kurtarma log'un hepsini taramaz.</p>
+
+<p>Bir <strong>çizelge</strong> (schedule) işlemlerin çalışma sırasıdır: r<sub>i</sub>(X) okuma, w<sub>i</sub>(X) yazma, c<sub>i</sub> commit, a<sub>i</sub> abort. Kurtarılabilirliğe göre üç sınıf, her biri bir öncekinin içinde:</p>
+
+<ul><li><strong>Kurtarılabilir:</strong> T, T′'nün yazdığını okuduysa T′ commit olmadan T commit olmaz.</li><li><strong>Cascadeless (ACA):</strong> yalnızca commit olmuş değerler okunur, basamaklı geri alma olmaz.</li><li><strong>Strict:</strong> X'i son yazan bitmeden X ne okunur ne yazılır; geri alma eski değeri yazmaktan ibarettir.</li></ul>
+
+<p><strong>Çakışma serileştirilebilirlik:</strong> iki işlem <em>farklı transaction'lara</em> aitse, <em>aynı öğeye</em> erişiyorsa ve <em>en az biri yazmaysa</em> çakışır (r–w, w–r, w–w; r–r çakışmaz). Her çakışan çift için önce gelenin transaction'ından sonrakine bir kenar çizilir: <strong>öncelik grafı</strong>. Graf döngüsüzse çizelge çakışma serileştirilebilirdir ve grafın topolojik sırası eşdeğer bir seri sıradır; döngü varsa değildir.</p>
+
+<table class="simple"><thead><tr><th>İzolasyon seviyesi</th><th>Kirli okuma</th><th>Tekrarlanamayan okuma</th><th>Hayalet (phantom)</th></tr></thead><tbody><tr><td>READ UNCOMMITTED</td><td>olabilir</td><td>olabilir</td><td>olabilir</td></tr><tr><td>READ COMMITTED</td><td>yok</td><td>olabilir</td><td>olabilir</td></tr><tr><td>REPEATABLE READ</td><td>yok</td><td>yok</td><td>olabilir</td></tr><tr><td>SERIALIZABLE</td><td>yok</td><td>yok</td><td>yok</td></tr></tbody></table>
+
+<details class="disclosure"><summary>Çözümlü soru · Öncelik grafı ve seri sıra</summary><div class="disclosure-body"><p><strong>Soru:</strong> S: r1(X); r2(Y); w1(X); r3(X); w2(Y); r3(Y); w3(Y); c1; c2; c3. Çakışma serileştirilebilir mi? Öyleyse eşdeğer seri sıra?</p><ol><li>X üzerindeki çakışmalar: w1(X) → r3(X): <strong>T1 → T3</strong>. (r1(X) ile r3(X) iki okuma, çakışmaz.)</li><li>Y üzerindeki çakışmalar: r2(Y) → w3(Y), w2(Y) → r3(Y), w2(Y) → w3(Y): hepsi <strong>T2 → T3</strong>.</li><li>Graf: T1 → T3 ← T2. Döngü yok: <strong>serileştirilebilir</strong>. Topolojik sıra: T1, T2, T3 (ya da T2, T1, T3).</li><li>Bonus: r1(X); r2(X); w1(X); w2(X) çizelgesinde r1(X)–w2(X) T1 → T2, r2(X)–w1(X) T2 → T1 verir: döngü, serileştirilemez. Bu kayıp güncelleme kalıbıdır.</li></ol><p><a href="ch20-transactions.html#schedule-tool">Ch 20'deki çizelge analizcisinde</a> grafı adım adım kurabilirsiniz.</p></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Kurtarılabilir mi, ACA mı, strict mi?</summary><div class="disclosure-body"><p><strong>Soru:</strong> Dört çizelgeyi sınıflandırın.</p><ol><li><code>r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1</code>: T2, T1'in yazdığı X'i okuyup T1'den <em>önce</em> commit oluyor, sonra T1 abort ediyor: <strong>kurtarılamaz</strong>.</li><li><code>r1(X); w1(X); r2(X); r1(Y); w2(X); w1(Y); c1; c2</code>: T2 commit olmamış X'i okuyor ama T1'den sonra commit oluyor: <strong>kurtarılabilir, ACA değil</strong>.</li><li><code>r1(X); w1(X); w2(X); c1; c2</code>: kimse commit olmamış değer okumuyor: <strong>ACA</strong>; ama T2, T1 bitmeden X'e yazıyor: <strong>strict değil</strong>.</li><li><code>r1(X); w1(X); c1; r2(X); w2(X); c2</code>: T2, X'e ancak T1 commit olduktan sonra dokunuyor: <strong>strict</strong> (dolayısıyla ACA ve kurtarılabilir).</li></ol></div></details>
+
+<h3>Kendinizi kontrol edin</h3>
+
+<div class="quiz" data-answer="3">
+  <p>Hangi işlem çifti <em>çakışmaz</em>?</p>
+  <ol><li data-why="Farklı transaction, aynı öğe, biri yazma: çakışır.">r1(X) ve w2(X)</li><li data-why="İki yazma aynı öğede: çakışır.">w1(X) ve w2(X)</li><li data-why="Doğru: iki okuma, sıraları değişse de sonuç değişmez.">r1(X) ve r2(X)</li><li data-why="Yazma–okuma aynı öğede: çakışır.">w1(X) ve r2(X)</li></ol>
+  <div class="explain">Çakışma için üç şart: farklı transaction'lar, aynı öğe, en az bir yazma.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>Bir çizelgenin öncelik grafında T1 → T2 → T3 → T1 döngüsü var. Hangisi doğrudur?</p>
+  <ol><li data-why="Döngü varken hiçbir seri sıra bütün kenarlara uymaz.">Çizelge T1, T2, T3 sırasına eşdeğerdir</li><li data-why="Doğru: döngülü graf = çakışma serileştirilemez.">Çizelge çakışma serileştirilebilir değildir</li><li data-why="Serileştirilebilirlik ve kurtarılabilirlik ayrı özelliklerdir.">Çizelge kurtarılamaz</li><li data-why="Döngü olabilir; olduğunda cevap &quot;serileştirilemez&quot;dir.">Graf yanlış çizilmiştir</li></ol>
+  <div class="explain">Döngüsüz → serileştirilebilir, topolojik sıra = seri sıra. Döngülü → serileştirilemez.</div>
+</div>
+
+<div class="quiz" data-answer="2">
+  <p>Hangi izolasyon seviyesi kirli okumayı engeller ama tekrarlanamayan okumaya izin verir?</p>
+  <ol><li data-why="Kirli okumaya da izin verir.">READ UNCOMMITTED</li><li data-why="Doğru: yalnızca commit olmuş değerler okunur, ama aynı satır iki okuma arasında değişebilir.">READ COMMITTED</li><li data-why="Tekrarlanamayan okumayı da engeller.">REPEATABLE READ</li><li data-why="Üç sorunu da engeller.">SERIALIZABLE</li></ol>
+  <div class="explain">Seviyeler yükseldikçe engellenen sorun sayısı artar: kirli → tekrarlanamayan → hayalet.</div>
+</div>
+
+<h2 id="m8">Modül 8 · Final provası: uçtan uca tek senaryo</h2>
+
+<p>Finalde konular çoğu zaman tek bir senaryoda birleşir. Aşağıdaki beş parçayı sırayla çözün; her parçanın cevabı açılır kutuda.</p>
+
+<div class="callout note"><p><strong>Senaryo (kargo şirketi):</strong> Şirketin <em>şubeleri</em> (Bno, City) var. Her <em>kurye</em> (Cid, Name) tek bir şubede çalışır. Her <em>paketin</em> (Pid, Weight, Dest_city) tek bir kuryesi vardır; bir kurye birçok paket taşır. <em>Müşteriler</em> (Cust_id, Name) paket gönderir; her paketin tek bir göndereni vardır.</p></div>
+
+<details class="disclosure"><summary>Çözümlü soru · Parça 1: ER ve eşleme</summary><div class="disclosure-body"><p>Varlıklar BRANCH, COURIER, PACKAGE, CUSTOMER; ilişkiler COURIER N:1 BRANCH, PACKAGE N:1 COURIER, PACKAGE N:1 CUSTOMER (gönderen), hepsinde N tarafı total. Hepsi 1:N olduğu için Adım 4 ile foreign key'ler N tarafına gider: BRANCH(<u>Bno</u>, City), COURIER(<u>Cid</u>, Name, Bno → BRANCH), CUSTOMER(<u>Cust_id</u>, Name), PACKAGE(<u>Pid</u>, Weight, Dest_city, Cid → COURIER, Cust_id → CUSTOMER).</p></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Parça 2: normalizasyon</summary><div class="disclosure-body"><p>Biri bütün bilgiyi tek tabloda tutmuş: SHIP(Pid, Weight, Cid, Courier_name, Bno, City), F = { Pid → Weight, Cid; Cid → Courier_name, Bno; Bno → City }. Anahtar Pid (hiçbir okun sağında değil, kapanışı her şey). Kısmi bağımlılık yok (anahtar tek sütun): 2NF. Ama Pid → Cid → Courier_name, Bno ve Bno → City geçişli: <strong>3NF değil</strong>. Bölme: PACKAGE(<u>Pid</u>, Weight, Cid), COURIER(<u>Cid</u>, Courier_name, Bno), BRANCH(<u>Bno</u>, City). Her bölmede ortak öznitelik bir tablonun anahtarı: kayıpsız; her FD bir tabloda: korunur; üçü de BCNF. Parça 1'in tablolarıyla aynı sonuca vardık: iyi bir ER zaten normal tablolar verir.</p></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Parça 3: SQL ve ilişkisel cebir</summary><div class="disclosure-body"><p><strong>Hiç paket taşımamış kuryelerin adları.</strong></p><pre class="sql">SELECT C.Name FROM COURIER C
+WHERE NOT EXISTS (SELECT * FROM PACKAGE P WHERE P.Cid = C.Cid);</pre><pre class="algebra">IDLE   ← π<sub>Cid</sub>(COURIER) − π<sub>Cid</sub>(PACKAGE)
+RESULT ← π<sub>Name</sub>(IDLE * COURIER)</pre><p>Fark işlemi için iki taraf da yalnız Cid sütununa indirilir (uyumluluk). SQL'de aynı sonuç LEFT JOIN + <code>WHERE P.Pid IS NULL</code> ile de alınır.</p></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Parça 4: indeks</summary><div class="disclosure-body"><p>PACKAGE'de r = 50 000 satır, R = 100 byte, B = 4096 byte; dosya Pid'ye göre sıralı. "Bir kuryenin paketleri" sorgusu çok sık. Hangi indeks, kaç blok? (V = 4, P = 6)</p><p>Cid sıralama alanı değil, bu yüzden Cid üzerinde <strong>ikincil indeks</strong> (pratikte B+-ağacı). bfr = ⌊4096 / 100⌋ = 40, b = 1250 blok. fo = ⌊4096 / 10⌋ = 409. Yoğun indeks: ⌈50 000 / 409⌉ = 123 blok; çok seviyeli hâli 123 → 1, t = 2. Bir kuryenin ilk paketine 2 + 1 = <strong>3</strong> blokta ulaşılır, her ek paket en fazla bir blok daha. İndeks olmasaydı Cid anahtar olmadığı için bütün dosya, 1250 blok taranırdı.</p></div></details>
+
+<details class="disclosure"><summary>Çözümlü soru · Parça 5: transaction</summary><div class="disclosure-body"><p>İki görevli aynı anda bir kuryenin günlük paket sayısını (X) bir artırıyor: r1(X); r2(X); w1(X); w2(X); c1; c2. Sorun ne, çizelge serileştirilebilir mi?</p><p>İkisi de aynı eski değeri okuyor; T2'nin yazması T1'inkini siler: <strong>kayıp güncelleme</strong>, sayı 2 yerine 1 artar. Graf: r1(X)–w2(X) T1 → T2, r2(X)–w1(X) T2 → T1: döngü, <strong>serileştirilemez</strong>. Çözüm: eşzamanlılık kontrolü (kilitler) ya da SERIALIZABLE izolasyon; tek ifadeyle <code>UPDATE … SET X = X + 1</code> da okuma–yazmayı tek atomik işlem yapar.</p></div></details>
+
+<div class="callout key"><p>Buraya kadar geldiyseniz finalin bütün soru tiplerini gördünüz. Şimdi <a href="exam-final.html">final çalışma rehberindeki</a> karışık deneme bankasıyla pratik yapın ve son tekrar için <a href="cheatsheet.html">özet kâğıdını</a> kullanın. Bir modülde takıldıysanız ilgili bölüm sayfasında aynı konu daha ayrıntılı ve etkileşimli araçlarla anlatılıyor.</p></div>
+
+</div></main>
+</body>
+</html>
