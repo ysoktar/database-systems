@@ -88,9 +88,9 @@
 
 <div class="callout gotcha" data-label="3 mistakes people make in file calculations">
   <ul>
-    <li><strong>Rounding direction:</strong> with unspanned placement, <code>bfr = ⌊B / R⌋</code> rounds <em>down</em> (a partial record cannot fit), while <code>b = ⌈r / bfr⌉</code> rounds <em>up</em> (leftover records still need a full block).</li>
+    <li><strong>Rounding direction:</strong> with unspanned placement, bfr = ⌊B / R⌋ rounds <em>down</em> (a partial record cannot fit), while b = ⌈r / bfr⌉ rounds <em>up</em> (leftover records still need a full block).</li>
     <li><strong>Found vs. missing key in a heap file:</strong> an existing key reads <code>b / 2</code> blocks on average, while a <em>missing</em> key always reads all <code>b</code> blocks.</li>
-    <li><strong>Hash vs. sorted file:</strong> hashing takes 1 block for equality but scans the whole file for ranges; a sorted file reads <code>⌈log₂ b⌉</code> blocks for both equality and range lookups on the ordering field.</li>
+    <li><strong>Hash vs. sorted file:</strong> hashing takes 1 block for equality but scans the whole file for ranges; a sorted file reads ⌈log₂ b⌉ blocks for both equality and range lookups on the ordering field.</li>
   </ul>
 </div>
 
@@ -99,7 +99,7 @@
 <h3>Unordered (heap) files</h3>
 <p>Records are placed in the file in the order they are inserted. <strong>Insertion is very cheap</strong>: the last block is read, the record is added and the block is written back. <strong>Search, however, is linear</strong>: looking for a single record that satisfies a condition reads b/2 blocks on average, and b blocks if the record does not exist or several records are wanted. To delete, the record's block is found, the record removed and the block rewritten; or the record gets a <strong>deletion marker</strong> and the gaps are reorganized later in bulk.</p>
 <h3>Sorted files</h3>
-<p>Records are sorted on an <strong>ordering field</strong>; if this field is a key it is called the <strong>ordering key</strong>. Reading records in the order of the ordering field is very efficient, and finding the next record usually needs no new block read. For an equality condition on the ordering field a <strong>binary search</strong> can be used: about ⌈log<sub>2</sub> b⌉ blocks are read. But insertion and deletion are expensive, because keeping the order means shifting half the records on average; so insertions are usually collected in a separate overflow file and merged periodically. A search on any field other than the ordering field is still linear.</p>
+<p>Records are sorted on an <strong>ordering field</strong>; if this field is a key it is called the <strong>ordering key</strong>. Reading records in the order of the ordering field is very efficient, and finding the next record usually needs no new block read. For an equality condition on the ordering field a <strong>binary search</strong> can be used: about ⌈log_2 b⌉ blocks are read. But insertion and deletion are expensive, because keeping the order means shifting half the records on average; so insertions are usually collected in a separate overflow file and merged periodically. A search on any field other than the ordering field is still linear.</p>
 <h3>Average access costs</h3>
 <p>The book's Table 16.3 summarizes the average cost of finding a record in a file of b blocks:</p>
 <table class="simple">
@@ -107,7 +107,7 @@
   <tbody>
     <tr><td>Heap (unordered)</td><td>Linear scan</td><td>b / 2</td></tr>
     <tr><td>Sorted</td><td>Linear scan</td><td>b / 2</td></tr>
-    <tr><td>Sorted</td><td>Binary search (on the ordering field)</td><td>log<sub>2</sub> b</td></tr>
+    <tr><td>Sorted</td><td>Binary search (on the ordering field)</td><td>log₂ b</td></tr>
     <tr><td>Hash (static, no overflow)</td><td>Equality on the hash field</td><td>1</td></tr>
   </tbody>
 </table>
@@ -175,7 +175,7 @@
     <li data-why="Right: ⌈log2 6000⌉ = 13, because 2^12 = 4096 &lt; 6000 ≤ 8192 = 2^13.">13</li>
     <li data-why="A single block read is the cost of an equality search on the hash field of a hash file.">1</li>
   </ol>
-  <div class="explain">Binary search halves the range with every block read, so ⌈log<sub>2</sub> b⌉ = ⌈log<sub>2</sub> 6000⌉ = 13 blocks are read. If the same file were a heap, b/2 = 3000 blocks would be read on average.</div>
+  <div class="explain">Binary search halves the range with every block read, so ⌈log_2 b⌉ = ⌈log_2 6000⌉ = 13 blocks are read. If the same file were a heap, b/2 = 3000 blocks would be read on average.</div>
 </div>
 <div class="quiz" data-answer="1">
   <p>For which query does a hash file (hash field Ssn) help the least?</p>

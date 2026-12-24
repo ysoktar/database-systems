@@ -214,8 +214,10 @@ const EMP = [["123456789", "Smith", 5], ["333445555", "Wong", 5], ["453453453", 
           row(tl("Birincil indeks + 1 veri bloğu", "Primary index + 1 data block"), L2(prim) + 1, `⌈log₂ ${prim}⌉ + 1`),
           row(tl("Yoğun ikincil indeks + 1 veri bloğu", "Dense secondary index + 1 data block"), L2(sec) + 1, `⌈log₂ ${sec}⌉ + 1`),
           row(tl("Çok seviyeli indeks + 1 veri bloğu", "Multilevel index + 1 data block"), ml.length + 1, tl(`t + 1 = ${ml.length} + 1: her seviyeden bir blok, sonra veri bloğu.`, `t + 1 = ${ml.length} + 1: one block per level, then the data block.`))))),
-      h("p", { class: "small" }, tl(`B+-ağacı mertebeleri: iç düğüm (p − 1)·V + p·P ≤ B koşulundan p = ⌊(${g.B} + ${g.V}) / (${g.V} + ${g.P})⌋ = ${p}; yaprak p_leaf·(V + Pr) + P ≤ B koşulundan p_leaf = ⌊(${g.B} − ${g.P}) / (${g.V} + ${g.Pr})⌋ = ${pleaf}.`,
-        `B+-tree orders: internal node from (p − 1)·V + p·P ≤ B gives p = ⌊(${g.B} + ${g.V}) / (${g.V} + ${g.P})⌋ = ${p}; leaf from p_leaf·(V + Pr) + P ≤ B gives p_leaf = ⌊(${g.B} − ${g.P}) / (${g.V} + ${g.Pr})⌋ = ${pleaf}.`)));
+      h("p", { class: "small" }, tl("B+-ağacı mertebeleri: iç düğüm ", "B+-tree orders: internal node "), h("span", { class: "math", html: "(<var>p</var> − 1) · <var>V</var> + <var>p</var> · <var>P</var> ≤ <var>B</var>" }),
+        tl(` koşulundan p = ⌊(${g.B} + ${g.V}) / (${g.V} + ${g.P})⌋ = ${p}; yaprak `, ` gives p = ⌊(${g.B} + ${g.V}) / (${g.V} + ${g.P})⌋ = ${p}; leaf `),
+        h("span", { class: "math", html: "<var>p</var><sub>leaf</sub>(<var>V</var> + <var>P</var><sub>r</sub>) + <var>P</var> ≤ <var>B</var>" }),
+        tl(` koşulundan p_leaf = ⌊(${g.B} − ${g.P}) / (${g.V} + ${g.Pr})⌋ = ${pleaf}.`, ` gives p_leaf = ⌊(${g.B} − ${g.P}) / (${g.V} + ${g.Pr})⌋ = ${pleaf}.`)));
   };
   Object.values(el).forEach((x) => x.addEventListener("input", run));
   host.append(h("div", { class: "player" }, bar,
