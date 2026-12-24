@@ -4,6 +4,7 @@ import { h, $, $$, CALLOUT_ICONS } from "./lib/ui.js";
 import { enhanceSQL, tableContext } from "./lib/sqlbox.js";
 import { t as tl, tx, EN } from "./lib/i18n.js";
 import { GLOSSARY } from "./lib/glossary.js";
+import { watchMath } from "./lib/mathify.js";
 
 export const REPO = "https://github.com/ysoktar/database-systems";
 export const NOTEBOOK_URL = "https://colab.research.google.com/drive/1ArUuenMYSnN0ZNk_1Gsmn-CvnUnUeS30?usp=sharing";
@@ -300,6 +301,7 @@ function init() {
   enhanceCallouts(content);
   enhanceQuizzes(content);
   enhanceSQL(content);
+  watchMath(content);
   // <div class="company-data" data-tables="EMPLOYEE WORKS_ON"></div>: chips that open those COMPANY tables
   for (const el of $$(".company-data[data-tables]", content)) el.replaceWith(Object.assign(tableContext(() => el.dataset.tables, { label: el.dataset.label || tl("COMPANY'nin başlangıç verisi; tablolar", "COMPANY's starting data; tables"), alwaysShow: true }), { className: "sqlbox-ctx standalone" }));
   labelTables(content);
