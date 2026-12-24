@@ -27,7 +27,7 @@
 </div>
 
 <div class="callout note">
-  <p><strong>Scope.</strong> All Ch 17 slides (1–41), listed for week 11 in the syllabus, plus the <strong>B-tree, B+-tree and Bloom filter</strong> material covered on the board, are included in the final exam. For the calculations and the B+-tree algorithms the examples and definitions of the same chapter of the book are used.</p>
+  <p><strong>Scope.</strong> All Ch 17 slides (1–41); in addition <strong>B-tree deletion</strong> and the <strong>Bloom filter</strong>, which is not in the slides, are included because they may be taught in class. For the calculations and the B+-tree algorithms the examples and definitions of the same chapter of the book are used.</p>
 </div>
 
 <h2>The terms at a glance</h2>
@@ -143,7 +143,7 @@
 <div id="bitmap"></div>
 <p>In a <strong>function-based index</strong> a function is applied to one or more fields and the result becomes the index key. It was introduced in Oracle. For example an index created with <code>CREATE INDEX upper_ix ON Employee (UPPER(Lname));</code> can be used in a query with the condition <code>WHERE UPPER(Lname) = 'SMITH'</code>; an ordinary index on Lname could not be used for this condition.</p>
 
-<h3>Bloom filter <span class="badge infinal">Covered on the board · In final</span></h3>
+<h3>Bloom filter <span class="badge offslides">Not in the slides</span></h3>
 <p>A <strong>Bloom filter</strong> estimates whether a value is in a set without going to disk, using very little space. It uses an array of m bits and k hash functions. Inserting a value sets the k bits the functions point to. A query looks at the same k bits: if even one is 0 the value is <strong>definitely not there</strong>; if all are 1 it is <strong>probably there</strong>, because other values may have set those bits (a false positive). There are never false negatives. After n values the false positive rate is about (1 − e<sup>−kn/m</sup>)<sup>k</sup>. DBMSs use it before reading the disk for a lookup, in LSM trees and in distributed joins, to skip needless reads. Insert values and query; in particular, catch a value you never inserted coming out as "probably there" (for example, insert Wallace and query Narayan).</p>
 <div id="bloom"></div>
 

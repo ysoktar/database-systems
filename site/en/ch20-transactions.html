@@ -119,29 +119,60 @@ SELECT * FROM demo.ACCOUNT;
 </div>
 
 <h2>Characterizing schedules by recoverability</h2>
-<p>A <strong>schedule</strong> (history) is the order in which the operations of several transactions execute; operations of different transactions may interleave, but each transaction's own operations appear in its own order. The shorthand is: r<sub>i</sub>(X) = read_item(X) of T<sub>i</sub>, w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. For example the lost update schedule S<sub>a</sub> is written r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y). The operations in a schedule are <strong>totally ordered</strong>: of any two operations, one comes before the other.</p>
-<p>Two operations <strong>conflict</strong> if they satisfy all three conditions: they belong to different transactions, they access the same item X, and at least one of them is a write_item(X). In other words, operations conflict if changing their order can change the outcome. r1(X) and w2(X) are a <strong>read-write conflict</strong>, w1(X) and w2(X) a <strong>write-write conflict</strong>; two reads do not conflict.</p>
-<p>There are three classes by recoverability; each contains the next:</p>
+<p>A <strong>schedule</strong> (or history) is the order in which the operations of several transactions run; operations of different transactions may interleave, but each transaction's own operations appear in its own order. Notation: r<sub>i</sub>(X) = T<sub>i</sub>'s read_item(X), w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. For example the lost update schedule S<sub>a</sub>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y).</p>
+<p>Two operations <strong>conflict</strong> if all three hold: they belong to different transactions, they access the same item X, and at least one is a write (r–w, w–r, w–w). Two reads do not conflict: swapping them changes nothing.</p>
+<p>The three classes below show how safely and easily the others can be recovered when one of several concurrent transactions <strong>aborts</strong>. From the loosest to the strictest: <strong>Recoverable ⊃ Cascadeless ⊃ Strict</strong>.</p>
+<h3>1. Recoverable</h3>
 <ul>
-  <li><strong>Recoverable</strong>: no committed transaction ever needs to be rolled back. The condition: if T read an item written by T′, T does not commit before T′ commits. The DBMS should not permit nonrecoverable schedules. Even a recoverable schedule can have <strong>cascading rollback</strong>: uncommitted transactions that read from an aborted transaction must be rolled back too.</li>
-  <li><strong>Cascadeless</strong>: every transaction reads only items written by committed transactions; so there is no cascading rollback.</li>
-  <li><strong>Strict</strong>: no transaction can read or write an item X until the last transaction that wrote X has committed or aborted. Recovery becomes very simple: to undo the writes of an aborted transaction, the <strong>before image</strong> of the items is restored.</li>
+  <li><strong>Rule:</strong> if T2 read data that T1 wrote, T2 cannot commit before T1 commits.</li>
+  <li><strong>Why?</strong> A committed change cannot be undone (durability). If T2 committed first and T1 aborted right after, the value T2 read would never have existed, yet T2 could no longer be undone. Such a schedule is <strong>nonrecoverable</strong>, and the DBMS must not allow it.</li>
+  <li><strong>Its problem:</strong> <strong>cascading rollback</strong> can still happen. T1 writes X, T2 reads X (not yet committed), then T1 aborts: T2 read dirty data, so it must be aborted too. If others read from T2, it goes on like dominoes.</li>
 </ul>
+<h3>2. Cascadeless</h3>
+<ul>
+  <li><strong>Rule:</strong> T2 may read data written by T1 only <strong>after T1 commits</strong>.</li>
+  <li><strong>What it gains:</strong> nobody reads uncommitted (dirty) data, so even if T1 aborts T2 is not affected: cascading rollback never happens.</li>
+  <li><strong>Its problem:</strong> reading is forbidden, writing is not. If T2 writes over X after T1 wrote it and before T1 ends, it gets messy which value X should return to when T1 aborts.</li>
+</ul>
+<h3>3. Strict</h3>
+<ul>
+  <li><strong>Rule:</strong> if T1 wrote X, no other transaction may <strong>read or write</strong> X until T1 commits or aborts.</li>
+  <li><strong>What it gains:</strong> recovery is as simple as it gets: if T1 aborts, nobody else touched X, so restoring X's <strong>before image</strong> is enough.</li>
+</ul>
+<table class="simple">
+  <thead><tr><th>T1 wrote X and has not ended</th><th>May T2 read X?</th><th>May T2 write X?</th></tr></thead>
+  <tbody>
+    <tr><td>Recoverable</td><td>Yes (but cannot commit before T1)</td><td>Yes</td></tr>
+    <tr><td>Cascadeless</td><td>No (waits for T1 to commit)</td><td>Yes</td></tr>
+    <tr><td>Strict</td><td>No (waits for T1 to commit or abort)</td><td>No (waits for T1 to commit or abort)</td></tr>
+  </tbody>
+</table>
 <div id="rec-sets"></div>
-<p>In the book's examples S<sub>c</sub>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 is not recoverable, because T2 reads the X written by T1 and commits before T1; when T1 aborts, the value T2 read becomes invalid but T2 can no longer be undone. S<sub>d</sub>, with the commits swapped, is recoverable; but it is not cascadeless. The schedule analyzer states these classes with the reason for every schedule.</p>
+<p>Among the book's examples S<sub>c</sub>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 is not recoverable: T2 reads the X that T1 wrote and commits before T1, then T1 aborts. S<sub>d</sub>, with the commits swapped, is recoverable, but since T2 still reads an uncommitted value it is not cascadeless. The schedule analyzer gives these classes for every schedule, with the reasons.</p>
 
 <h2>Characterizing schedules by serializability</h2>
-<p>If the operations of transactions do not interleave in a schedule, that is, each transaction runs from start to end one after another, the schedule is <strong>serial</strong>. Serial schedules are always considered correct, because each transaction is correct on its own. But serial schedules prohibit concurrency: the CPU sits idle while a transaction waits for I/O. That is unacceptable in practice. The solution is to allow schedules that are <strong>equivalent</strong> to a serial schedule. A schedule of n transactions is <strong>serializable</strong> if it is equivalent to some serial schedule of the same n transactions.</p>
-<p>There are three ways to define equivalence:</p>
+<p>This section answers one question: <strong>when transactions run at the same time (interleaved), how do we guarantee that the result is not corrupted?</strong></p>
+<h3>Serial and serializable</h3>
 <ul>
-  <li><strong>Result equivalence</strong>: the two schedules produce the same final database state. This may be accidental; in the book's Figure 20.6 two schedules give the same result only for the initial value X = 100. So it cannot be used alone.</li>
-  <li><strong>Conflict equivalence</strong>: the relative order of every pair of conflicting operations is the same in both schedules. A schedule S is <strong>conflict serializable</strong> if it is conflict equivalent to some serial schedule S′.</li>
-  <li><strong>View equivalence</strong>: each read operation reads the result of the same write operation in both schedules, and the final writes are the same; the reads see the same "view" in both schedules. A schedule view equivalent to a serial schedule is <strong>view serializable</strong>. Without blind writes (each write comes after reading the item's old value; the constrained write assumption) conflict and view serializability coincide. If a written value may be independent of the old value (the unconstrained write assumption), view serializability is broader. For some applications, such as debit-credit transactions on bank accounts, even less stringent conditions are enough.</li>
+  <li><strong>Serial schedule:</strong> transactions run one by one without interleaving; T1 finishes completely, then T2 starts. Always correct, but the CPU sits idle while a transaction waits for the disk (I/O): far too slow in practice.</li>
+  <li><strong>Serializable schedule:</strong> transactions interleave, but the result is equivalent to <em>some</em> serial schedule of the same transactions. Fast and correct.</li>
 </ul>
-<p>Conflict serializability is tested with a <strong>precedence graph</strong> (the book's Algorithm 20.1). Each transaction is a node. An edge T<sub>i</sub> → T<sub>j</sub> is added if T<sub>j</sub> later reads an item T<sub>i</sub> wrote, later writes an item T<sub>i</sub> read, or later writes an item T<sub>i</sub> wrote. If the graph has <strong>no cycle</strong>, the schedule is conflict serializable and a topological sort of the graph gives an equivalent serial order; if it has a cycle, it is not serializable.</p>
-<p>In the analyzer below choose one of the book's schedules or type your own. As you step through, the conflicting pairs of operations are found one by one and each adds an edge to the graph; the graph before and after is shown side by side. The last step shows the cycle (if any) in red and gives the equivalent serial order and the recoverability classes.</p>
+<h3>Three definitions of equivalence</h3>
+<ul>
+  <li><strong>Result equivalence:</strong> the two schedules leave the same final values in the database. <em>Unreliable on its own</em>, because it can be accidental: with X = 100, X + 10 and X · 1.1 both give 110, but with X = 200 they differ (the book's Figure 20.6).</li>
+  <li><strong>Conflict equivalence</strong> (the most common): every pair of conflicting operations (w–r, r–w, w–w) is in the same order in both schedules. A schedule conflict equivalent to a serial schedule is <strong>conflict serializable</strong>.</li>
+  <li><strong>View equivalence</strong> (broader): every read sees the result of the same write in both schedules, and the last writer of every item is the same. Without <em>blind writes</em> (every write comes after reading the item; the constrained write assumption) conflict and view serializability coincide; with blind writes (unconstrained write) view serializability accepts more schedules. Some applications, such as debit-credit transactions on bank accounts, need even looser conditions.</li>
+</ul>
+<h3>How is conflict serializability tested? (precedence graph, Algorithm 20.1)</h3>
+<ol>
+  <li>Draw a node for each transaction (T1, T2, …).</li>
+  <li>If T<sub>i</sub> performs a conflicting operation on the same item X <em>before</em> T<sub>j</sub>, add the edge T<sub>i</sub> → T<sub>j</sub>:
+    <ul><li>T<sub>i</sub> wrote, then T<sub>j</sub> read (w–r),</li><li>T<sub>i</sub> read, then T<sub>j</sub> wrote (r–w),</li><li>T<sub>i</sub> wrote, then T<sub>j</sub> wrote (w–w).</li></ul></li>
+  <li><strong>Decision:</strong> if the graph has <strong>no cycle</strong> the schedule is conflict serializable, and a topological sort following the edges gives an equivalent serial order (T1 → T2 means T1 first, then T2). If it has a <strong>cycle</strong> (for example T1 → T2 and T2 → T1) it is not conflict serializable.</li>
+</ol>
+<p>In the analyzer below choose one of the book's schedules or type your own. As you step through, the conflicting pairs are found one by one and each adds an edge to the graph; the graph before and after is shown side by side. The last step shows the cycle (if any) in red and gives the equivalent serial order and the recoverability classes.</p>
 <div id="schedule-tool"></div>
-<p>Being serializable is different from being serial: a serializable schedule gives the benefit of concurrent execution without giving up any correctness. But in practice testing a schedule in advance is hard; the order of operations depends on system load, the time transactions are submitted and process priorities, and cannot be known beforehand. So DBMSs enforce <strong>protocols</strong> (sets of rules) that guarantee serializability; locking protocols are the topic of the next chapter (Ch 21).</p>
+<p>Being serializable is not being serial: a serializable schedule gives the speed of concurrency without giving up correctness. But testing a schedule in advance is hard in practice; the order of operations depends on the system load and on when transactions are submitted, and cannot be known beforehand. That is why a DBMS enforces <strong>protocols</strong> that guarantee serializability; locking protocols are the subject of the book's next chapter (Ch 21).</p>
 
 <h2>Transaction support in SQL</h2>
 <p>SQL has no explicit Begin_Transaction statement; a transaction starts implicitly with the first SQL statement (in MySQL it can also be started explicitly with <code>START TRANSACTION</code>). But every transaction must have an explicit end statement: <code>COMMIT</code> or <code>ROLLBACK</code>. The <code>SET TRANSACTION</code> statement sets three characteristics: the <strong>access mode</strong> (READ ONLY or READ WRITE), the <strong>diagnostic area size</strong> (the number of conditions that can be held in the diagnostic area at the same time) and the <strong>isolation level</strong>.</p>

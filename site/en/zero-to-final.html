@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zero to final · Database Systems</title>
-<meta name="description" content="Every final-exam topic for someone starting from zero: in each module a plain explanation, a small example, step-by-step solved exam questions and interactive check questions right after (relational algebra, mapping, normalization, files, indexes, B+-trees, the Bloom filter, transactions and SQL).">
+<title>The course from zero · Database Systems</title>
+<meta name="description" content="Every main topic of the course for someone starting from zero: in each module a plain explanation, a small example, step-by-step solved exam questions and interactive check questions right after (relational algebra, mapping, normalization, files, indexes, B+-trees, the Bloom filter, transactions and SQL).">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/theme-init.js"></script>
@@ -13,12 +13,12 @@
 <body data-page="zero-to-final">
 <main><div class="content">
 
-<h1>Zero to final</h1>
-<p class="lead">One page that assumes you know nothing and teaches every final-exam topic in order. Each module explains the topic in plain words, then solves exam-style questions step by step, and finally tests you with short questions.</p>
+<h1>The course from zero</h1>
+<p class="lead">One page that assumes you know nothing and teaches the main topics of the course in order. Each module explains the topic in plain words, then solves exam-style questions step by step, and finally tests you with short questions.</p>
 
 <div id="z-progress"></div>
 
-<div class="callout note" data-label="Scope: where to spend your time"><ul><li><strong>Highest yield (post-midterm, 100% in scope):</strong> relational algebra (Ch 8), ER/EER-to-relational mapping (Ch 9), normalization (Ch 14), files and hashing (Ch 16), indexes, B/B+-trees and the Bloom filter (Ch 17), transactions (Ch 20).</li><li><strong>Targeted (pre-midterm):</strong> ER/EER (Ch 3–4), constraints (Ch 5) and a few SQL questions (Ch 6–7).</li><li><strong>Low priority:</strong> Ch 1–2 (one paragraph in Module 0).</li><li><strong>Out of scope:</strong> Ch 11 (PHP) is not in the final and is not on this page.</li></ul></div>
+<div class="callout note" data-label="Scope: where to spend your time"><ul><li><strong>The centre of gravity:</strong> design (ER/EER and mapping, normalization), queries (SQL and relational algebra), storage (files, hashing, indexes, B/B+-trees, the Bloom filter) and transactions. Modules 1–7 teach them in order.</li><li><strong>Covered briefly:</strong> the verbal introductory chapters (Ch 1–2), one paragraph in Module 0.</li><li><strong>Not on this page:</strong> web programming with PHP (Ch 11) is on its own <a href="ch11-php.html">chapter page</a>.</li><li>The exam scope can change every term; check the exact scope in the course syllabus and announcements.</li></ul></div>
 
 <div class="callout key"><p><strong>How to use it:</strong> in each module first read the plain explanation, then try the <em>Solved question</em> yourself before opening it and comparing with the step-by-step solution; finally answer the <em>Check yourself</em> questions. When you understand a module, tick <em>I understand</em> at its end; the bar at the top shows your progress. The SQL boxes run on a real MySQL: press ▶ Run.</p></div>
 
@@ -84,7 +84,7 @@
   <div class="explain">8B fits only disjoint and total, 8C only disjoint. 8A and 8D always work.</div>
 </div>
 
-<h2 id="m2">Module 2 · The SQL you need for the final</h2>
+<h2 id="m2">Module 2 · The SQL you need</h2>
 
 <p>A SELECT is evaluated not in the order it is written but in this order: <strong>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</strong>. This order explains many traps: WHERE looks at single rows before grouping, so conditions on aggregates (COUNT, SUM, AVG) go into HAVING; an alias given in SELECT does not exist yet in WHERE.</p>
 
@@ -338,9 +338,9 @@ RESULT     ← SSN_PNOS ÷ SMITH_PNOS</pre><p>SMITH_PNOS = {1, 2}. Division give
   <div class="explain">As the level rises more problems are prevented: dirty → unrepeatable → phantom.</div>
 </div>
 
-<h2 id="m8">Module 8 · Final rehearsal: one scenario end to end</h2>
+<h2 id="m8">Module 8 · All together: one scenario end to end</h2>
 
-<p>In the final, topics are often combined in one scenario. Solve the five parts below in order; each part's answer is in a collapsible box.</p>
+<p>In exams and in real projects the topics often come together in one scenario. Solve the five parts below in order; each part's answer is in a collapsible box.</p>
 
 <div class="callout note"><p><strong>Scenario (a cargo company):</strong> The company has <em>branches</em> (Bno, City). Each <em>courier</em> (Cid, Name) works at one branch. Each <em>package</em> (Pid, Weight, Dest_city) has one courier; a courier carries many packages. <em>Customers</em> (Cust_id, Name) send packages; each package has one sender.</p></div>
 
@@ -356,7 +356,7 @@ RESULT ← π<sub>Name</sub>(IDLE * COURIER)</pre><p>For the difference both sid
 
 <details class="disclosure"><summary>Solved question · Part 5: transactions</summary><div class="disclosure-body"><p>Two clerks at the same time increase a courier's daily package count (X) by one: r1(X); r2(X); w1(X); w2(X); c1; c2. What is the problem, and is the schedule serializable?</p><p>Both read the same old value; T2's write wipes out T1's: a <strong>lost update</strong>, the count rises by 1 instead of 2. Graph: r1(X)–w2(X) gives T1 → T2, r2(X)–w1(X) gives T2 → T1: a cycle, <strong>not serializable</strong>. Fix: concurrency control (locks) or SERIALIZABLE isolation; a single <code>UPDATE … SET X = X + 1</code> also makes the read–write one atomic operation.</p></div></details>
 
-<div class="callout key"><p>If you got this far you have seen every question type of the final. Now practise with the mixed bank in the <a href="exam-final.html">final study guide</a> and use the <a href="cheatsheet.html">cheat sheet</a> for the last review. If you got stuck on a module, the chapter page on that topic explains it in more detail with interactive tools.</p></div>
+<div class="callout key"><p>If you got this far you have seen every basic question type of the course. If you are preparing for an exam, practise with the banks in the <a href="exam-midterm.html">midterm</a> and <a href="exam-final.html">final</a> guides and use the <a href="cheatsheet.html">cheat sheet</a> for the last review. If you got stuck on a module, the chapter page on that topic explains it in more detail with interactive tools.</p></div>
 
 </div></main>
 </body>

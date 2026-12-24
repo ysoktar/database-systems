@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Final exam study guide · Database Systems</title>
-<meta name="description" content="A final exam study guide covering all final topics (Elmasri &amp; Navathe Ch 1–9, 14, 16, 17, 20; Ch 11 PHP is not in the final): a scope map, a study plan, the approach to question types, what to know for Ch 8–20, concept questions, worked problems, an end-to-end problem from requirements to transactions, and an interactive practice bank.">
+<meta name="description" content="A final exam study guide covering every topic of the course (Elmasri &amp; Navathe Ch 1–9, 11, 14, 16, 17, 20): a scope map, a study plan, the approach to question types, what to know for Ch 8–20, concept questions, worked problems, an end-to-end problem from requirements to transactions, and an interactive practice bank.">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/theme-init.js"></script>
@@ -14,16 +14,12 @@
 <main><div class="content">
 
 <h1>Final exam study guide</h1>
-<p class="lead">The final covers the core topics of the course: the midterm topics (Ch 1–7) and those after it (Ch 8, 9, 14, 16, 17, 20). <strong>Ch 11 (PHP) is not included in the final exam</strong> and is kept on the site as optional reference material. This page gives the scope map, a study plan, the Ch 8–20 question types, concept questions, an end-to-end worked problem and an interactive practice bank; the detailed lists and problems for Ch 1–7 are in the <a href="exam-midterm.html">midterm guide</a>.</p>
+<p class="lead">The final covers the topics of the course: the midterm topics (Ch 1–7) and those after it (Ch 8, 9, 11, 14, 16, 17, 20). This page gives the scope map, a study plan, the Ch 8–20 question types, concept questions, an end-to-end worked problem and an interactive practice bank; the detailed lists and problems for Ch 1–7 are in the <a href="exam-midterm.html">midterm guide</a>.</p>
 
-<div class="callout key" data-label="If you know nothing yet, start here"><p>If you have not learned the topics yet, follow the <a href="zero-to-final.html">Zero to final</a> page first: it teaches every final topic from scratch, solves questions step by step in every module and tests you with short questions. This guide is for practice and review after that.</p></div>
+<div class="callout key" data-label="If you know nothing yet, start here"><p>If you have not learned the topics yet, follow the <a href="zero-to-final.html">The course from zero</a> page first: it teaches the main topics of the course from scratch, solves questions step by step in every module and tests you with short questions. This guide is for practice and review after that.</p></div>
 
-<div class="callout note" data-label="Exam focus (instructor announcement &amp; syllabus)">
-  <ul>
-    <li><strong>Post-midterm (Ch 8, 9, 14, 16, 17, 20):</strong> everything on the syllabus is in scope, including the <strong>B-tree, B+-tree and Bloom filter</strong> material covered on the board.</li>
-    <li><strong>Pre-midterm (Ch 1–7):</strong> topics not tested on the midterm plus a few SQL questions may appear; <strong>no need to spend much time on the first two conceptual chapters (Ch 1–2)</strong>.</li>
-    <li><strong>Ch 11 (PHP):</strong> excluded from the final exam; kept on the site for reference only.</li>
-  </ul>
+<div class="callout note" data-label="Scope">
+  <p>A final usually covers the whole course; the topics of the second half (Ch 8, 9, 14, 16, 17, 20) are new and often weigh more. <strong>The exact scope can change every term:</strong> check which chapters and slides are included in the course syllabus and announcements. Topics that are not in the slides but may be taught in class, such as the B-tree and the Bloom filter, are marked "Not in the slides" on their pages.</p>
 </div>
 
 <div class="callout key">
@@ -34,7 +30,7 @@
 <table class="simple">
   <thead><tr><th>Topic</th><th>Chapters</th><th>Pages</th><th>Guide</th></tr></thead>
   <tbody>
-    <tr><td>Basic concepts and architecture <span class="badge offslides">Low priority</span></td><td>Ch 1–2</td><td><a href="ch1-intro.html">Databases and DBMSs</a>, <a href="ch2-architecture.html">Architecture</a> (no need to spend much time)</td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
+    <tr><td>Basic concepts and architecture</td><td>Ch 1–2</td><td><a href="ch1-intro.html">Databases and DBMSs</a>, <a href="ch2-architecture.html">Architecture</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
     <tr><td>Conceptual modelling</td><td>Ch 3–4</td><td><a href="ch3-er.html">The ER model</a>, <a href="ch4-eer.html">The EER model</a>, <a href="er-studio.html">ER studio</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
     <tr><td>The relational model and constraints</td><td>Ch 5</td><td><a href="ch5-relational.html">The relational model</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
     <tr><td>SQL</td><td>Ch 6–7</td><td><a href="ch6-sql.html">Basic SQL</a>, <a href="ch7-nested.html">NULLs and nesting</a>, <a href="ch7-joins.html">Joins and grouping</a>, <a href="ch7-views.html">Triggers and views</a>, <a href="notebook.html">Notebook</a></td><td><a href="exam-midterm.html">Midterm guide</a></td></tr>
@@ -42,20 +38,20 @@
     <tr><td>Design: mapping and normalization</td><td>Ch 9, 14</td><td><a href="ch9-mapping.html">ER-to-relational mapping</a>, <a href="ch14-normalization.html">Normalization</a></td><td><a href="#approach">This page</a></td></tr>
     <tr><td>Storage and indexing</td><td>Ch 16–17</td><td><a href="ch16-files.html">Disk storage and files</a>, <a href="ch17-indexing.html">Indexing structures</a> (B-tree, B+-tree, <strong>incl. Bloom filter</strong>)</td><td><a href="#approach">This page</a></td></tr>
     <tr><td>Transaction processing</td><td>Ch 20</td><td><a href="ch20-transactions.html">Transaction processing</a></td><td><a href="#approach">This page</a></td></tr>
-    <tr><td>Web programming <span class="badge offslides">Not in final</span></td><td>Ch 11</td><td><a href="ch11-php.html">PHP</a> (optional)</td><td>Not tested on the final</td></tr>
+    <tr><td>Web programming</td><td>Ch 11</td><td><a href="ch11-php.html">PHP</a></td><td><a href="ch11-php.html">Chapter page</a></td></tr>
   </tbody>
 </table>
 
 <h2>Study plan</h2>
 <p>The topics build on one another, so the order below is recommended. At each step first read the page, then use its player or SQL boxes yourself, and finally solve the page's quizzes.</p>
 <ol>
-  <li><strong>Relational algebra (Ch 8) and SQL (Ch 6–7):</strong> start with Ch 8 alongside key SQL patterns (especially views, triggers, assertions, and division / NOT EXISTS if not tested on the midterm); write the same queries in both languages.</li>
-  <li><strong>ER/EER (Ch 3–4), Mapping (Ch 9) and Constraints (Ch 5):</strong> review any untested EER/category details, then walk through Steps 1–9 in the <a href="ch9-mapping.html">step-by-step player</a>.</li>
+  <li><strong>Relational algebra (Ch 8) and SQL (Ch 6–7):</strong> study Ch 8 together with the SQL patterns (especially views, triggers, assertions, and division / NOT EXISTS); write the same queries in both languages.</li>
+  <li><strong>ER/EER (Ch 3–4), Mapping (Ch 9) and Constraints (Ch 5):</strong> review the EER category and specialization details, then walk through Steps 1–9 in the <a href="ch9-mapping.html">step-by-step player</a>.</li>
   <li><strong>Normalization (Ch 14):</strong> closures, candidate keys, 1NF–BCNF and the NJB lossless-join test.</li>
   <li><strong>Files and indexes (Ch 16–17):</strong> solve block/index cost calculations, <strong>B-tree and B+-tree</strong> insertions, and <strong>Bloom filter</strong> queries on paper and check them with the players.</li>
   <li><strong>Transactions (Ch 20):</strong> concurrency problems, ACID, recoverability classes, precedence graphs and isolation levels.</li>
-  <li><strong>Mixed review:</strong> solve the <a href="#end-to-end">end-to-end problem</a> and the <a href="#practice">mixed practice set</a> (using the "Final priority" preset).</li>
-  <li><strong>Concepts (Ch 1–2) <span class="badge offslides">Low priority</span>:</strong> no need to spend much time on the first two verbal chapters; skim the three-schema architecture and data independence only if you have spare time.</li>
+  <li><strong>Mixed review:</strong> solve the <a href="#end-to-end">end-to-end problem</a> and the <a href="#practice">mixed practice set</a> (using the "Ch 3 onward" preset).</li>
+  <li><strong>Concepts (Ch 1–2):</strong> the verbal chapters; review the three-schema architecture, data independence and the DBMS languages briefly.</li>
 </ol>
 
 <h2 id="approach">Approach to question types</h2>
