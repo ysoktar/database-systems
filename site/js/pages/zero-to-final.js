@@ -1,4 +1,4 @@
-// Zero to final: one linear course page. Each module (an h2 with id m0…m8) ends with an "I understand" box; the
+// The course from zero: one linear course page. Each module (an h2 with id m0…m8) ends with an "I understand" box; the
 // choices are kept in this browser and a bar at the top shows how many modules are done.
 import "../layout.js";
 import { $, $$, h } from "../lib/ui.js";
@@ -20,7 +20,7 @@ function paint() {
   bar.setAttribute("aria-valuenow", String(n));
   bar.firstChild.style.width = `${(100 * n) / modules.length}%`;
   label.textContent = n === modules.length
-    ? tl("Bütün modülleri bitirdiniz. Şimdi final rehberindeki deneme bankasıyla pratik yapın.", "You have finished every module. Now practise with the bank in the final study guide.")
+    ? tl("Bütün modülleri bitirdiniz. Sınava hazırlanıyorsanız arasınav ve final rehberlerindeki deneme bankalarıyla pratik yapın.", "You have finished every module. If you are preparing for an exam, practise with the banks in the midterm and final guides.")
     : tl(`${modules.length} modülden ${n} tanesini anladım olarak işaretlediniz.`, `You have marked ${n} of ${modules.length} modules as understood.`);
   for (const li of list.children) li.classList.toggle("done", done.has(li.dataset.id));
 }

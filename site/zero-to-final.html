@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sıfırdan finale · Veritabanı Sistemleri</title>
-<meta name="description" content="Hiç bilmeyen biri için final konularının tamamı: her modülde sade anlatım, küçük bir örnek, adım adım çözümlü sınav soruları ve hemen ardından etkileşimli kontrol soruları (ilişkisel cebir, eşleme, normalizasyon, dosyalar, indeksler, B+-ağacı, Bloom filtresi, transaction&#x27;lar ve SQL).">
+<title>Baştan sona ders · Veritabanı Sistemleri</title>
+<meta name="description" content="Hiç bilmeyen biri için dersin ana konularının tamamı: her modülde sade anlatım, küçük bir örnek, adım adım çözümlü sınav soruları ve hemen ardından etkileşimli kontrol soruları (ilişkisel cebir, eşleme, normalizasyon, dosyalar, indeksler, B+-ağacı, Bloom filtresi, transaction&#x27;lar ve SQL).">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/theme-init.js"></script>
@@ -13,12 +13,12 @@
 <body data-page="zero-to-final">
 <main><div class="content">
 
-<h1>Sıfırdan finale</h1>
-<p class="lead">Hiçbir şey bilmediğinizi varsayan, finalin bütün konularını sırayla öğreten tek sayfa. Her modül önce konuyu sade bir dille anlatır, sonra sınav tarzı soruları adım adım çözer, en sonda da sizi kısa sorularla sınar.</p>
+<h1>Baştan sona ders</h1>
+<p class="lead">Hiçbir şey bilmediğinizi varsayan, dersin ana konularını sırayla öğreten tek sayfa. Her modül önce konuyu sade bir dille anlatır, sonra sınav tarzı soruları adım adım çözer, en sonda da sizi kısa sorularla sınar.</p>
 
 <div id="z-progress"></div>
 
-<div class="callout note" data-label="Kapsam: neye ne kadar zaman"><ul><li><strong>En çok puan getirenler (vize sonrası, %100 kapsamda):</strong> ilişkisel cebir (Ch 8), ER/EER'den tablolara eşleme (Ch 9), normalizasyon (Ch 14), dosyalar ve hashing (Ch 16), indeksler, B/B+-ağacı ve Bloom filtresi (Ch 17), transaction'lar (Ch 20).</li><li><strong>Hedefli (vize öncesi):</strong> ER/EER (Ch 3–4), kısıtlar (Ch 5) ve birkaç SQL sorusu (Ch 6–7).</li><li><strong>Düşük öncelik:</strong> Ch 1–2 (Modül 0'da tek paragraf).</li><li><strong>Kapsam dışı:</strong> Ch 11 (PHP) finalde yok; bu sayfada yer almaz.</li></ul></div>
+<div class="callout note" data-label="Kapsam: neye ne kadar zaman"><ul><li><strong>Ağırlık merkezi:</strong> tasarım (ER/EER ve eşleme, normalizasyon), sorgular (SQL ve ilişkisel cebir), depolama (dosyalar, hashing, indeksler, B/B+-ağacı, Bloom filtresi) ve transaction'lar. Modül 1–7 bunları sırayla anlatır.</li><li><strong>Kısa geçilenler:</strong> sözel giriş bölümleri (Ch 1–2) Modül 0'da tek paragraf.</li><li><strong>Bu sayfada olmayan:</strong> PHP ile web programlama (Ch 11) kendi <a href="ch11-php.html">bölüm sayfasında</a>.</li><li>Sınav kapsamı her dönem değişebilir; kesin kapsamı dersin müfredatından ve duyurularından kontrol edin.</li></ul></div>
 
 <div class="callout key"><p><strong>Nasıl kullanılır:</strong> her modülde önce sade anlatımı okuyun, sonra <em>Çözümlü soru</em> kutularında soruyu önce kendiniz deneyin ve kutuyu açıp adım adım çözümle karşılaştırın; en sonda <em>Kendinizi kontrol edin</em> sorularını cevaplayın. Modülü anladıysanız sonundaki <em>Anladım</em> kutusunu işaretleyin; üstteki çubuk ilerlemenizi gösterir. SQL kutuları gerçek bir MySQL'de çalışır: ▶ Çalıştır'a basın.</p></div>
 
@@ -84,7 +84,7 @@
   <div class="explain">8B yalnız disjoint ve total, 8C yalnız disjoint için uygundur. 8A ve 8D her durumda çalışır.</div>
 </div>
 
-<h2 id="m2">Modül 2 · Finalde bilmeniz gereken SQL</h2>
+<h2 id="m2">Modül 2 · Bilmeniz gereken SQL</h2>
 
 <p>Bir SELECT, yazıldığı sırayla değil şu sırayla değerlendirilir: <strong>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</strong>. Bu sıra birçok tuzağı açıklar: WHERE gruplamadan önce tek tek satırlara bakar, bu yüzden aggregate (COUNT, SUM, AVG) koşulları HAVING'e yazılır; SELECT'te verilen takma ad WHERE'de henüz yoktur.</p>
 
@@ -338,9 +338,9 @@ RESULT     ← SSN_PNOS ÷ SMITH_PNOS</pre><p>SMITH_PNOS = {1, 2}. Bölme, SSN_P
   <div class="explain">Seviyeler yükseldikçe engellenen sorun sayısı artar: kirli → tekrarlanamayan → hayalet.</div>
 </div>
 
-<h2 id="m8">Modül 8 · Final provası: uçtan uca tek senaryo</h2>
+<h2 id="m8">Modül 8 · Hepsi bir arada: uçtan uca tek senaryo</h2>
 
-<p>Finalde konular çoğu zaman tek bir senaryoda birleşir. Aşağıdaki beş parçayı sırayla çözün; her parçanın cevabı açılır kutuda.</p>
+<p>Sınavlarda ve gerçek projelerde konular çoğu zaman tek bir senaryoda birleşir. Aşağıdaki beş parçayı sırayla çözün; her parçanın cevabı açılır kutuda.</p>
 
 <div class="callout note"><p><strong>Senaryo (kargo şirketi):</strong> Şirketin <em>şubeleri</em> (Bno, City) var. Her <em>kurye</em> (Cid, Name) tek bir şubede çalışır. Her <em>paketin</em> (Pid, Weight, Dest_city) tek bir kuryesi vardır; bir kurye birçok paket taşır. <em>Müşteriler</em> (Cust_id, Name) paket gönderir; her paketin tek bir göndereni vardır.</p></div>
 
@@ -356,7 +356,7 @@ RESULT ← π<sub>Name</sub>(IDLE * COURIER)</pre><p>Fark işlemi için iki tara
 
 <details class="disclosure"><summary>Çözümlü soru · Parça 5: transaction</summary><div class="disclosure-body"><p>İki görevli aynı anda bir kuryenin günlük paket sayısını (X) bir artırıyor: r1(X); r2(X); w1(X); w2(X); c1; c2. Sorun ne, çizelge serileştirilebilir mi?</p><p>İkisi de aynı eski değeri okuyor; T2'nin yazması T1'inkini siler: <strong>kayıp güncelleme</strong>, sayı 2 yerine 1 artar. Graf: r1(X)–w2(X) T1 → T2, r2(X)–w1(X) T2 → T1: döngü, <strong>serileştirilemez</strong>. Çözüm: eşzamanlılık kontrolü (kilitler) ya da SERIALIZABLE izolasyon; tek ifadeyle <code>UPDATE … SET X = X + 1</code> da okuma–yazmayı tek atomik işlem yapar.</p></div></details>
 
-<div class="callout key"><p>Buraya kadar geldiyseniz finalin bütün soru tiplerini gördünüz. Şimdi <a href="exam-final.html">final çalışma rehberindeki</a> karışık deneme bankasıyla pratik yapın ve son tekrar için <a href="cheatsheet.html">özet kâğıdını</a> kullanın. Bir modülde takıldıysanız ilgili bölüm sayfasında aynı konu daha ayrıntılı ve etkileşimli araçlarla anlatılıyor.</p></div>
+<div class="callout key"><p>Buraya kadar geldiyseniz dersin bütün temel soru tiplerini gördünüz. Sınava hazırlanıyorsanız <a href="exam-midterm.html">arasınav</a> ve <a href="exam-final.html">final</a> rehberlerindeki deneme bankalarıyla pratik yapın ve son tekrar için <a href="cheatsheet.html">özet kâğıdını</a> kullanın. Bir modülde takıldıysanız ilgili bölüm sayfasında aynı konu daha ayrıntılı ve etkileşimli araçlarla anlatılıyor.</p></div>
 
 </div></main>
 </body>

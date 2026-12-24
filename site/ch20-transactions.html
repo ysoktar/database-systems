@@ -119,29 +119,60 @@ SELECT * FROM demo.ACCOUNT;
 </div>
 
 <h2>Kurtarılabilirliğe göre çizelgeler</h2>
-<p>Bir <strong>çizelge</strong> (schedule ya da history), birden çok transaction'ın işlemlerinin çalışma sırasıdır; farklı transaction'ların işlemleri iç içe geçebilir, ama her transaction'ın kendi işlemleri kendi sırasıyla görünür. Kısaltmalar şunlardır: r<sub>i</sub>(X) = T<sub>i</sub>'nin read_item(X)'i, w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. Örneğin kayıp güncelleme çizelgesi S<sub>a</sub>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y) olarak yazılır. Çizelgedeki işlemler <strong>tam sıralıdır</strong>: herhangi iki işlemden biri diğerinden önce gelir.</p>
-<p>İki işlem şu üç koşulu birlikte sağlıyorsa <strong>çakışır</strong> (conflict): farklı transaction'lara aittir, aynı X öğesine erişir ve en az biri write_item(X)'tir. Başka bir deyişle, sıraları değiştirildiğinde sonuç değişebilen işlemler çakışır. r1(X) ile w2(X) bir <strong>okuma-yazma çakışmasıdır</strong>, w1(X) ile w2(X) bir <strong>yazma-yazma çakışmasıdır</strong>; iki okuma çakışmaz.</p>
-<p>Kurtarılabilirliğe göre üç sınıf vardır; her biri bir öncekini kapsar:</p>
+<p>Bir <strong>çizelge</strong> (schedule ya da history), birden çok transaction'ın işlemlerinin çalışma sırasıdır; farklı transaction'ların işlemleri iç içe geçebilir, ama her transaction'ın kendi işlemleri kendi sırasıyla görünür. Kısaltmalar: r<sub>i</sub>(X) = T<sub>i</sub>'nin read_item(X)'i, w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. Örneğin kayıp güncelleme çizelgesi S<sub>a</sub>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y).</p>
+<p>İki işlem şu üç koşulu birlikte sağlıyorsa <strong>çakışır</strong> (conflict): farklı transaction'lara aittir, aynı X öğesine erişir ve en az biri yazmadır (r–w, w–r, w–w). İki okuma çakışmaz: sıraları değişse de sonuç değişmez.</p>
+<p>Aşağıdaki üç sınıf, eşzamanlı çalışan transaction'lardan biri <strong>abort olduğunda</strong> diğerlerinin ne kadar güvenli ve kolay kurtarılabildiğini gösterir. En gevşekten en katıya: <strong>Kurtarılabilir ⊃ Cascadeless ⊃ Strict</strong>.</p>
+<h3>1. Kurtarılabilir (recoverable)</h3>
 <ul>
-  <li><strong>Kurtarılabilir</strong> (recoverable): commit olan hiçbir transaction'ın sonradan geri alınması gerekmez. Bunun koşulu şudur: T, T′'nün yazdığı bir öğeyi okuduysa, T′ commit olmadan T commit olmaz. Kurtarılamaz çizelgelere DBMS izin vermemelidir. Kurtarılabilir bir çizelgede bile <strong>basamaklı geri alma</strong> (cascading rollback) olabilir: abort olan bir transaction'dan okuma yapmış, henüz commit olmamış transaction'ların da geri alınması gerekir.</li>
-  <li><strong>Cascadeless</strong>: her transaction yalnızca commit olmuş transaction'ların yazdığı öğeleri okur; bu yüzden basamaklı geri alma olmaz.</li>
-  <li><strong>Strict</strong>: X'i en son yazan transaction commit ya da abort olana kadar hiçbir transaction X'i ne okuyabilir ne yazabilir. Kurtarma çok basitleşir: abort olan bir transaction'ın yazdıklarını geri almak için öğelerin <strong>önceki görüntüsü</strong> (before image) geri yüklenir.</li>
+  <li><strong>Kural:</strong> T2, T1'in yazdığı bir veriyi okuduysa, T1 commit olmadan T2 commit olamaz.</li>
+  <li><strong>Neden?</strong> Commit edilen değişiklik geri alınamaz (durability). T2 önce commit olsa ve hemen ardından T1 abort olsa, T2'nin okuduğu değer hiç var olmamış sayılır, ama T2'yi artık geri almak imkânsızdır. Böyle bir çizelge <strong>kurtarılamaz</strong>dır (nonrecoverable) ve DBMS buna izin vermemelidir.</li>
+  <li><strong>Sorunu:</strong> <strong>basamaklı geri alma</strong> (cascading rollback) hâlâ olabilir. T1 X'i yazar, T2 X'i okur (henüz commit etmez), sonra T1 abort olur: T2 kirli veri okuduğu için o da abort edilmek zorundadır. T2'den okuyan başkaları da varsa domino gibi devam eder.</li>
 </ul>
+<h3>2. Cascadeless (basamaklı geri almasız)</h3>
+<ul>
+  <li><strong>Kural:</strong> T2, T1'in yazdığı veriyi ancak T1 <strong>commit olduktan sonra</strong> okuyabilir.</li>
+  <li><strong>Kazancı:</strong> kimse commit edilmemiş (kirli) veriyi okumadığı için T1 abort olsa bile T2 etkilenmez: basamaklı geri alma hiç olmaz.</li>
+  <li><strong>Sorunu:</strong> okuma yasak, ama yazma serbest. T1 X'i yazdıktan sonra, T1 bitmeden T2 X'in üzerine yazarsa, T1 abort olduğunda X'in hangi değere döneceği karışır.</li>
+</ul>
+<h3>3. Strict (katı)</h3>
+<ul>
+  <li><strong>Kural:</strong> T1 bir X'i yazdıysa, T1 commit ya da abort olana kadar başka hiçbir transaction X'i <strong>ne okuyabilir ne yazabilir</strong>.</li>
+  <li><strong>Kazancı:</strong> kurtarma en basit hâlindedir: T1 abort olursa X'e başka kimse dokunmadığı için X'in <strong>önceki görüntüsünü</strong> (before image) geri yüklemek yeter.</li>
+</ul>
+<table class="simple">
+  <thead><tr><th>T1, X'i yazdı ve henüz bitmedi</th><th>T2 X'i okuyabilir mi?</th><th>T2 X'e yazabilir mi?</th></tr></thead>
+  <tbody>
+    <tr><td>Kurtarılabilir</td><td>Evet (ama T1'den önce commit olamaz)</td><td>Evet</td></tr>
+    <tr><td>Cascadeless</td><td>Hayır (T1'in commit'ini bekler)</td><td>Evet</td></tr>
+    <tr><td>Strict</td><td>Hayır (T1'in commit ya da abort'unu bekler)</td><td>Hayır (T1'in commit ya da abort'unu bekler)</td></tr>
+  </tbody>
+</table>
 <div id="rec-sets"></div>
-<p>Kitabın örneklerinde S<sub>c</sub>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 kurtarılamaz, çünkü T2, T1'in yazdığı X'i okuyup T1'den önce commit oluyor; T1 abort olunca T2'nin okuduğu değer geçersiz kalıyor ama T2 artık geri alınamıyor. Commit'leri yer değiştiren S<sub>d</sub> kurtarılabilir; ama cascadeless değildir. Çizelge analizcisi bu sınıfları her çizelge için gerekçesiyle söyler.</p>
+<p>Kitabın örneklerinde S<sub>c</sub>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 kurtarılamaz: T2, T1'in yazdığı X'i okuyup T1'den önce commit oluyor, sonra T1 abort ediyor. Commit'lerin yeri değişen S<sub>d</sub> kurtarılabilir, ama T2 hâlâ commit olmamış bir değer okuduğu için cascadeless değildir. Çizelge analizcisi bu sınıfları her çizelge için gerekçesiyle söyler.</p>
 
 <h2>Serileştirilebilirliğe göre çizelgeler</h2>
-<p>Bir çizelgede transaction'ların işlemleri iç içe geçmiyorsa, yani her transaction baştan sona art arda çalışıyorsa çizelge <strong>seridir</strong> (serial). Seri çizelgeler her zaman doğru kabul edilir, çünkü her transaction tek başına doğrudur. Ama seri çizelgeler eşzamanlılığı yasaklar: bir transaction G/Ç beklerken CPU boş durur. Bu uygulamada kabul edilemez. Çözüm, bir seri çizelgeye <strong>eşdeğer</strong> olan çizelgelere izin vermektir. n transaction'lık bir çizelge, aynı n transaction'ın bir seri çizelgesine eşdeğerse <strong>serileştirilebilirdir</strong> (serializable).</p>
-<p>Eşdeğerliği tanımlamanın üç yolu vardır:</p>
+<p>Bu bölüm tek bir soruya cevap verir: <strong>işlemleri aynı anda (iç içe) çalıştırırken sonucun bozulmadığını nasıl garanti ederiz?</strong></p>
+<h3>Seri ve serileştirilebilir</h3>
 <ul>
-  <li><strong>Sonuç eşdeğerliği</strong> (result equivalence): iki çizelge veritabanının aynı son durumunu üretir. Bu tesadüfi olabilir; kitaptaki Figure 20.6'da iki çizelge yalnızca X = 100 başlangıç değeri için aynı sonucu verir. Bu yüzden tek başına kullanılamaz.</li>
-  <li><strong>Çakışma eşdeğerliği</strong> (conflict equivalence): çakışan her işlem çiftinin göreli sırası iki çizelgede de aynıdır. S çizelgesi, bir S′ seri çizelgesine çakışma eşdeğerse <strong>çakışma serileştirilebilirdir</strong>.</li>
-  <li><strong>Görünüm eşdeğerliği</strong> (view equivalence): her okuma işlemi iki çizelgede de aynı yazma işleminin sonucunu okur ve son yazmalar aynıdır; okumalar iki çizelgede de aynı "görünümü" görür. Bir seri çizelgeye görünüm eşdeğer olan çizelge <strong>görünüm serileştirilebilirdir</strong>. Kör yazma yoksa (her yazma, öğenin eski değerini okuduktan sonra yapılıyorsa; constrained write assumption) çakışma ve görünüm serileştirilebilirliği aynıdır. Yazılan değer eski değerden bağımsız olabiliyorsa (unconstrained write assumption) görünüm serileştirilebilirliği daha geniştir. Banka hesaplarındaki borç-alacak (debit-credit) transaction'ları gibi bazı uygulamalar için bundan da gevşek koşullar yeterlidir.</li>
+  <li><strong>Seri çizelge</strong> (serial): transaction'lar hiç iç içe geçmeden tek tek çalışır; T1 tamamen biter, sonra T2 başlar. Her zaman doğrudur, ama bir transaction disk (G/Ç) beklerken CPU boş durur: pratikte çok yavaştır.</li>
+  <li><strong>Serileştirilebilir çizelge</strong> (serializable): transaction'lar iç içe çalışır, ama sonuç aynı transaction'ların <em>bir</em> seri çizelgesine eşdeğerdir. Hem hızlı hem doğrudur.</li>
 </ul>
-<p>Çakışma serileştirilebilirliği <strong>öncelik grafıyla</strong> (precedence graph) test edilir (kitaptaki Algoritma 20.1). Her transaction bir düğümdür. T<sub>j</sub>, T<sub>i</sub>'nin yazdığı bir öğeyi daha sonra okursa, T<sub>i</sub>'nin okuduğu bir öğeyi daha sonra yazarsa ya da T<sub>i</sub>'nin yazdığı bir öğeyi daha sonra yazarsa T<sub>i</sub> → T<sub>j</sub> kenarı eklenir. Grafta <strong>döngü yoksa</strong> çizelge çakışma serileştirilebilirdir ve grafın topolojik sıralaması eşdeğer bir seri sırayı verir; döngü varsa serileştirilebilir değildir.</p>
-<p>Aşağıdaki analizcide kitabın çizelgelerinden birini seçin ya da kendi çizelgenizi yazın. Adım adım ilerlediğinizde çizelgedeki çakışan işlem çiftleri tek tek bulunur ve her biri grafa bir kenar ekler; grafın önceki ve sonraki hâli yan yana görünür. Son adım döngüyü (varsa) kırmızıyla gösterir, eşdeğer seri sırayı ve kurtarılabilirlik sınıflarını yazar.</p>
+<h3>Eşdeğerliğin üç tanımı</h3>
+<ul>
+  <li><strong>Sonuç eşdeğerliği</strong> (result equivalence): iki çizelge veritabanında aynı son değerleri bırakır. <em>Tek başına güvenilmez</em>, çünkü tesadüf olabilir: X = 100 iken X + 10 ile X · 1,1 ikisi de 110 verir, ama X = 200 olunca farklılaşırlar (kitapta Figure 20.6).</li>
+  <li><strong>Çakışma eşdeğerliği</strong> (conflict equivalence, en yaygını): çakışan her işlem çiftinin (w–r, r–w, w–w) sırası iki çizelgede de aynıdır. Bir seri çizelgeye çakışma eşdeğer olan çizelge <strong>çakışma serileştirilebilir</strong>dir.</li>
+  <li><strong>Görünüm eşdeğerliği</strong> (view equivalence, daha geniş): her okuma iki çizelgede de aynı yazmanın sonucunu görür ve her öğeyi en son yazan aynıdır. <em>Kör yazma</em> yoksa (her yazmadan önce öğe okunuyorsa; constrained write assumption) çakışma ve görünüm serileştirilebilirliği aynıdır; kör yazma varsa (unconstrained write) görünüm serileştirilebilirliği daha fazla çizelgeyi kabul eder. Banka hesaplarındaki borç-alacak işlemleri gibi bazı uygulamalarda daha da gevşek koşullar yeter.</li>
+</ul>
+<h3>Çakışma serileştirilebilirliği nasıl test edilir? (öncelik grafı, Algoritma 20.1)</h3>
+<ol>
+  <li>Her transaction (T1, T2, …) için bir düğüm çizin.</li>
+  <li>Aynı X öğesi üzerinde T<sub>i</sub>, T<sub>j</sub>'den <em>önce</em> çakışan bir işlem yapıyorsa T<sub>i</sub> → T<sub>j</sub> okunu ekleyin:
+    <ul><li>T<sub>i</sub> yazdı, sonra T<sub>j</sub> okudu (w–r),</li><li>T<sub>i</sub> okudu, sonra T<sub>j</sub> yazdı (r–w),</li><li>T<sub>i</sub> yazdı, sonra T<sub>j</sub> yazdı (w–w).</li></ul></li>
+  <li><strong>Karar:</strong> grafta <strong>döngü yoksa</strong> çizelge çakışma serileştirilebilirdir ve okların yönünü izleyen topolojik sıralama eşdeğer seri sırayı verir (T1 → T2 ise önce T1, sonra T2). <strong>Döngü varsa</strong> (örneğin T1 → T2 ve T2 → T1) çakışma serileştirilebilir değildir.</li>
+</ol>
+<p>Aşağıdaki analizcide kitabın çizelgelerinden birini seçin ya da kendi çizelgenizi yazın. Adım adım ilerledikçe çakışan işlem çiftleri tek tek bulunur ve her biri grafa bir kenar ekler; grafın önceki ve sonraki hâli yan yana görünür. Son adım döngüyü (varsa) kırmızıyla gösterir, eşdeğer seri sırayı ve kurtarılabilirlik sınıflarını yazar.</p>
 <div id="schedule-tool"></div>
-<p>Serileştirilebilir olmak seri olmaktan farklıdır: serileştirilebilir bir çizelge, doğruluktan hiç vazgeçmeden eşzamanlı çalışmanın faydasını verir. Ama uygulamada bir çizelgeyi önceden test etmek zordur; işlemlerin sırası sistem yüküne, transaction'ların gönderilme zamanına ve süreç önceliklerine bağlıdır ve önceden bilinemez. Bu yüzden DBMS'ler serileştirilebilirliği garanti eden <strong>protokoller</strong> (kurallar) uygular; kilitleme protokolleri bir sonraki bölümün (Ch 21) konusudur.</p>
+<p>Serileştirilebilir olmak seri olmaktan farklıdır: serileştirilebilir bir çizelge, doğruluktan vazgeçmeden eşzamanlı çalışmanın hızını verir. Ama bir çizelgeyi önceden test etmek pratikte zordur; işlemlerin sırası sistem yüküne ve transaction'ların gönderilme zamanına bağlıdır ve önceden bilinemez. Bu yüzden DBMS'ler serileştirilebilirliği garanti eden <strong>protokoller</strong> uygular; kilitleme protokolleri kitabın bir sonraki bölümünün (Ch 21) konusudur.</p>
 
 <h2>SQL'de transaction desteği</h2>
 <p>SQL'de açık bir Begin_Transaction ifadesi yoktur; transaction, ilk SQL ifadesiyle kendiliğinden başlar (MySQL'de <code>START TRANSACTION</code> ile açıkça da başlatılabilir). Her transaction'ın ise açık bir bitiş ifadesi olmalıdır: <code>COMMIT</code> ya da <code>ROLLBACK</code>. <code>SET TRANSACTION</code> ifadesiyle üç özellik belirlenir: <strong>erişim modu</strong> (READ ONLY ya da READ WRITE), <strong>tanılama alanı boyutu</strong> (diagnostic area size: tanılama alanında aynı anda tutulabilecek koşul sayısı) ve <strong>izolasyon seviyesi</strong>.</p>

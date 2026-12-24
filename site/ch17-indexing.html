@@ -27,7 +27,7 @@
 </div>
 
 <div class="callout note">
-  <p><strong>Kapsam.</strong> Müfredatta 11. haftaya yazılan Ch 17 slaytlarının hepsi (1–41) ve derste tahtada anlatılan <strong>B-ağacı, B+-ağacı ve Bloom filtresi</strong> final kapsamındadır. Hesaplamalar ve B+-ağacı algoritmaları için kitabın aynı bölümündeki örnekler ve tanımlar kullanılmıştır.</p>
+  <p><strong>Kapsam.</strong> Ch 17 slaytlarının hepsi (1–41); ayrıca <strong>B-ağacında silme</strong> ve slaytlarda olmayan <strong>Bloom filtresi</strong>, derste anlatılabildiği için eklendi. Hesaplamalar ve B+-ağacı algoritmaları için kitabın aynı bölümündeki örnekler ve tanımlar kullanılmıştır.</p>
 </div>
 
 <h2>Terimler tek bakışta</h2>
@@ -143,7 +143,7 @@
 <div id="bitmap"></div>
 <p><strong>Fonksiyon tabanlı indeks</strong>te bir ya da birkaç alana bir fonksiyon uygulanır ve sonuç indeks anahtarı olur. Oracle'da ortaya çıkmıştır. Örneğin <code>CREATE INDEX upper_ix ON Employee (UPPER(Lname));</code> komutuyla kurulan bir indeks, <code>WHERE UPPER(Lname) = 'SMITH'</code> koşulunu içeren bir sorguda kullanılabilir; Lname üzerindeki sıradan bir indeks bu koşulda kullanılamazdı.</p>
 
-<h3>Bloom filtresi <span class="badge infinal">Tahtada anlatıldı · Finalde dahil</span></h3>
+<h3>Bloom filtresi <span class="badge offslides">Slaytlarda yok</span></h3>
 <p>Bir <strong>Bloom filtresi</strong>, bir değerin bir kümede olup olmadığını diske gitmeden, çok az yerle tahmin eden bir yapıdır. m bitlik bir dizi ve k hash fonksiyonu kullanır. Bir değer eklenince k fonksiyonun gösterdiği k bit 1 yapılır. Sorguda aynı k bite bakılır: biri bile 0 ise değer <strong>kesinlikle yok</strong>; hepsi 1 ise değer <strong>muhtemelen var</strong>, çünkü o bitleri başka değerler de 1 yapmış olabilir (yanlış pozitif). Yanlış negatif hiç olmaz. n değerden sonra yanlış pozitif olasılığı yaklaşık (1 − e<sup>−kn/m</sup>)<sup>k</sup>'dir. DBMS'ler bunu bir değeri aramak için diski okumadan önce, LSM-ağaçlarında ve dağıtık join'lerde gereksiz okumaları elemek için kullanır. Değer ekleyin ve sorgulayın; özellikle eklemediğiniz bir değerin "muhtemelen var" çıkışını yakalayın (örneğin Wallace'ı ekleyip Narayan'ı sorgulayın).</p>
 <div id="bloom"></div>
 
