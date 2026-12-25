@@ -32,15 +32,15 @@
 <h2>Terimler tek bakışta</h2>
 <p>Sayfadaki terimler, birer cümleyle. Bir terimin yanındaki bağlantı, anlatıldığı bölüme götürür.</p>
 <dl class="term-glance">
-  <dt data-sec="SELECT (σ): satırları süzmek">σ (seçme)</dt><dd>Koşulu sağlayan satırları bırakır. <span class="ex">Örnek: σ Dno=5 (EMPLOYEE).</span></dd>
-  <dt data-sec="PROJECT (π): sütunları seçmek">π (izdüşüm)</dt><dd>İstenen sütunları bırakır ve tekrarları siler. <span class="ex">Örnek: π Lname, Salary (EMPLOYEE).</span></dd>
+  <dt data-sec="SELECT (σ): satırları süzmek">σ (seçme)</dt><dd>Koşulu sağlayan satırları bırakır. <span class="ex">Örnek: σ<sub>Dno=5</sub>(EMPLOYEE).</span></dd>
+  <dt data-sec="PROJECT (π): sütunları seçmek">π (izdüşüm)</dt><dd>İstenen sütunları bırakır ve tekrarları siler. <span class="ex">Örnek: π<sub>Lname, Salary</sub>(EMPLOYEE).</span></dd>
   <dt data-sec="İfadeler ve RENAME">ρ (yeniden adlandırma)</dt><dd>Bir ilişkiye ya da sütunlarına yeni ad verir.</dd>
   <dt data-sec="Küme işlemleri">∪ ∩ − (küme işlemleri)</dt><dd>Union uyumlu (aynı sütunlu) iki ilişkinin birleşimi, kesişimi, farkı.</dd>
   <dt data-sec="Kartezyen çarpım (×)">× (kartezyen çarpım)</dt><dd>Her satırı karşı taraftaki her satırla eşler. <span class="ex">Örnek: 8 × 3 = 24 satır.</span></dd>
   <dt data-sec="JOIN (⋈)">⋈ (join) / * (natural join)</dt><dd>Koşulu sağlayan satır çiftleri; natural join aynı adlı sütunlarda eşler.</dd>
   <dt data-sec="Bölme (DIVISION)">÷ (bölme)</dt><dd>"Her … ile eşleşen" soruları için.</dd>
   <dt data-sec="Sorgu ağacı">Sorgu ağacı</dt><dd>Bir cebir ifadesinin ağaç hâli; yapraklar tablolar, iç düğümler işlemler.</dd>
-  <dt data-sec="Aggregate fonksiyonları ve gruplama (ℑ)">ℑ (gruplama)</dt><dd>Gruplara ayırıp COUNT, AVERAGE gibi fonksiyonları hesaplar. <span class="ex">Örnek: Dno ℑ COUNT Ssn (EMPLOYEE).</span></dd>
+  <dt data-sec="Aggregate fonksiyonları ve gruplama (ℑ)">ℑ (gruplama)</dt><dd>Gruplara ayırıp COUNT, AVERAGE gibi fonksiyonları hesaplar. <span class="ex">Örnek: <sub>Dno</sub>ℑ<sub>COUNT Ssn</sub>(EMPLOYEE).</span></dd>
   <dt data-sec="Outer join">⟕ ⟖ ⟗ (outer join)</dt><dd>Eşleşmeyen satırları da NULL'larla tutan join.</dd>
 </dl>
 

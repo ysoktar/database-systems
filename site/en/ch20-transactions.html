@@ -119,7 +119,7 @@ SELECT * FROM demo.ACCOUNT;
 </div>
 
 <h2>Characterizing schedules by recoverability</h2>
-<p>A <strong>schedule</strong> (or history) is the order in which the operations of several transactions run; operations of different transactions may interleave, but each transaction's own operations appear in its own order. Notation: r<sub>i</sub>(X) = T<sub>i</sub>'s read_item(X), w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. For example the lost update schedule S<sub>a</sub>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y).</p>
+<p>A <strong>schedule</strong> (or history) is the order in which the operations of several transactions run; operations of different transactions may interleave, but each transaction's own operations appear in its own order. Notation: <span class="math"><var>r</var><sub>i</sub>(<var>X</var>)</span> = <span class="math"><var>T</var><sub>i</sub></span>'s read_item(X), <span class="math"><var>w</var><sub>i</sub>(<var>X</var>)</span> = write_item(X), <span class="math"><var>c</var><sub>i</sub></span> = commit, <span class="math"><var>a</var><sub>i</sub></span> = abort. For example the lost update schedule <span class="math"><var>S</var><sub>a</sub></span>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y).</p>
 <p>Two operations <strong>conflict</strong> if all three hold: they belong to different transactions, they access the same item X, and at least one is a write (r–w, w–r, w–w). Two reads do not conflict: swapping them changes nothing.</p>
 <p>The three classes below show how safely and easily the others can be recovered when one of several concurrent transactions <strong>aborts</strong>. From the loosest to the strictest: <strong>Recoverable ⊃ Cascadeless ⊃ Strict</strong>.</p>
 <h3>1. Recoverable</h3>
@@ -148,7 +148,7 @@ SELECT * FROM demo.ACCOUNT;
   </tbody>
 </table>
 <div id="rec-sets"></div>
-<p>Among the book's examples S<sub>c</sub>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 is not recoverable: T2 reads the X that T1 wrote and commits before T1, then T1 aborts. S<sub>d</sub>, with the commits swapped, is recoverable, but since T2 still reads an uncommitted value it is not cascadeless. The schedule analyzer gives these classes for every schedule, with the reasons.</p>
+<p>Among the book's examples <span class="math"><var>S</var><sub>c</sub></span>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 is not recoverable: T2 reads the X that T1 wrote and commits before T1, then T1 aborts. <span class="math"><var>S</var><sub>d</sub></span>, with the commits swapped, is recoverable, but since T2 still reads an uncommitted value it is not cascadeless. The schedule analyzer gives these classes for every schedule, with the reasons.</p>
 
 <h2>Characterizing schedules by serializability</h2>
 <p>This section answers one question: <strong>when transactions run at the same time (interleaved), how do we guarantee that the result is not corrupted?</strong></p>
@@ -166,7 +166,7 @@ SELECT * FROM demo.ACCOUNT;
 <h3>How is conflict serializability tested? (precedence graph, Algorithm 20.1)</h3>
 <ol>
   <li>Draw a node for each transaction (T1, T2, …).</li>
-  <li>If T<sub>i</sub> performs a conflicting operation on the same item X <em>before</em> T<sub>j</sub>, add the edge T<sub>i</sub> → T<sub>j</sub>:
+  <li>If <span class="math"><var>T</var><sub>i</sub></span> performs a conflicting operation on the same item X <em>before</em> T<sub>j</sub>, add the edge <span class="math"><var>T</var><sub>i</sub></span> → T<sub>j</sub>:
     <ul><li>T<sub>i</sub> wrote, then T<sub>j</sub> read (w–r),</li><li>T<sub>i</sub> read, then T<sub>j</sub> wrote (r–w),</li><li>T<sub>i</sub> wrote, then T<sub>j</sub> wrote (w–w).</li></ul></li>
   <li><strong>Decision:</strong> if the graph has <strong>no cycle</strong> the schedule is conflict serializable, and a topological sort following the edges gives an equivalent serial order (T1 → T2 means T1 first, then T2). If it has a <strong>cycle</strong> (for example T1 → T2 and T2 → T1) it is not conflict serializable.</li>
 </ol>

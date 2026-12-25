@@ -32,15 +32,15 @@
 <h2>The terms at a glance</h2>
 <p>The terms on this page, one sentence each. The link next to a term takes you to the section that explains it.</p>
 <dl class="term-glance">
-  <dt data-sec="SELECT (σ): filtering rows">σ (select)</dt><dd>Keeps the rows satisfying a condition. <span class="ex">Example: σ Dno=5 (EMPLOYEE).</span></dd>
-  <dt data-sec="PROJECT (π): choosing columns">π (project)</dt><dd>Keeps the wanted columns and removes duplicates. <span class="ex">Example: π Lname, Salary (EMPLOYEE).</span></dd>
+  <dt data-sec="SELECT (σ): filtering rows">σ (select)</dt><dd>Keeps the rows satisfying a condition. <span class="ex">Example: σ<sub>Dno=5</sub>(EMPLOYEE).</span></dd>
+  <dt data-sec="PROJECT (π): choosing columns">π (project)</dt><dd>Keeps the wanted columns and removes duplicates. <span class="ex">Example: π<sub>Lname, Salary</sub>(EMPLOYEE).</span></dd>
   <dt data-sec="Expressions and RENAME">ρ (rename)</dt><dd>Gives a relation or its columns new names.</dd>
   <dt data-sec="Set operations">∪ ∩ − (set operations)</dt><dd>Union, intersection, difference of two union-compatible (same columns) relations.</dd>
   <dt data-sec="Cartesian product (×)">× (Cartesian product)</dt><dd>Pairs every row with every row on the other side. <span class="ex">Example: 8 × 3 = 24 rows.</span></dd>
   <dt data-sec="JOIN (⋈)">⋈ (join) / * (natural join)</dt><dd>The pairs of rows satisfying a condition; a natural join matches same-named columns.</dd>
   <dt data-sec="DIVISION">÷ (division)</dt><dd>For "matches every …" questions.</dd>
   <dt data-sec="Query trees">Query tree</dt><dd>A relational algebra expression as a tree; leaves are tables, inner nodes operations.</dd>
-  <dt data-sec="Aggregate functions and grouping (ℑ)">ℑ (grouping)</dt><dd>Groups rows and computes functions such as COUNT, AVERAGE. <span class="ex">Example: Dno ℑ COUNT Ssn (EMPLOYEE).</span></dd>
+  <dt data-sec="Aggregate functions and grouping (ℑ)">ℑ (grouping)</dt><dd>Groups rows and computes functions such as COUNT, AVERAGE. <span class="ex">Example: <sub>Dno</sub>ℑ<sub>COUNT Ssn</sub>(EMPLOYEE).</span></dd>
   <dt data-sec="Outer join">⟕ ⟖ ⟗ (outer join)</dt><dd>A join that also keeps unmatched rows, with NULLs.</dd>
 </dl>
 
