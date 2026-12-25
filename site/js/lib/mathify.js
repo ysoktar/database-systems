@@ -2,7 +2,7 @@
 // including text that widgets add later: a floor or ceiling bracket becomes a real bracket around a stacked fraction,
 // letters become italic variables, log₂ and x_i get subscripts, a^b a superscript. Inputs, code and SQL are left alone.
 const SKIP = "pre, code, kbd, textarea, input, select, option, svg, script, style, .math, .math-block, .sqlbox, .codeview, .sqlview, [contenteditable]";
-const TRIGGER = /[⌊⌈]|log₂|log_|\d\^\d/;
+const TRIGGER = /[⌊⌈]|log₂|log_|\d\^\d|\b[rw]\d\([A-Z]\)/;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const WORDS = new Set(["log", "ln", "mod", "max", "min"]);
 
@@ -35,6 +35,11 @@ function convert(text) {
   s = s.replace(BR, (m, lhs, l, inner, r) => `<span class="math">${lhs ? terms(lhs.replace(/\s?=\s?/g, " = ")) : ""}<span class="br">${l}</span>${frac(inner)}<span class="br">${r}</span></span>`);
   // log₂ b and 2^12 outside brackets
   s = s.replace(/(^|[^>\w])(log₂\s?[A-Za-z0-9]+(?:[.,]\d+)*|log_[A-Za-z0-9]+\s?[A-Za-z0-9]+(?:[.,]\d+)*)/g, (m, pre, e) => `${pre}<span class="math">${terms(e)}</span>`);
+  // the book's schedule shorthand r1(X); w2(Y); c1; a2 → r₁(X) …; c and a only next to read/write operations
+  if (/\b[rw]\d\([A-Z]\)/.test(text)) {
+    s = s.replace(/\b([rw])(\d)\(([A-Z])\)/g, '<span class="math"><var>$1</var><sub>$2</sub>(<var>$3</var>)</span>')
+      .replace(/(^|[\s;(])([ca])(\d)(?=[\s;.,)]|$)/g, '$1<span class="math"><var>$2</var><sub>$3</sub></span>');
+  }
   s = s.replace(/(^|[^\w>])(\d+\^\d+)/g, (m, pre, e) => `${pre}<span class="math">${terms(e)}</span>`);
   return s;
 }

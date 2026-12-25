@@ -119,7 +119,7 @@ SELECT * FROM demo.ACCOUNT;
 </div>
 
 <h2>Kurtarılabilirliğe göre çizelgeler</h2>
-<p>Bir <strong>çizelge</strong> (schedule ya da history), birden çok transaction'ın işlemlerinin çalışma sırasıdır; farklı transaction'ların işlemleri iç içe geçebilir, ama her transaction'ın kendi işlemleri kendi sırasıyla görünür. Kısaltmalar: r<sub>i</sub>(X) = T<sub>i</sub>'nin read_item(X)'i, w<sub>i</sub>(X) = write_item(X), c<sub>i</sub> = commit, a<sub>i</sub> = abort. Örneğin kayıp güncelleme çizelgesi S<sub>a</sub>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y).</p>
+<p>Bir <strong>çizelge</strong> (schedule ya da history), birden çok transaction'ın işlemlerinin çalışma sırasıdır; farklı transaction'ların işlemleri iç içe geçebilir, ama her transaction'ın kendi işlemleri kendi sırasıyla görünür. Kısaltmalar: <span class="math"><var>r</var><sub>i</sub>(<var>X</var>)</span> = <span class="math"><var>T</var><sub>i</sub></span>'nin read_item(X)'i, <span class="math"><var>w</var><sub>i</sub>(<var>X</var>)</span> = write_item(X), <span class="math"><var>c</var><sub>i</sub></span> = commit, <span class="math"><var>a</var><sub>i</sub></span> = abort. Örneğin kayıp güncelleme çizelgesi <span class="math"><var>S</var><sub>a</sub></span>: r1(X); r2(X); w1(X); r1(Y); w2(X); w1(Y).</p>
 <p>İki işlem şu üç koşulu birlikte sağlıyorsa <strong>çakışır</strong> (conflict): farklı transaction'lara aittir, aynı X öğesine erişir ve en az biri yazmadır (r–w, w–r, w–w). İki okuma çakışmaz: sıraları değişse de sonuç değişmez.</p>
 <p>Aşağıdaki üç sınıf, eşzamanlı çalışan transaction'lardan biri <strong>abort olduğunda</strong> diğerlerinin ne kadar güvenli ve kolay kurtarılabildiğini gösterir. En gevşekten en katıya: <strong>Kurtarılabilir ⊃ Cascadeless ⊃ Strict</strong>.</p>
 <h3>1. Kurtarılabilir (recoverable)</h3>
@@ -148,7 +148,7 @@ SELECT * FROM demo.ACCOUNT;
   </tbody>
 </table>
 <div id="rec-sets"></div>
-<p>Kitabın örneklerinde S<sub>c</sub>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 kurtarılamaz: T2, T1'in yazdığı X'i okuyup T1'den önce commit oluyor, sonra T1 abort ediyor. Commit'lerin yeri değişen S<sub>d</sub> kurtarılabilir, ama T2 hâlâ commit olmamış bir değer okuduğu için cascadeless değildir. Çizelge analizcisi bu sınıfları her çizelge için gerekçesiyle söyler.</p>
+<p>Kitabın örneklerinde <span class="math"><var>S</var><sub>c</sub></span>: r1(X); w1(X); r2(X); r1(Y); w2(X); c2; a1 kurtarılamaz: T2, T1'in yazdığı X'i okuyup T1'den önce commit oluyor, sonra T1 abort ediyor. Commit'lerin yeri değişen <span class="math"><var>S</var><sub>d</sub></span> kurtarılabilir, ama T2 hâlâ commit olmamış bir değer okuduğu için cascadeless değildir. Çizelge analizcisi bu sınıfları her çizelge için gerekçesiyle söyler.</p>
 
 <h2>Serileştirilebilirliğe göre çizelgeler</h2>
 <p>Bu bölüm tek bir soruya cevap verir: <strong>işlemleri aynı anda (iç içe) çalıştırırken sonucun bozulmadığını nasıl garanti ederiz?</strong></p>
@@ -166,7 +166,7 @@ SELECT * FROM demo.ACCOUNT;
 <h3>Çakışma serileştirilebilirliği nasıl test edilir? (öncelik grafı, Algoritma 20.1)</h3>
 <ol>
   <li>Her transaction (T1, T2, …) için bir düğüm çizin.</li>
-  <li>Aynı X öğesi üzerinde T<sub>i</sub>, T<sub>j</sub>'den <em>önce</em> çakışan bir işlem yapıyorsa T<sub>i</sub> → T<sub>j</sub> okunu ekleyin:
+  <li>Aynı X öğesi üzerinde <span class="math"><var>T</var><sub>i</sub></span>, T<sub>j</sub>'den <em>önce</em> çakışan bir işlem yapıyorsa <span class="math"><var>T</var><sub>i</sub></span> → T<sub>j</sub> okunu ekleyin:
     <ul><li>T<sub>i</sub> yazdı, sonra T<sub>j</sub> okudu (w–r),</li><li>T<sub>i</sub> okudu, sonra T<sub>j</sub> yazdı (r–w),</li><li>T<sub>i</sub> yazdı, sonra T<sub>j</sub> yazdı (w–w).</li></ul></li>
   <li><strong>Karar:</strong> grafta <strong>döngü yoksa</strong> çizelge çakışma serileştirilebilirdir ve okların yönünü izleyen topolojik sıralama eşdeğer seri sırayı verir (T1 → T2 ise önce T1, sonra T2). <strong>Döngü varsa</strong> (örneğin T1 → T2 ve T2 → T1) çakışma serileştirilebilir değildir.</li>
 </ol>
